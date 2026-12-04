@@ -33,4 +33,12 @@ ul.words b{font-size:1.15rem}ul.words b a{text-decoration:none}ul.words span{col
 .grid a{display:block;text-align:center;font-size:1.9rem;line-height:1;padding:12px 0 6px;background:#fff;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
 .grid small{display:block;font-size:.68rem;color:#5b6f69;margin-top:6px}
 footer{font-size:.75rem;color:#5b6f69;margin-top:24px}
+small.okuri{font-size:.8rem;color:#5b6f69;margin-left:2px}
+ul.mini{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+ul.mini li{text-align:center;background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:6px 0 2px;font-size:1.4rem;line-height:1.1}
+ul.mini a{text-decoration:none;color:var(--ink)}ul.mini small{display:block;font-size:.62rem;color:#5b6f69}
+.faq dl{margin:0}.faq dt{font-weight:bold;margin-top:8px}.faq dt::before{content:'Q. ';color:var(--green)}.faq dd{margin:2px 0 0 1.6em}
+ul.blist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ul.blist a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:.9rem}
+ul.blist b{font-size:1.4rem;margin-right:6px}ul.blist small{color:#5b6f69;white-space:nowrap}
 @media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.tags{justify-content:center}h1{font-size:1.5rem}}
