@@ -99,6 +99,7 @@
         if(reward){grantPlayReward(battleYen(enemyIsBoss)*enemyRewardMultiplier(battleRewardLevel()),'writing');evolution=grow(att,times);}
         presentation='『'+s.question.word+'』を たおした！<br>＋'+(coins-before)+'円';
         if(!isTwinBoss&&!isJukugoBoss&&!isReviewIntruder&&!isIntruder)presentation='『'+s.question.word+'』が なかまに なった！<br>＋'+(coins-before)+'円';
+        if(reward&&!evolution&&typeof lvCapNoticeFor==='function'){const note=lvCapNoticeFor(att);if(note)presentation+='<br>'+note;}  // 第5弾 P7
       }
       writingState.receipt={version:1,id:s.id,route};
       writingState.last={questionId:s.question.id,assisted:!!s.assisted};

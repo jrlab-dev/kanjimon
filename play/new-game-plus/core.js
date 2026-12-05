@@ -1,12 +1,16 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KanjimonNewGamePlus=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const CARRY=['caught','bodies','levels','party','sound','tut','jukugo','shiny','difficulty','difficultyVersion','autoPick','autoPickExplained','autoPartySwapSeen','autoPickNudged','labSeen','shinySeen','intrudeSeen','introSeen','heroChar','playerName','mayoigoLoreSeen','tamashiiFirstSeen','tamashiiLoreSeen','difficultyGuideSeen','jukugoLoreSeen','jukugoFuseUnlocked','reviewIntrudeFirstSeen','firstFieldBattleHelped','tutorialShinySeen','genkidamaTutDone','partyFullGuideSeen','jukugoBossGuideSeen','yoji','twinBossGuideSeen','genkiGuideSeen','sepGuideSeen','manualSwapGuideSeen','coins','items','townGuideSeen','shopGuideSeen','innGuideSeen','otetsudaiGuideSeen','interiorGuideSeen','schoolTestGuideSeen','shodoGuideSeen','kakitoriDaily','kakitoriTotalCorrect','ownsForest','heroCostume','ownedCostumes'];
-  const RESET=['unlocked','cleared','fieldPos','fieldMapRev52','fieldMapRev63','zoneVisited','freeZones','firstBodyIdx','forceTamashiiNext','tutTamaCount','zone1AutoDefeatCount','tutorialForceShinyNext','allClearCelebrated','zone102FinalPhase','zone102CertificateReceived','nationalDepartureSeen','amamiArrivalSeen','amamiFinal','kansaiHakaseSeen','stationSceneSeen','shipSceneSeen','planeSceneSeen','iceDungeon','iceCastleSeen','gradeCeremonySeen','evSeen','fuji52PanoramaSeen','fuji52ChaseReady','fuji52SegmentSeen','nagoya63ChaseReady','nagoya63SegmentSeen','outSeen','travelContinueSeen','chubuHakaseSeen','travelContinueSeen2','travelContinueSeen3','eventBossDone','eventBossIntroSeen','twinEventIntroSeen','yojiHiddenIntroSeen','gateBossPending','genki','separated','soulZone'];
-  const CLASSIFICATION=Object.freeze(Object.fromEntries([...CARRY.map(k=>[k,'carry']),...RESET.map(k=>[k,'reset']),['newGamePlus','cycle']]));
-  const ARRAY=new Set(['caught','bodies','party','jukugo','shiny','autoPickNudged','cleared','zoneVisited','freeZones','yoji','eventBossDone','yojiHiddenIntroSeen','separated']);
+  const CARRY=['caught','bodies','levels','party','sound','tut','jukugo','shiny','difficulty','difficultyVersion','autoPick','autoPickExplained','autoPartySwapSeen','autoPickNudged','labSeen','shinySeen','intrudeSeen','introSeen','heroChar','playerName','mayoigoLoreSeen','tamashiiFirstSeen','tamashiiLoreSeen','difficultyGuideSeen','jukugoLoreSeen','jukugoFuseUnlocked','reviewIntrudeFirstSeen','firstFieldBattleHelped','tutorialShinySeen','genkidamaTutDone','partyFullGuideSeen','jukugoBossGuideSeen','yoji','twinBossGuideSeen','genkiGuideSeen','sepGuideSeen','manualSwapGuideSeen','coins','items','townGuideSeen','shopGuideSeen','innGuideSeen','otetsudaiGuideSeen','interiorGuideSeen','schoolTestGuideSeen','shodoGuideSeen','kakitoriDaily','kakitoriTotalCorrect','ownsForest','heroCostume','ownedCostumes','lvCapGuideGrade'];
+  const RESET=['unlocked','cleared','fieldPos','fieldMapRev52','fieldMapRev63','zoneVisited','freeZones','firstBodyIdx','forceTamashiiNext','tutTamaCount','zone1AutoDefeatCount','tutorialForceShinyNext','allClearCelebrated','zone102FinalPhase','zone102CertificateReceived','nationalDepartureSeen','amamiArrivalSeen','amamiFinal','kansaiHakaseSeen','stationSceneSeen','shipSceneSeen','planeSceneSeen','iceDungeon','iceCastleSeen','gradeCeremonySeen','evSeen','fuji52PanoramaSeen','fuji52ChaseReady','fuji52SegmentSeen','nagoya63ChaseReady','nagoya63SegmentSeen','outSeen','travelContinueSeen','chubuHakaseSeen','travelContinueSeen2','travelContinueSeen3','eventBossDone','eventBossIntroSeen','twinEventIntroSeen','yojiHiddenIntroSeen','gateBossPending','genki','separated','soulZone','tamashiiGuideZones','forceTamashiiZone'];
+  // 第5弾 P2：writingState（かきとりの記録）は「チュートリアル済みの印だけ引き継ぎ、途中の戦い・ルートは初期化」する。
+  //   ほかの項目の考え方に合わせた：〜Seen／〜Done のような「一度見た説明」は CARRY、場所や戦いの途中経過は RESET。
+  //   writingState は1つの項目の中に両方が入っているので、どちらにも入れず 'partial' として transform で組み立てる。
+  const PARTIAL=['writingState'];
+  const CLASSIFICATION=Object.freeze(Object.fromEntries([...CARRY.map(k=>[k,'carry']),...RESET.map(k=>[k,'reset']),...PARTIAL.map(k=>[k,'partial']),['newGamePlus','cycle']]));
+  const ARRAY=new Set(['caught','bodies','party','jukugo','shiny','autoPickNudged','cleared','zoneVisited','freeZones','yoji','eventBossDone','yojiHiddenIntroSeen','separated','tamashiiGuideZones']);
   const OBJECT=new Set(['levels','amamiFinal','iceDungeon','gradeCeremonySeen','evSeen','outSeen','gateBossPending','genki','soulZone','items','kakitoriDaily','newGamePlus']);
-  const NUMBERS=new Set(['unlocked','fieldMapRev52','fieldMapRev63','zone1AutoDefeatCount','tutTamaCount','zone102FinalPhase','fuji52SegmentSeen','nagoya63SegmentSeen','coins','kakitoriTotalCorrect','difficultyVersion']);
-  const SPECIAL=new Set(['difficulty','heroChar','playerName','fieldPos','firstBodyIdx','heroCostume','ownedCostumes']);
+  const NUMBERS=new Set(['unlocked','fieldMapRev52','fieldMapRev63','zone1AutoDefeatCount','tutTamaCount','zone102FinalPhase','fuji52SegmentSeen','nagoya63SegmentSeen','coins','kakitoriTotalCorrect','difficultyVersion','lvCapGuideGrade','forceTamashiiZone']);
+  const SPECIAL=new Set(['difficulty','heroChar','playerName','fieldPos','firstBodyIdx','heroCostume','ownedCostumes','writingState']);
   const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const clone=v=>JSON.parse(JSON.stringify(v));
   function assertClassified(keys){const unknown=keys.filter(k=>!Object.hasOwn(CLASSIFICATION,k));if(unknown.length)throw new Error('Unclassified save fields: '+unknown.join(', '));return true;}
@@ -27,6 +31,8 @@
     if(save.playerName!==undefined&&typeof save.playerName!=='string')throw new Error('Invalid name');
     if(save.firstBodyIdx!=null&&(!Number.isInteger(save.firstBodyIdx)||save.firstBodyIdx<0||save.firstBodyIdx>=count))throw new Error('Invalid first body');
     if(save.fieldPos!=null&&!record(save.fieldPos))throw new Error('Invalid position');
+    // 中身の細かい検査は pwa/save-core.js が受け持つ（ここでは形だけ）
+    if(save.writingState!==undefined&&!(record(save.writingState)&&save.writingState.version===1&&typeof save.writingState.tutorial==='boolean'))throw new Error('Invalid writing state');
     for(const k of ['heroCostume','ownedCostumes'])if(save[k]!==undefined&&!(record(save[k])||(k==='heroCostume'?typeof save[k]==='string':Array.isArray(save[k]))))throw new Error('Invalid costume');
     return true;
   }
@@ -46,6 +52,7 @@
   function makeInitialSave(options={}){
     const out={};
     for(const k of Object.keys(CLASSIFICATION))out[k]=ARRAY.has(k)?[]:OBJECT.has(k)?{}:NUMBERS.has(k)?0:false;
+    out.writingState={version:1,receipt:null,quick:null,tutorial:false};
     Object.assign(out,{unlocked:1,fieldMapRev52:4,fieldMapRev63:4,fieldPos:clone(options.startPosition||{zone:1,x:0,y:0}),firstBodyIdx:null,sound:true,difficulty:'easy',autoPick:true,heroChar:'boy',playerName:'',coins:200,items:{genkidama:0,fue:0},heroCostume:{boy:'std',girl:'std'},ownedCostumes:{boy:['std'],girl:['std']},kakitoriDaily:{date:'',done:{}},newGamePlus:{version:1,cycle:0,maxGrade:1},amamiFinal:clone(options.amamiInitial||{episode:1,episode12:{done:false},story:{version:2,phase:'split',legacy:false}}),iceDungeon:clone(options.iceInitial||{version:1,entered:false,complete:false})});
     return out;
   }
@@ -54,6 +61,8 @@
     if(!canStart(save))throw new Error('Journey is not complete');
     const next=makeInitialSave(options);
     for(const k of CARRY)if(Object.hasOwn(save,k))next[k]=clone(save[k]);
+    // 第5弾 P2：かきとりは「やりかたの説明を見た」印だけ残す。前の旅の途中の戦い（receipt・quick）と最後の問題（last）は持ち越さない
+    next.writingState={version:1,receipt:null,quick:null,tutorial:save.writingState?.tutorial===true};
     const info=normalizeInfo(save,options.gradeForZone);
     next.newGamePlus={...info,cycle:info.cycle+1};
     const reunited=new Set([...(next.caught||[]),...(save.separated||[]).filter(i=>(save.bodies||[]).includes(i))]);

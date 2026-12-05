@@ -41,6 +41,17 @@
     const cx=(maxX+minX)/2,cy=(maxY+minY)/2;
     return strokes.map(s=>s.map(p=>({x:(p.x-cx)/size,y:(p.y-cy)/size})));
   }
+  // 第5弾 P5：たて横の比をそろえた形（縦と横を べつべつに 1 にのばす）。
+  // 子どもは『口』を正方形に書くことが多いが、お手本（KanjiVG）の『口』は横長なので、比を保ったままの比べ方では形が合わず「よみとれない」になっていた。
+  // 細長すぎる字（一・｜など、短い方が長い方の1/4未満）は のばすと形が崩れるので使わない（null）。
+  function normalizeAspect(input){
+    const base=normalize(input);if(!base)return null;
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(const s of base)for(const p of s){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+    const w=maxX-minX,h=maxY-minY;if(Math.min(w,h)<.25*Math.max(w,h))return null;
+    const cx=(maxX+minX)/2,cy=(maxY+minY)/2;
+    return {aspect:w/h,strokes:base.map(s=>s.map(p=>({x:(p.x-cx)/w,y:(p.y-cy)/h})))};
+  }
   function strokeCost(a,b){
     let f=0,r=0;
     for(let i=0;i<a.length;i++){f+=dist(a[i],b[i])**2;r+=dist(a[i],b[b.length-1-i])**2;}
@@ -90,10 +101,23 @@
     [[[42,34],[15,84]],[[66,34],[94,84]]]
   ].map(v=>normalize(v.map(s=>s.map(([x,y])=>({x,y})))));
   function createEngine(rawTemplates){
-    const templates=new Map(),groups=new Map();
+    const templates=new Map(),groups=new Map(),aspectGroups=new Map();
     for(const [char,raw] of Object.entries(rawTemplates)){
       const normalized=normalize(raw);if(!normalized)throw new Error('invalid template: '+char);
       templates.set(char,normalized);const list=groups.get(normalized.length)||[];list.push([char,normalized]);groups.set(normalized.length,list);
+      const a=normalizeAspect(raw);if(a){const al=aspectGroups.get(normalized.length)||[];al.push([char,a]);aspectGroups.set(normalized.length,al);}
+    }
+    // 第5弾 P5：ふつうの比べ方で どの字とも合わなかった（shape-uncertain）ときだけ、たて横の比をそろえて もう一度 比べる。
+    // ・正解にするのは「ねらいの字」が いちばん近く、ふつうと同じ合格ライン（maxScore・maxStrokeScore・minMargin）を満たすときだけ。別の字だと言い直すことはしない。
+    // ・のばす量は2倍まで（書いた字と お手本の たて横の比の ちがいが 2倍以内）。それ以上の ゆがみは今までどおり よみとれない。
+    function aspectRescue(strokes,target){
+      const input=normalizeAspect(strokes);if(!input)return null;
+      const scored=(aspectGroups.get(input.strokes.length)||[]).filter(([,t])=>{const r=input.aspect/t.aspect;return r<=2&&r>=.5;})
+        .map(([char,t])=>({char,...compare(input.strokes,t.strokes)})).sort((a,b)=>a.score-b.score);
+      const best=scored[0],next=scored[1];
+      if(!best||best.char!==target||best.score>POLICY.maxScore||best.worst>POLICY.maxStrokeScore)return null;
+      if(next&&next.score-best.score<POLICY.minMargin)return null;
+      return {status:'correct',char:target,score:best.score,margin:next?next.score-best.score:1,aspectRescued:true};
     }
     function judge(strokes,target){
       if(!templates.has(target))return {status:'unjudgeable',reason:'missing-data'};
@@ -106,7 +130,7 @@
         return {char,...match};
       }).sort((a,b)=>a.score-b.score);
       const best=scored[0],next=scored[1];
-      if(!best||best.score>POLICY.maxScore||best.worst>POLICY.maxStrokeScore)return {status:'unjudgeable',reason:'shape-uncertain'};
+      if(!best||best.score>POLICY.maxScore||best.worst>POLICY.maxStrokeScore)return aspectRescue(strokes,target)||{status:'unjudgeable',reason:'shape-uncertain'};
       if(next&&next.score-best.score<POLICY.minMargin)return {status:'unjudgeable',reason:'ambiguous',candidates:scored.slice(0,2).map(x=>x.char)};
       return {status:best.char===target?'correct':'otherKanji',char:best.char,score:best.score,margin:next?next.score-best.score:1};
     }

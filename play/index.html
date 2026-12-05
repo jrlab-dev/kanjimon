@@ -1710,6 +1710,14 @@
   .allclear-emo{font-size:3rem;text-align:center;animation:hop 1.2s ease-in-out infinite}
 
   /* ===== 第4.5弾：オートたんけん表示・操作無効 ===== */
+  /* 第5弾 Q1：「たましい あと N」（fieldInfo の右に小さく） */
+  .tama-left{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:.74rem;font-weight:900;line-height:1.6;white-space:nowrap;vertical-align:1px}
+  /* 第5弾 P3：てがかり一覧で、クリアしたのに まだ聞いていない所の案内 */
+  .tg-hint{font-size:.72rem;font-weight:700;color:#6b7280;margin-top:2px;line-height:1.4}
+  /* 第5弾 Q1：じゆうポップの中の マナの一言 */
+  .free-tama{display:flex;gap:10px;align-items:center;text-align:left;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:14px;padding:8px 10px;margin:0 0 14px;font-size:.92rem;font-weight:800;line-height:1.5;color:#4c1d95}
+  .free-tama[hidden]{display:none}
+  .free-tama-face{flex:0 0 46px;height:46px;border-radius:50%;background:#e9e5ff center/cover no-repeat url('images/sprites/hakase-face.webp')}
   .auto-badge{display:none;position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:70;
     background:linear-gradient(135deg,#475569,#334155);color:#fef9c3;font-weight:900;font-size:.76rem;
     padding:5px 12px;border-radius:50px;box-shadow:0 3px 10px rgba(0,0,0,.32);letter-spacing:.5px;
@@ -3987,7 +3995,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261205-dai4"></script>
+<script src="new-game-plus/core.js?v=20261205-dai5"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
@@ -4707,6 +4715,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
     <div class="allclear-emo">🎉🎊✨</div>
     <h2 style="font-size:1.4rem;color:var(--red);margin:8px 0">じゆうに<br>あるけるように なった！</h2>
     <p style="color:var(--ink);font-size:1rem;line-height:1.6;margin-bottom:16px">この ゾーンは もう ぼうけんだ！<br>すきなように あるいて たんけんしよう！<br><span style="color:var(--orange)">✨いろちがいの かんじもんが でるぞ！<br>じゅくごの ざいりょうを あつめよう</span></p>
+    <div class="free-tama" id="freeTamaGuide" hidden><span class="free-tama-face" aria-hidden="true"></span><span id="freeTamaText"></span></div>
     <button class="btn btn-primary" onclick="closeFree()">わーい！</button>
   </div>
 </div>
@@ -4774,15 +4783,15 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 </div>
 <script src="data/kakitori-strokes.js?v=20261105-sync" defer></script>
 <script src="writing/strokes-extra.js?v=20261105-sync" defer></script>
-<script src="writing/recognizer.js?v=20261105-sync" defer></script>
+<script src="writing/recognizer.js?v=20261205-dai5" defer></script>
 <script src="writing/ink-pad.js?v=20261105-sync" defer></script>
 <script src="writing/questions-zone1.js?v=20261105-sync" defer></script>
 <script src="writing/questions-zone2.js?v=20261105-sync" defer></script>
 <script src="writing/questions-all.js?v=20261105-sync" defer></script>
 <script src="writing/story-transaction.js?v=20261105-sync" defer></script>
 <script src="writing/story-questions.js?v=20261105-sync" defer></script>
-<script src="writing/story-outcome.js?v=20261105-sync" defer></script>
-<script src="writing/story-battle.js?v=20261105-sync" defer></script>
+<script src="writing/story-outcome.js?v=20261205-dai5" defer></script>
+<script src="writing/story-battle.js?v=20261205-dai5" defer></script>
 <link rel="stylesheet" href="writing/prototype.css?v=20261105-sync">
 <link rel="stylesheet" href="writing/story.css?v=20261105-sync">
 
@@ -12688,6 +12697,9 @@ let mayoigoLoreSeen=false;  // ※旧セーブ互換用キー（意味は引き�
 let tamashiiFirstSeen=false;    // たましいの初回体験を見たか（§7-2・はかせのセリフ1回だけ）
 let tamashiiLoreSeen=false;     // はかせの「クリア後初回説明」を見たか（§7-3）
 let difficultyGuideSeen=false;  // 序盤改善 第4弾 H2：1面クリア後の「むずかしさを えらぶ」案内を出したか（1つの記録で1回）
+let lvCapGuideGrade=0;            // 第5弾 P7：学年の上限レベルの説明を出した学年（いちばん大きい学年。学年ごとに1回）
+let tamashiiGuideZones=new Set(); // 第5弾 Q1：ボスのあと「くさむらで たましいに あえるよ」と伝えたゾーン（1ゾーン1回）
+let forceTamashiiZone=0;          // 第5弾 Q1：このゾーンの つぎの くさむらの出会いを たましいにする（0＝なし・1回だけ）
 /* ★2026-08-19：ゾーン24の熟語モン「自分」を倒したあとの「じゅくごの説明」を見たか。
    ★見たときに jukugoFuseUnlocked も立てる＝**目の前で見たから研究が進む**（作者の裁定）。 */
 let jukugoLoreSeen=false;
@@ -12913,6 +12925,16 @@ function addCaughtExclusive(idx){
   if(separated.has(idx)){ separated.delete(idx); delete soulZone[idx]; }
   caught.add(idx);
 }
+/* 第5弾 Q1・P4：からだを手に入れたとき・もう持っている子と また戦ったときに、たましいが どこで会えるかを伝える言葉。
+   ・たましいは その字の ふるさとの ゾーン（STAGE_DEFS）の くさむらに出る。出るのは ボスを倒して自由に歩けるようになってから。
+   ・にほんばし（ゾーン1）の 1周目・クリア前は、すぐ たましいの練習が来るので 今までの言葉のまま。 */
+function soulWhereHint(idx){
+  const home=(CHAR_STAGE[K[idx].c]??(curStage-1))+1;
+  if(home===1 && !cleared.has(1) && newGamePlus.cycle===0) return 'でも たましいは フィールドの どこかを さまよっている…';
+  const here=(battleSource==='field'&&fieldZone===home)||(battleSource!=='field'&&curStage===home);
+  const where=here?'この ちいきの':'「'+(STAGE_DEFS[home-1]?.name||'')+'」の';
+  return 'たましいは '+where+' くさむらに かくれているよ。'+(freeZones.has(home)||cleared.has(home)?'くさむらを あるいて さがそう！':'ボスを たおしたら さがしに いこう！');
+}
 function prepareNewCompanion(idx){
   if(caught.has(idx)||separated.has(idx))return;
   levels[idx]=Math.max(levelOf(idx),enemyLevelFor(idx,false));
@@ -12934,6 +12956,7 @@ function getSaveData(){
       playerName:playerName,   // 弾NM-1
       mayoigoLoreSeen:mayoigoLoreSeen,
       tamashiiFirstSeen:tamashiiFirstSeen,tamashiiLoreSeen:tamashiiLoreSeen,difficultyGuideSeen:difficultyGuideSeen,
+      lvCapGuideGrade:lvCapGuideGrade,tamashiiGuideZones:[...tamashiiGuideZones],forceTamashiiZone:forceTamashiiZone,   // 第5弾 P7・Q1
       jukugoLoreSeen:jukugoLoreSeen,jukugoFuseUnlocked:jukugoFuseUnlocked,   // ★2026-08-19
       reviewIntrudeFirstSeen:reviewIntrudeFirstSeen,
       firstFieldBattleHelped:firstFieldBattleHelped,
@@ -13136,6 +13159,10 @@ function load(){
     // 序盤改善 第4弾 H2：この項目が無い古い記録で、もう1面を越えている人には出さない（見た扱い）。
     // まだ1面の途中の古い記録は、これからの1面クリアで1回出る
     difficultyGuideSeen = d.difficultyGuideSeen===true || (d.difficultyGuideSeen===undefined && cleared.has(1));
+    // 第5弾 P7・Q1：古い記録には無い＝まだ出していない扱い
+    lvCapGuideGrade = (Number.isInteger(d.lvCapGuideGrade)&&d.lvCapGuideGrade>=0&&d.lvCapGuideGrade<=6) ? d.lvCapGuideGrade : 0;
+    tamashiiGuideZones = new Set(Array.isArray(d.tamashiiGuideZones)?d.tamashiiGuideZones.filter(z=>Number.isInteger(z)&&z>=1&&z<=STAGE_COUNT):[]);
+    forceTamashiiZone = (Number.isInteger(d.forceTamashiiZone)&&d.forceTamashiiZone>=1&&d.forceTamashiiZone<=STAGE_COUNT) ? d.forceTamashiiZone : 0;
     // ★2026-08-19：じゅくごの説明を見たか／がったいが使えるか
     jukugoLoreSeen     = (d.jukugoLoreSeen===true);
     jukugoFuseUnlocked = (d.jukugoFuseUnlocked===true);
@@ -14489,9 +14516,23 @@ function storyMethodHint(){
     ? 'よみかたから 文字を かいて、からだを つくって あげよう！'
     : 'よみかたを えらんで、たましいと からだを つなごう！';
 }
+/* 第5弾 P7：いまの学年（最後に いた ゾーンの学年）の字のうち、あつめた数（なかま・からだだけ・分かれた子） */
+function gradeCollection(){
+  const fz=(fieldPos&&Number.isInteger(fieldPos.zone)&&fieldPos.zone>=1&&fieldPos.zone<=STAGE_COUNT)?fieldPos.zone
+          :(fieldZone>=1&&fieldZone<=STAGE_COUNT)?fieldZone:Math.min(Math.max(unlocked,1),STAGE_COUNT);
+  const grade=gradeOfZone(fz),gz=GRADE_ZONES.find(g=>g.grade===grade)||GRADE_ZONES[0];
+  const set=new Set();
+  for(let z=gz.from;z<=gz.to;z++)(STAGE_DEFS[z-1]?.indices||[]).forEach(i=>set.add(i));
+  let got=0; set.forEach(i=>{ if(caught.has(i)||bodies.has(i)||separated.has(i)) got++; });
+  return {grade,got,total:set.size};
+}
 function updateTitle(){
   updateNewGamePlusTitle();
-  $('titleCount').innerHTML='ゲットした かんじもん<br><span class="big">'+caught.size+'／'+K.length+'</span>';
+  /* 第5弾 P7：「ゲットした かんじもん 4／1026」は、からだだけの子を数えず、分母も大きすぎて増えている実感が無かった。
+     いま遊んでいる学年の字だけを数え、からだだけ・分かれた子も「あつめた」に入れる（例：1ねんせい 13／80） */
+  const gc=gradeCollection();
+  $('titleCount').innerHTML=(window.KanjimonGameI18n?.active?'Kanjimon collected':'あつめた かんじもん')
+    +'<br><span class="big">'+(window.KanjimonGameI18n?.active?'Grade '+gc.grade+'  ':gc.grade+'ねんせい ')+gc.got+'／'+gc.total+'</span>';
   // けんきゅうじょボタン：ステージ2クリアで出現（未開放は非表示）
   const labBtn=$('labBtn');
   if(cleared.has(2)){
@@ -14554,6 +14595,10 @@ function exitLab(){
 }
 function closeLabOpen(){
   $('labOpenOverlay').classList.remove('show');
+  /* 第5弾 P3：フィールドでボスを倒したときは、ラボの お知らせのあとも「1話の おわり（てがかり）」を流してから ちずへ。
+     前は ここで すぐ ちずを開いていたので、ラボが開く うえの（ゾーン2）だけ 1話の おわりが流れず、てがかりが「？」のまま残っていた。
+     （クイックバトルから開いたときは今までどおり すぐ ちず） */
+  if($('screen-field').classList.contains('active')){ openWorldMapAfterZoneOut(); return; }
   // 第15弾§8：ラボ開放演出の後はちずを自動で開く
   openWorldMap();
 }
@@ -14667,6 +14712,17 @@ let tutorialShinyBattle=false; // 発注_初回チュートリアル：この1�
                                 // spawnEnemyでは消費せずバトル終了まで保持（誤答リトライでも色違いが消えないように）。
                                 // exitBattle先頭／fieldReturn先頭で必ずfalseに戻す（鉄則7と同じ流儀）
 const TAMASHII_RATE=0.25;       // 第15弾：クリア済みゾーンのくさむらエンカウントの1/4を「たましい」に置き換える（調整用定数）
+/* 第5弾 Q1：さまよっている たましいが いるゾーンでは 1/2 に上げる。
+   理由：くさむらの出会いは1歩12%なので、1/4だと たましい1つに 平均約33歩。うえの（からだ最大8つ）を全部さがすと約270歩かかり、
+   C（小2経験者）は ボスのあと歩いても1つも見つけられなかった。1/2なら 1つ 約17歩。いない ゾーンでは今の1/4のまま。 */
+const TAMASHII_RATE_WANDERING=0.5;
+/* 第5弾 Q1：そのゾーンで いま会える たましい（くさむらの抽選と同じ条件。ふるさとの からだ＋このゾーンで分かれた子） */
+function wanderingSoulsOf(zone){
+  const sd=STAGE_DEFS[zone-1]; if(!sd) return [];
+  const home=sd.indices.filter(i=>bodies.has(i) && i!==PARTNER_IDX && !separated.has(i));
+  const sep=[...separated].filter(i=>soulZone[i]===zone);
+  return [...new Set([...home,...sep])];
+}
 const REVIEW_INTRUDE_RATE=0.25; // 第16弾：クリア済みゾーンのくさむらエンカウントの1/4を「ふくしゅうのらんにゅう」に置き換える（調整用定数）
 
 /* ==============================
@@ -16087,6 +16143,7 @@ function spawnEnemy(){
   const isBoss = (battleSource==='field') ? (battleMode==='party' && fieldIsBoss)
                 : (battleMode==='party' && enemyPos===queue.length-1);
   enemyIsBoss = isBoss;
+  bossQStep=0; bossQ=null;   // 第5弾 Q2：ボスの聞き方は敵ごとに1問目から
   // 第9.5弾§3：バトルBGM。continue=フィールド曲をそのまま継続（ボスだけboss）／switch=第9弾どおり
   // ※「くさむら・すみか」＝フィールドバトル(battleSource==='field')のみ継続。クイックバトルは従来通り
   if(BGM_BATTLE_MODE==='continue' && battleSource==='field'){
@@ -16304,8 +16361,80 @@ function pickWrongReadings(idx,targetReadings,stage,n){
   }
   return wrongs;
 }
+/* 第5弾 Q2：ボス（かんたん・ふつう）は、同じ字の同じ読みを3回きくのではなく、聞き方を変える。
+   1問目＝いつもの読み（今までどおり）→ 2問目＝もう ひとつの読み → 3問目＝その字を使った ことばの読み。
+   ・もう ひとつの読み：K の2つ目の読み、または色ちがいの読み（ALT）。ALT は、いまの学年までの字だけで できた じゅくごの中で
+     その字が その読みで使われているときだけ出す（例：車＝シャ は「水車（すいしゃ）」にある。千＝チ は「千葉」＝4年の字なので出さない）。
+     学年ごとの「やさしい読み」の区別はデータに無いので、子どもが ことばで出会う読みに しぼって、難しすぎる読みを出さない。
+   ・ことば：じゅくご（2字）のうち、もう片方の字が いまの学年までの字のものだけ。はずれは「その字の部分だけ」別の読みに入れかえる
+     （例：こいぬ → こやま・こはな）。その字の読みを ことばの中で読めるかを聞く。
+   ・どちらも無い字は、無いぶん いつもの読みにもどる。色ちがいのボス・おじゃまなどは今までどおり。 */
+let bossQStep=0, bossQ=null;
+function readingsHiraOf(c,idx){
+  const out=new Set([...K[idx].y.split('／').map(kata2hira),...kanjiOnkunOf(c)]);
+  if(ALT[c]) out.add(kata2hira(ALT[c]));
+  return [...out].filter(Boolean);
+}
+function wordSplitFor(entry,c,idx){
+  const w=entry.w,y=entry.y,p=[...w].indexOf(c);
+  if([...w].length!==2||p<0||!y) return null;
+  const voiced={'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ','た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ'};
+  const vars=[];
+  for(const r of readingsHiraOf(c,idx)){ vars.push(r); if(voiced[r[0]]) vars.push(voiced[r[0]]+r.slice(1)); if(r.length>1) vars.push(r.slice(0,-1)+'っ'); }
+  vars.sort((a,b)=>b.length-a.length);
+  for(const v of vars){
+    if(p===0 && y.startsWith(v) && y.length>v.length) return {pre:'',mine:v,post:y.slice(v.length)};
+    if(p===1 && y.endsWith(v) && y.length>v.length) return {pre:y.slice(0,y.length-v.length),mine:v,post:''};
+  }
+  return null;
+}
+function bossWordsFor(idx){
+  const c=K[idx].c,grade=gradeOfZone(curStage);
+  const ok=ch=>ch===c||(CHAR_STAGE[ch]!==undefined&&gradeOfZone(CHAR_STAGE[ch]+1)<=grade);
+  return JUKUGO.filter(j=>j.w.includes(c)&&[...j.w].every(ok)).map(j=>({j,sp:wordSplitFor(j,c,idx)})).filter(x=>x.sp);
+}
+function bossQuestionAt(idx,step){
+  const k=K[idx],c=k.c,ys=k.y.split('／');
+  const plan=[{kind:'base'}];
+  // もう ひとつの読み
+  let other=ys.length>1?ys[1]:null;
+  if(!other && ALT[c]){
+    const a=kata2hira(ALT[c]);
+    if(bossWordsFor(idx).some(x=>x.sp.mine===a)) other=ALT[c];   // いまの学年までの字の ことばに出てくる読みだけ
+  }
+  const words=bossWordsFor(idx);
+  if(other) plan.push({kind:'other',reading:other});
+  words.slice(0,other?1:2).forEach(x=>plan.push({kind:'word',w:x.j.w,y:x.j.y,sp:x.sp}));
+  const q=plan[step%3]||plan[0];
+  if(q.kind==='base') return {kind:'base'};
+  if(q.kind==='other'){
+    const wr=pickWrongReadings(idx,[q.reading,...ys],curStage,2);
+    return {kind:'other',correct:[q.reading],wrongs:wr,
+      prompt:window.KanjimonGameI18n?.active?'What is another reading of 『<span class="yomi">'+c+'</span>』?':'『<span class="yomi">'+c+'</span>』の もう ひとつの よみかたは？',
+      wrongMsg:window.KanjimonGameI18n?.active?'『<span class="yomi">'+c+'</span>』 can also be read 『'+q.reading+'』!':'『<span class="yomi">'+c+'</span>』は 『'+q.reading+'』とも よむよ！'};
+  }
+  const sp=q.sp,wrongs=[];
+  for(const r of pickWrongReadings(idx,[sp.mine,...readingsHiraOf(c,idx)],curStage,6)){
+    const t=sp.pre+r+sp.post; if(t!==q.y && !wrongs.includes(t)) wrongs.push(t); if(wrongs.length>=2) break;
+  }
+  if(wrongs.length<2) return {kind:'base'};
+  return {kind:'word',correct:[q.y],wrongs,
+    prompt:window.KanjimonGameI18n?.active?'How do you read 『<span class="yomi">'+q.w+'</span>』?':'『<span class="yomi">'+q.w+'</span>』は なんて よむ？',
+    wrongMsg:window.KanjimonGameI18n?.active?'『<span class="yomi">'+q.w+'</span>』 is read 『'+q.y+'』!':'『<span class="yomi">'+q.w+'</span>』は 『'+q.y+'』と よむよ！'};
+}
 function buildOptions(idx){
   const k=K[idx];
+  // 第5弾 Q2：ボスの2問目・3問目（読みを選ぶ戦い・かんたん/ふつう）
+  const bq=(enemyIsBoss && battleMode==='party' && !isIntruder && !isReviewIntruder && !enemyShiny && idx===enemyIdx)?bossQuestionAt(idx,bossQStep):null;
+  bossQ=(bq&&bq.kind!=='base')?bq:null;
+  if(bossQ){
+    curCorrectSet=new Set(bossQ.correct);
+    const opts=[bossQ.correct[0],...bossQ.wrongs];
+    for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+    const ow=$('bOptions'); ow.innerHTML='';
+    opts.forEach(txt=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=txt; b.onclick=()=>onAnswer(b,txt); ow.appendChild(b); });
+    return;
+  }
   // 色違い（オンヨミフォーム）のときは ALTよみ が正解。カタカナ正解ならハズレもカタカナに変換
   const targetReadings = (enemyShiny && enemyAlt) ? [enemyAlt] : k.y.split('／');
   curCorrectSet=new Set(targetReadings);
@@ -16346,9 +16475,9 @@ function onPartyTap(idx){
   selectedAttacker=idx;
   if(phase==='select'){
     phase='quiz';
+    buildOptions(enemyIdx);   // 第5弾 Q2：ボスは問題によって聞き方が変わるので、先に問題を作ってから言葉を出す
     if(tired) genkiTiredWarnMsg(idx);
-    else setMsg('『<span class="yomi">'+K[enemyIdx].c+'</span>』は なんて よむ？');
-    buildOptions(enemyIdx);
+    else setMsg(bossQ?bossQ.prompt:'『<span class="yomi">'+K[enemyIdx].c+'</span>』は なんて よむ？');
   }else if(tired){
     genkiTiredWarnMsg(idx);   // クイズ表示中にヘトヘトの子へ切り替えた場合も警告を出す
   }
@@ -16413,7 +16542,7 @@ function onCorrectSimple(btn){
       // §7-1：最初のフィールドバトル勝利だけ はかせのセリフを添える
       const hakaseWinMsg = firstFieldWin
         ? 'みごと！ あばれが おさまって からだを ゲットよ。たましいは フィールドに いるわ' : null;
-      setMsg('あばれが おさまった！<br>『<span class="yomi">'+k.c+'</span>』の からだを ゲット！<br><span class="meaning">でも たましいは フィールドの どこかを さまよっている…</span>');
+      setMsg('あばれが おさまった！<br>『<span class="yomi">'+k.c+'</span>』の からだを ゲット！<br><span class="meaning">'+soulWhereHint(idx)+'</span>');   // 第5弾 Q1
       if(hakaseWinMsg) showBattleHakase(hakaseWinMsg,'bh08');
       snd('get');
       if(window.KanjimonGameI18n?.active)setMsg(KanjimonGameI18n.battleMessage('body',k));
@@ -16422,7 +16551,7 @@ function onCorrectSimple(btn){
     }
     // からだのみ（bodies済み）の敵と再戦
     if(bodies.has(idx) && !caught.has(idx)){
-      setMsg('『<span class="yomi">'+k.c+'</span>』の からだは もう ゲットずみ。<br><span class="meaning">たましいを つかまえれば めを さますぞ！</span>');
+      setMsg('『<span class="yomi">'+k.c+'</span>』の からだは もう もっているよ。<br><span class="meaning">'+soulWhereHint(idx)+'</span>');   // 第5弾 P4：「ゲットずみ」は なかまに なったと読まれるため
       if(window.KanjimonGameI18n?.active)setMsg(KanjimonGameI18n.battleMessage('sleeping',k));
       battleResultAdvance(afterBattleWin,1800,seq);
       return;
@@ -16989,6 +17118,7 @@ function onCorrectParty(btn){
   btn.classList.add('correct');
   // 弾3-11§4-1改：ヘトヘトの子の正解＝こうげきが出ない（ダメージ0・げんき消費なし・combo増加なし・突進なし）
   if(genkiOf(att)<=GENKI_TIRED){ genkiTiredNoAttack(seq); return; }
+  if(enemyIsBoss) bossQStep++;   // 第5弾 Q2：こうげきが通ったら、ボスの つぎの聞き方へ
   combo++;
   let comboBonus=0, critical=false;
   if(combo>=3){ comboBonus=1; critical=true; combo=0; }
@@ -17224,7 +17354,11 @@ function onEnemyDefeated(att){
       const evo=planLevelUp(att);
       battleResultAdvance(()=>{
         if(seq!==spawnSeq) return;
-        if(!evo){ afterIntruder(); return; }
+        if(!evo){
+          const capNote=lvCapNoticeFor(att);   // 第5弾 P7
+          if(capNote){ setMsg(capNote); renderParty(); battleResultAdvance(()=>afterIntruder(),3200,seq); return; }
+          afterIntruder(); return;
+        }
         if(evo.to){ playEvolution(evo.from,evo.to,()=>{ renderParty(); afterIntruder(); }); }
         else{ sfxLevelup(); renderParty(); cheerParty(att,'doya',1500); setTimeout(()=>{ if(seq!==spawnSeq) return; afterIntruder(); },1700); }
       },1400,seq);
@@ -17241,7 +17375,7 @@ function onEnemyDefeated(att){
       // §7-1：最初のフィールドバトル勝利だけ はかせのセリフを添える
       const hakaseWinMsg = firstFieldWin
         ? 'みごと！ あばれが おさまって からだを ゲットよ。たましいは フィールドに いるわ' : null;
-      setMsg('あばれが おさまった！<br>『<span class="yomi">'+k.c+'</span>』の からだを ゲット！<br><span class="meaning">でも たましいは フィールドの どこかを さまよっている…</span>'+coinHtml);
+      setMsg('あばれが おさまった！<br>『<span class="yomi">'+k.c+'</span>』の からだを ゲット！<br><span class="meaning">'+soulWhereHint(enemyIdx)+'</span>'+coinHtml);   // 第5弾 Q1
       if(window.KanjimonGameI18n?.active)setMsg(KanjimonGameI18n.battleMessage('body',k)+coinHtml);
       if(hakaseWinMsg) showBattleHakase(hakaseWinMsg,'bh08');
       snd('get');
@@ -17250,7 +17384,7 @@ function onEnemyDefeated(att){
     }
     // からだのみ（bodies済み）の敵と再戦
     if(bodies.has(enemyIdx) && !caught.has(enemyIdx)){
-      setMsg('『<span class="yomi">'+k.c+'</span>』の からだは もう ゲットずみ。<br><span class="meaning">たましいを つかまえれば めを さますぞ！</span>'+coinHtml);
+      setMsg('『<span class="yomi">'+k.c+'</span>』の からだは もう もっているよ。<br><span class="meaning">'+soulWhereHint(enemyIdx)+'</span>'+coinHtml);   // 第5弾 P4
       if(window.KanjimonGameI18n?.active)setMsg(KanjimonGameI18n.battleMessage('sleeping',k)+coinHtml);
       battleResultAdvance(()=>afterEnemyDefeatedProgress(att,seq),1800,seq);
       return;
@@ -17288,7 +17422,11 @@ function afterEnemyDefeatedProgress(att, seq){
   const evo = shownEvo || lastPlain;
   setTimeout(()=>{
     if(seq!==spawnSeq) return;   // 手直し(2026-07-04・積み残し解消①)：しんか/レベルアップ演出直前に「おわる」→無効化
-    if(!evo){ nextEnemyOrClear(); return; }
+    if(!evo){
+      const capNote=lvCapNoticeFor(att);   // 第5弾 P7：上限で上がらなかったとき、学年ごとに1回だけ わけを伝える
+      if(capNote){ setMsg(capNote); renderParty(); battleResultAdvance(()=>nextEnemyOrClear(),3200,seq); return; }
+      nextEnemyOrClear(); return;
+    }
     if(evo.to){
       playEvolution(evo.from,evo.to,()=>{ renderParty(); nextEnemyOrClear(); });
     }else{
@@ -17383,6 +17521,19 @@ function evoBlinkRaw(fromText,toText,total,done){
 }
 function evoBlink(fromIdx,toIdx,done){ evoBlinkRaw(K[fromIdx].c, K[toIdx].c, 2000, done); }
 
+/* 第5弾 P7：学年の上限レベル（LV_CAP_BY_GRADE・数字は変えない）に届いて上がらなくなった子がいたら、理由と この先の見通しを伝える。
+   学年ごとに1回だけ（lvCapGuideGrade に保存）。6年は この先が無いので出さない。出すときは文（HTML）を返し、出さないときは ''。 */
+function lvCapNoticeFor(att){
+  if(att==null || !K[att]) return '';
+  const cap=trainingCapOfZone(curStage);
+  if(levelOf(att)<cap) return '';
+  const g=Number(Object.keys(LV_CAP_BY_GRADE).find(k=>LV_CAP_BY_GRADE[k]===cap));
+  if(!g || g>=6 || lvCapGuideGrade>=g) return '';
+  lvCapGuideGrade=g; save();
+  if(window.KanjimonGameI18n?.active)
+    return '『'+K[att].c+'』 is at its top level, Lv'+cap+'!<br><span class="meaning">In grade '+g+' areas, kanjimon can grow up to Lv'+cap+'. They can grow stronger in the grade '+(g+1)+' areas.</span>';
+  return '『<span class="yomi">'+K[att].c+'</span>』は Lv'+cap+'で いっぱい！<br><span class="meaning">'+g+'ねんせいの ちいきでは Lv'+cap+' まで。'+(g+1)+'ねんせいの ちいきで もっと つよく なれるよ</span>';
+}
 function planLevelUp(att,opts){
   const oldLv=levelOf(att);
   const cap=trainingCapOfZone(curStage);   // ★弾LV-1：いまのゾーンの学年上限
@@ -17751,12 +17902,13 @@ function fieldBossDown(zone){
   renderField();                             // cleared になったので自由移動モードへ（オート停止）
   if(storyZoneNeedsEnding(fieldZone)){
     finishStoryZoneEnding(fieldZone,()=>{
-      fieldLabOpenPending=false; $('freeOverlay').classList.add('show'); sfxFanfare();
+      fieldLabOpenPending=false; showFreeTamaGuide(fieldZone); $('freeOverlay').classList.add('show'); sfxFanfare();
     });
     return;
   }
   if(!wasCleared){
     fieldLabOpenPending = justOpenedLab;     // 中1：じゆうポップを閉じた後にラボ開放演出を出す
+    showFreeTamaGuide(fieldZone);   // 第5弾 Q1：たましいの いる ゾーンなら、マナの一言を このお知らせの中に
     $('freeOverlay').classList.add('show');
     sfxFanfare();
     speakJa('やったね！ この ゾーンは じゆうに あるけるように なったよ！');  // 第9.5弾§2：初クリア読み上げ（1回だけ・🔇時は鳴らない）
@@ -17783,6 +17935,22 @@ function settleZone102FinalVictory(){
    ★outSeen・gradeCeremonySeen を立てるので二重には流れない
      （あとでゲートを踏んでも enterNextZone 側は素通りする）。
    ★話が無いゾーンは、いままでどおり すぐ ちず が開く。 */
+/* 第5弾 Q1：ボスを倒して自由に歩けるようになったゾーンに、さまよっている たましいが いれば、ちずの前に マナが一言。
+   言ったゾーンでは さいしょの くさむらの出会いを たましいにする（forceTamashiiZone）。1ゾーンにつき1回。
+   にほんばし（ゾーン1）は、はかせの「この フィールドには たましいが さまよって いるの」と たましいの練習があるので出さない。 */
+function tamashiiGuideDue(zone){
+  return zone>=2 && zone<=STAGE_COUNT && !isTownLike(zone) && freeZones.has(zone) && !tamashiiGuideZones.has(zone) && wanderingSoulsOf(zone).length>0;
+}
+function showFreeTamaGuide(zone){
+  const box=$('freeTamaGuide'); if(!box) return;
+  box.hidden=true;
+  if(!tamashiiGuideDue(zone)) return;
+  tamashiiGuideZones.add(zone); forceTamashiiZone=zone; save();
+  $('freeTamaText').textContent=window.KanjimonGameI18n?.active
+    ? 'Mana: Walk through the tall grass here, and you will meet the wandering souls!'
+    : 'マナ「この ちいきの くさむらを あるくと、たましいに あえるよ！ さがしてみてね」';
+  box.hidden=false;
+}
 function openWorldMapAfterZoneOut(){
   if(ice83NeedsEnding(fieldZone)){startIce83Ending(openWorldMapAfterZoneOut);return;}
   if(fieldZone===102){enterNextZone();return;}
@@ -17995,7 +18163,7 @@ function onWrongParty(btn){
   cheerParty(selectedAttacker,'pain',600);
   setTimeout(()=>{ if(seq!==spawnSeq) return; cheerParty(selectedAttacker,'cry',900); },600);   // 手直し(表情システム弾)§3：不正解の味方＝いたい(既存0.6秒)の直後にcry(0.9秒・計1.5秒)を追加
   const readings=k.y.split('／').map(r=>'『'+r+'』').join('か');
-  setMsg('『<span class="yomi">'+k.c+'</span>』は '+readings+' と よむよ！');
+  setMsg(bossQ?bossQ.wrongMsg:'『<span class="yomi">'+k.c+'</span>』は '+readings+' と よむよ！');   // 第5弾 Q2：ボスの2問目・3問目は その問題の答えを見せる
   battleResultAdvance(()=>{
     if(seq!==spawnSeq) return;   // 「おわる」で退出済み→古いタイマーは何もしない
     $('dmgFlash').classList.remove('on');
@@ -28053,7 +28221,11 @@ function renderField(){
     bossInfoHtml = bossGot ? 'ボスを たおした！ ゲートが ひらいた' : 'ボス：『'+K[boss].c+'』を さがせ';
   }
   if(difficulty==='writing'&&!bossGot)bossInfoHtml='ボスを さがして ゲートを ひらこう';
-  $('fieldInfo').innerHTML='ゾーン'+fieldZone+'　<span class="hl">'+bossInfoHtml+'</span>';
+  // 第5弾 Q1：さまよっている たましいが いるあいだは「たましい あと N」を小さく出す（自由に歩けるゾーンだけ＝会えるときだけ）
+  const tamaLeft=freeZones.has(fieldZone)?wanderingSoulsOf(fieldZone).length:0;
+  if(tamaLeft>0 && bossGot) bossInfoHtml=window.KanjimonGameI18n?.active?'The gate is open':'ゲートが ひらいた';
+  $('fieldInfo').innerHTML='ゾーン'+fieldZone+'　<span class="hl">'+bossInfoHtml+'</span>'
+    +(tamaLeft>0?'<span class="tama-left" id="tamaLeft">'+(window.KanjimonGameI18n?.active?'Souls left: '+tamaLeft:'たましい あと '+tamaLeft)+'</span>':'');
   }
   const wrap=$('fieldWrap');
   wrap.className='field-wrap z'+fieldZone;
@@ -29529,7 +29701,13 @@ function onArriveTile(ch){
     //   透明マス(z)到着時分岐にそのまま移設した（トリガーの仕組みだけの差し替え。中身は無変更）。
     // 第15弾§4：クリア済みゾーンのくさむら1/4は「たましい」に置き換え
     //   （そのゾーンのbodiesにある子から抽選・一は対象外・色違い/乱入とは重複しない）
-    if(freeZones.has(fieldZone) && Math.random()<TAMASHII_RATE){
+    // 第5弾 Q1：ボスのあと「くさむらで たましいに あえるよ」と伝えたゾーンでは、さいしょの くさむらの出会いを必ず たましいにする（1回だけ）
+    const wander=freeZones.has(fieldZone)?wanderingSoulsOf(fieldZone):[];
+    if(forceTamashiiZone && forceTamashiiZone===fieldZone){
+      forceTamashiiZone=0; save();
+      if(wander.length){ startTamashiiBattle(fieldZone, wander[Math.floor(Math.random()*wander.length)]); return; }
+    }
+    if(freeZones.has(fieldZone) && Math.random()<(wander.length?TAMASHII_RATE_WANDERING:TAMASHII_RATE)){
       // そのゾーンのcharsのうちbodiesにいる子から抽選（弾3-11§7：分離した子は除外＝「やられたゾーン」でしか出さない）
       const homeCand=[...STAGE_DEFS[fieldZone-1].indices].filter(i=>bodies.has(i) && i!==PARTNER_IDX && !separated.has(i));
       // 弾3-11§7：魂分離枠を合流（このゾーンでやられた子。PARTNER_IDXも分離中なら含める＝あいぼうも探して戻せる）
@@ -32340,6 +32518,13 @@ function openClueList(){
     const word=document.createElement('div');
     word.className='tg-word';
     word.innerHTML = (outSeen[z] && zt && zt.clue) ? ('「'+talkText(zt.clue,z)+'」') : '？';
+    /* 第5弾 P3：クリアしたのに まだ聞いていない（前の版でラボのお知らせに飛ばされた うえの など）は、どうすれば聞けるかを出す。
+       ゲートを とおると 1話の おわりが流れて てがかりが入る（enterNextZone）。 */
+    if(!outSeen[z] && cleared.has(z) && zt && zt.clue && zt.out && zt.out.length){
+      const hint=document.createElement('div'); hint.className='tg-hint';
+      hint.textContent=window.KanjimonGameI18n?.active ? 'Walk through this area\'s gate to hear it.' : 'ここの ゲートを とおると きけるよ';
+      word.appendChild(hint);
+    }
     row.appendChild(place); row.appendChild(word);
     list.appendChild(row);
   }

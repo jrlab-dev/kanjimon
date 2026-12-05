@@ -89,9 +89,27 @@
   }
   function nextQuestion(){const s=session;s.turn++;s.cursor=0;s.ink=[];s.misses=0;s.question=KanjimonStoryQuestions.current(s.turn);prompt();}
   function hint(){
-    const s=session;if(s.misses<3)return;
+    const s=session;if(s.misses<2)return;
     clearHint();s.assisted=true;pad.setGuide(templates[[...s.question.word][s.cursor]]);
-    if(s.misses<6){const cursor=s.cursor,turn=s.turn;hintTimer=setTimeout(()=>{if(active(s)&&cursor===s.cursor&&turn===s.turn)clearHint();},(s.misses-2)*1000);}
+    if(s.misses===2)el('status').textContent+=(window.KanjimonGameI18n?.active?' Trace the light model.':' うすい おてほんを みて かこう。');
+  }
+  // 第5弾 P5：よみとれなかった わけを、判定で本当に分かることだけ伝える（書き順は判定が見ていないので言わない）
+  function unreadReason(result,strokes,target){
+    const en=!!window.KanjimonGameI18n?.active,want=templates[target]?.length||0;
+    if(result.reason==='insufficient-ink')return en?'Write the kanji, then tap the button.':'じを かいてから おしてね。';
+    if(result.reason==='missing-data')return en?'Could not read it. Please try again.':'うまく よみとれなかった。もういちど ためしてね。';
+    if(want&&strokes.length!==want)return en?'The number of strokes looks different. This kanji has '+want+' strokes.':'せんの かずが ちがうみたい。この じは '+want+' かく だよ。';
+    if(result.reason==='ambiguous')return en?'It looks like another kanji too. Write it carefully again.':'にている じと まよったよ。ていねいに もういちど かこう。';
+    return en?'The shape looks a little different. Write it carefully again.':'かたちが すこし ちがうみたい。ていねいに もういちど かこう。';
+  }
+  // 第5弾 Q2：ボスを 1かいめで たおしても、べつの ぶんが あれば もう1かい かく（ぶんが1つしかない字は今までどおり）
+  function bossTwice(s){
+    if(!enemyIsBoss||isTamashii||isJukugoBoss||isTwinBoss||iceDungeonBattle||amamiEpisodeOneBattle||window.AmamiLate?.battle||s.turn!==0)return false;
+    return (window.KanjimonWritingQuestions?.[K[enemyIdx]?.c]?.length||0)>=2;
+  }
+  function bossAgain(s){
+    el('status').textContent=window.KanjimonGameI18n?.active?'One more! Write it in another sentence.':'もう いっかい！ べつの ぶんで かこう。';
+    KanjimonStoryOutcome.checkpoint(()=>{if(active(s))nextQuestion();});
   }
   async function submit(){
     const s=session;if(!s||s.phase!=='writing'||itemUseMode||pad.isDrawing()||!isTamashii&&!simple()&&selectedAttacker==null)return;
@@ -115,13 +133,13 @@
           if(separate){soulSeparate(att);choose();}
         }
         el('status').textContent=sameReading?'おなじ よみだね。ぶんを もういちど みてね。':'ぶんを みて、もういちど かこう。';pad.clear();
-      }else{el('status').textContent=result.reason==='insufficient-ink'?'じを かいてから おしてね。':'うまく よみとれなかった。もういちど ためしてね。';}
+      }else{el('status').textContent=unreadReason(result,strokes,[...s.question.word][cursor]);}
       KanjimonStoryOutcome.checkpoint(()=>{if(!active(s))return;s.phase='writing';choose();roster();controls();hint();});return;
     }
     s.ink[cursor]=strokes;s.cursor++;s.misses=0;clearHint();
     if(s.cursor<s.question.word.length){el('status').textContent='かけた！ つぎの じへ。';prompt();return;}
     s.phase='attacking';answering=true;controls();el('status').textContent='せいかい！';
-    if(isTamashii||simple()){sfxCorrect();finishWin(s,null);return;}
+    if(isTamashii||simple()){sfxCorrect();if(simple()&&bossTwice(s)){setEnemyFace('pain');await wait(600);if(!active(s))return;setEnemyFace(restExprHit());bossAgain(s);return;}finishWin(s,null);return;}
     const att=selectedAttacker;if(genkiOf(att)<=GENKI_TIRED){s.phase='writing';s.cursor=0;s.ink=[];el('status').textContent='つかれて こうげき できないよ。なかまを かえよう。';prompt();return;}
     genkiSpendAttack(att);roster();
     const target=isTwinBoss&&twinTurn==='doutai'?$('enemyChar2'):$('enemyChar');
@@ -150,6 +168,7 @@
         if(twinHp[twinTurn]<=0)twinHp[twinTurn]=1;
         twinBossUpdateHighlight();renderTwinHp();KanjimonStoryOutcome.checkpoint(()=>{if(active(s))nextQuestion();});return;
       }
+      if(enemyHp<=0&&bossTwice(s)){enemyHp=1;renderEnemyHp();setEnemyFace(restExprHit());bossAgain(s);return;}
       if(enemyHp<=0){finishWin(s,att);return;}
       setEnemyFace(restExprHit());KanjimonStoryOutcome.checkpoint(()=>{if(active(s))nextQuestion();});
     });

@@ -67,13 +67,24 @@
       throw Error(L.t("shell.780f3f7624560f69",{},"別の画面で記録が変わりました。今の記録をファイルに保存してください。"));
     }
   }
-  function saveFailed(token){
+  // 第5弾 P1：子どもには「このまま あそべる」ことだけを伝え、とじて続けられるようにする。理由と書き出しは「おうちの かたへ」の中。
+  // とじたあとは、ゲームが次に保存するとき（save()）に自動で もう一度ためす。別の画面で記録が変わったとき（available=false）は続けても保存できないので、とじるボタンは出さない。
+  function saveErrorReason(error){$('save-error-reason').textContent=error?L.t("shell.8943651c34c49dab",{p0:L.error(error)},"理由：{p0}"):'';}
+  function saveFailed(token,error){
     if(token!==epoch||!gameActive)return;
+    const fresh=$('save-error').hidden;
     $('game').inert=true;$('save-error').hidden=false;
+    if(fresh){$('save-error-message').textContent=available?L.t("shell.a1f5f1502b524d21",{},"このまま あそべるよ。ページを とじると、さいごに ほぞんした ところに もどるよ。"):L.t("shell.0886409e03c3b200",{},"おうちの かたを よんでね。");$('save-error-adult').open=!available;saveErrorReason(error);}
+    else if(error)saveErrorReason(error);
+    $('save-error-close').hidden=!available;
     setTimeout(()=>{
       if(token===epoch&&$('game').contentWindow.KanjimonStoryOutcome?.locked)$('retry-save').textContent=L.t("shell.ec5e9b6327e82bf6",{},"ゲームの保存画面へ もどる");
     },0);
-    $('rescue').focus();
+    (available?$('save-error-close'):$('rescue')).focus();
+  }
+  function closeSaveError(){
+    $('game').inert=false;$('save-error').hidden=true;
+    $('game').contentWindow.document.getElementById('writing-save-retry')?.focus();
   }
   // The records/settings bar only appears while the game shows its title screen (the only place it can be used),
   // so it never covers the field or battle controls.
@@ -97,12 +108,12 @@
       if(!B.KEYS.includes(k)||!gameActive)throw Error('Game is not active');
       assertOwner(token);
       try{B.validateSave(JSON.parse(v));localStorage.setItem(k,v);if(localStorage.getItem(k)!==v)throw Error(L.t("shell.08e2591afde55edc",{},"記録を保存できませんでした。"));expected[k]=v;}
-      catch(e){saveFailed(token);throw e;}
+      catch(e){saveFailed(token,e);throw e;}
     },
     remove(token,k){
       if(!B.KEYS.includes(k)||!gameActive)throw Error('Game is not active');
       assertOwner(token);
-      try{localStorage.removeItem(k);expected[k]=null;}catch(e){saveFailed(token);throw e;}
+      try{localStorage.removeItem(k);expected[k]=null;}catch(e){saveFailed(token,e);throw e;}
     },
     saveFailed,
     gameReady(token){if(token!==epoch)return;$('manage').disabled=false;}
@@ -160,7 +171,7 @@
       }
       download(B.exportText(storage,manifest?.version||''),'kanjimon-backup.json');
       if(!emergency)status(L.t("shell.01e5288159c912c7",{},"記録ファイルの保存を開きました。端末の保存先を確認してください。"));
-    }catch(e){notify(e);if(emergency)$('save-error').querySelector('p').textContent=L.t("shell.53986c8a84b4e896",{},"書き出しできませんでした。この画面を閉じずに、もう一度保存してください。");}
+    }catch(e){notify(e);if(emergency)$('save-error-reason').textContent=L.t("shell.8d04b9c7c790fc6a",{},"書き出しできませんでした。もう一度お試しください。");}
   }
   function closeGame(){
     autoStart=false;
@@ -197,6 +208,7 @@
     }catch(e){saveFailed(epoch);}
   };
   $('rescue').onclick=()=>exportSave(true);
+  $('save-error-close').onclick=()=>{if(available)closeSaveError();};
   $('retry-save').onclick=()=>{
     try{
       assertOwner(epoch);
@@ -205,7 +217,7 @@
       const d=child.KanjimonPwaGame.emergency();B.validateSave(d);
       KanjimonShell.write(epoch,B.KEY,JSON.stringify(d));
       $('game').inert=false;$('save-error').hidden=true;
-    }catch(e){$('save-error').querySelector('p').textContent=L.error(e);}
+    }catch(e){$('save-error-message').textContent=available?L.t("shell.83baf2289bae462e",{},"まだ ほぞん できなかったよ。このまま あそべるよ。"):L.t("shell.0886409e03c3b200",{},"おうちの かたを よんでね。");saveErrorReason(e);}
   };
   $('export').onclick=()=>exportSave();
   $('retry').onclick=()=>acquire();
