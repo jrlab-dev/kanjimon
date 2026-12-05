@@ -80,7 +80,7 @@
   function onTitleScreen(){
     try{
       const d=$('game').contentWindow.document;
-      return !!d.getElementById('screen-title')?.classList.contains('active')&&!d.querySelector('.nm-overlay.show,.op1-overlay.show,#openingMovie:not([hidden])');
+      return !!d.getElementById('screen-title')?.classList.contains('active')&&!d.querySelector('.nm-overlay.show,.op1-overlay.show,#heroSelectOverlay.first.show,#openingMovie:not([hidden])');   // 序盤改善 第4弾 H1：初めての主人公えらびも名前入力と同じく帯を出さない
     }catch(e){return false;}
   }
   let titleTimer=null;

@@ -997,6 +997,26 @@
      確実に前面へ出す必要がある。.overlayクラス自体(てもち編成・図鑑等)やevo-overlayの値は変更せず、
      このID単体だけをOP画面より上へ引き上げる。 */
   #heroSelectOverlay{z-index:10000}
+  /* 序盤改善 第4弾 H2：1面クリア後に1回だけ出す「むずかしさを えらぶ」案内（マナの顔＋3つの札＋このままで いい） */
+  #diffGuideOverlay .panel{max-width:380px;padding:16px 14px 12px;text-align:left}
+  .dg-talk{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .dg-face{flex:0 0 56px;width:56px;height:56px;border-radius:12px;background:#f3ead6 center top/cover no-repeat;
+    display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+  .dg-face.has-img{font-size:0}
+  #diffGuideOverlay .panel p.dg-text{margin:0;font-size:1.05rem;font-weight:900;line-height:1.5;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .dg-choices{display:flex;flex-direction:column;gap:8px}
+  .dg-choice{display:block;width:100%;min-height:58px;text-align:left;font-family:inherit;color:var(--ink);background:#fff;
+    border:3px solid var(--line);border-radius:14px;padding:7px 12px;box-shadow:0 3px 0 var(--line);cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .dg-choice:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  .dg-choice .dg-name{display:flex;align-items:center;gap:8px;font-size:1.08rem;font-weight:900;line-height:1.3}
+  .dg-choice .dg-now{font-size:.68rem;font-weight:900;color:#7c4a03;background:#fff3bf;border-radius:99px;padding:1px 8px}
+  .dg-choice .dg-desc{display:block;font-size:.8rem;font-weight:700;line-height:1.4;color:var(--sub);margin-top:2px}
+  .dg-choice.on{background:linear-gradient(135deg,var(--yellow),#fbbf24);border-color:#c99a1a;box-shadow:0 3px 0 #c99a1a;color:#7c4a03}
+  .dg-choice.on .dg-desc{color:#7c4a03}
+  .dg-choice.on .dg-now{background:#fff}
+  #diffGuideOverlay .panel p.dg-note{margin:10px 0 0;font-size:.82rem;font-weight:700;line-height:1.4;color:var(--sub);text-align:center}
+  #diffGuideOverlay .panel .btn.dg-keep{margin-top:8px;min-height:48px}
   .panel{background:#fff;border-radius:24px;padding:26px 22px;width:100%;max-width:360px;
     text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.25);animation:pop .35s;max-height:90vh;overflow-y:auto}
   @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -2336,6 +2356,24 @@
   .hero-card-img.boy{background-image:url('images/sprites/hero.webp?walk=20261003d')}
   .hero-card-img.girl{background-image:url('images/sprites/hero-girl.webp?walk=20261003d')}
   .hero-card-name{font-size:1rem;font-weight:900;color:var(--ink);margin-top:2px}
+  /* 序盤改善 第4弾 H1：カードの絵をオープニングの立ち絵（全身）にする。初めての人の画面では大きく並べ、
+     押した子＝明るく少し大きく枠つき／もう片方＝黒い影。「この こに する」で選ばなかった子が消える */
+  .hero-card-img{aspect-ratio:340/470;background-size:100% auto;background-position:50% 0;image-rendering:auto}
+  .hero-card-img.boy{background-image:url('images/op/op-hero-boy.webp')}
+  .hero-card-img.girl{background-image:url('images/op/op-hero-girl.webp')}
+  #heroSelectOverlay.first .panel{width:min(100%,420px);padding-left:12px;padding-right:12px}
+  #heroSelectOverlay.first .hero-cards{gap:10px}
+  #heroSelectOverlay.first .hero-card{max-width:180px;transition:transform .18s,opacity .35s,filter .18s,max-width .35s}
+  #heroSelectOverlay.first .hero-card .hero-card-img{transition:filter .18s}
+  #heroSelectOverlay.first .hero-card.picked{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow),0 4px 0 rgba(0,0,0,.10);transform:scale(1.04);z-index:1}
+  #heroSelectOverlay.first .hero-card.shadow{background:#d9d4c7;transform:scale(.96)}
+  #heroSelectOverlay.first .hero-card.shadow .hero-card-img{filter:brightness(0) opacity(.72)}
+  #heroSelectOverlay.first .hero-card.shadow .hero-card-name{color:#8b8473}
+  #heroSelectOverlay.first.decided .hero-card.shadow{opacity:0;max-width:0;flex-basis:0;padding:0;border-width:0;margin:0;overflow:hidden}
+  #heroSelectOverlay.first.decided .hero-cards{gap:0}
+  .hero-pick-ok{display:block;width:100%;max-width:300px;min-height:52px;margin:0 auto 4px;font-size:1.1rem}
+  .hero-pick-ok[hidden]{display:none}
+  .hero-pick-ok:disabled{opacity:.45}
 
   /* ===== 第5弾§3/§4：ゾーン1 タイル画像化＋輪郭崩し（フォールバック方式） ===== */
   /* §4：ゾーン1では白い内枠ハイライト(inset)と角丸を外す → 枠で囲まない */
@@ -3369,6 +3407,15 @@
   .nm-later{flex:0 0 auto;min-height:44px;padding:6px 12px;border:2px solid #c9bfa6;border-radius:99px;background:#fff;
     color:#4a4030;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
   .nm-later[hidden]{display:none}
+  /* 序盤改善 第4弾 H1：入力欄の左に主人公の顔（オープニングの立ち絵 op-hero-*.webp の顔の所を丸く切り出す） */
+  .nm-input-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .nm-input-row .nm-input{flex:1 1 auto;min-width:0;margin-bottom:0}
+  .nm-hero-face{flex:0 0 60px;width:60px;height:60px;border-radius:50%;background-color:#e9f3ee;border:3px solid #f5a524;
+    background-repeat:no-repeat;background-image:url('images/op/op-hero-boy.webp');background-size:212.5% auto;background-position:50% 5.7%}
+  .nm-hero-face.girl{background-image:url('images/op/op-hero-girl.webp');background-size:200% auto;background-position:50% 8.8%}
+  .nm-hero-face[hidden]{display:none}
+  /* 序盤改善 第4弾 H1：問いかけが2行になるとき、ことばの途中（「きめ／てね」）で切らず、すきまで折り返す */
+  .nm-talk-text{word-break:keep-all;overflow-wrap:anywhere}
   .nm-btn{padding:11px 22px;font-size:16px;font-weight:800;font-family:inherit;
     border:none;border-radius:99px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
   .nm-del{background:#efe7d7;color:#4a4030}
@@ -3893,6 +3940,14 @@ body:has(#screen-battle.active.battle-responsive) #app{height:100dvh;overflow-y:
 #screen-battle.battle-responsive #bOptions .opt:not(:disabled):hover .ink-run{background:#fff9f0}
 #screen-battle.battle-responsive #bOptions .opt.correct .ink-run{background:#f0fdf4}
 #screen-battle.battle-responsive #bOptions .opt.wrong .ink-run{background:#fef2f2}
+/* 序盤改善 第4弾 H3：たましいの「『◯』は どれ？」の選択肢。字は大きく、顔は字の外（右どなりの小さな丸）に出して線を隠さない */
+#bOptions .opt.tq-opt,#screen-battle.tate.battle-responsive[id="screen-battle"] #bOptions .opt.tq-opt{min-height:60px;padding-top:4px;padding-bottom:4px}
+#bOptions .opt.tq-opt .tq-dk{font-size:clamp(36px,11.5vw,46px);vertical-align:middle}
+#bOptions .opt.tq-opt .tq-dk .face{inset:auto;left:calc(100% + .16em);top:50%;width:.6em;height:.6em;transform:translateY(-50%);
+  border-radius:50%;background:#fff;box-shadow:0 0 0 .045em currentColor,0 .05em .1em rgba(0,0,0,.18)}
+#bOptions .opt.tq-opt .tq-dk .face .eyes{top:38%}
+#bOptions .opt.tq-opt .tq-dk .face.sleeping .mouth{top:64%}
+#bOptions .opt.tq-opt .tq-dk .face.sleeping::after{top:-.32em;right:-.18em}
 #screen-battle.battle-responsive #battleHakase .ink-run{background:rgba(0,0,0,.775);border-radius:4px}
 .battle-hero-reference{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;font-weight:900;line-height:1}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .msg{min-height:var(--battle-window-min,78px);max-height:var(--battle-window-cap,220px);overflow-y:auto;font-size:var(--battle-message-font,1.15rem);line-height:var(--battle-message-line,1.5);padding:var(--battle-msg-pady,14px) var(--battle-msg-padx,16px)}
@@ -3932,7 +3987,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261125-start"></script>
+<script src="new-game-plus/core.js?v=20261205-dai4"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
@@ -4656,6 +4711,16 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   </div>
 </div>
 
+<!-- 序盤改善 第4弾 H2：1面（にほんばし）クリア後に1回だけ、むずかしさを えらぶ案内（中身はJSで並べる） -->
+<div class="overlay" id="diffGuideOverlay" role="dialog" aria-modal="true" aria-labelledby="dgTalk">
+  <div class="panel">
+    <div class="dg-talk"><div class="dg-face" id="dgFace"></div><p class="dg-text" id="dgTalk"></p></div>
+    <div class="dg-choices" id="dgChoices"></div>
+    <p class="dg-note" id="dgNote"></p>
+    <button type="button" class="btn btn-ghost dg-keep" id="dgKeepBtn" onclick="closeDifficultyGuide()"></button>
+  </div>
+</div>
+
 <!-- 主人公えらび（第5.5弾・girl画像がないときは出さない） -->
 <div class="overlay" id="heroSelectOverlay">
   <div class="panel" style="text-align:center">
@@ -4671,6 +4736,8 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
         <div class="hero-card-name">おんなの こ</div>
       </button>
     </div>
+    <!-- 序盤改善 第4弾 H1：初めての人だけ。押した子を明るく・もう片方を影にして、「この こに する」で決める -->
+    <button type="button" class="btn btn-primary hero-pick-ok" id="heroPickOk" hidden disabled onclick="heroPickConfirm()">この こに する</button>
     <button type="button" class="btn btn-ghost" id="heroNameBtn" onclick="nmOpenRename()">なまえを かえる</button>
     <button type="button" class="btn btn-ghost" id="heroSelectClose" onclick="closeHeroSelect()">とじる</button>
   </div>
@@ -4832,7 +4899,8 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   <div class="nm-panel" onclick="nmTapAdvance()">
     <!-- 弾NM-2：マナの顔(nm-face)はHTMLごと出さない（②はまだ物語が始まる前の画面のため）。CSSクラスは残してある -->
     <div class="nm-talk"><div class="nm-talk-text" id="nmTalkText"></div><button type="button" class="nm-later" id="nmLaterBtn" onclick="event.stopPropagation();nmLater()">あとで きめる</button></div>
-    <div class="nm-input" id="nmInput"><span class="nm-caret"></span></div>
+    <!-- 序盤改善 第4弾 H1：名前の入力欄のすぐ横に、選んだ主人公の顔（この子の名前だと分かるように） -->
+    <div class="nm-input-row"><div class="nm-hero-face" id="nmHeroFace" aria-hidden="true"></div><div class="nm-input" id="nmInput"><span class="nm-caret"></span></div></div>
     <div class="nm-keys" id="nmKeys"><!-- ボタンはJSで並べる --></div>
     <div class="nm-keys nm-marks" id="nmMarkKeys"></div>
     <div class="nm-btns">
@@ -12619,6 +12687,7 @@ let mayoigoLoreSeen=false;  // ※旧セーブ互換用キー（意味は引き�
 // 第15弾セーブ項目（後方互換：旧セーブは未見あつかい）
 let tamashiiFirstSeen=false;    // たましいの初回体験を見たか（§7-2・はかせのセリフ1回だけ）
 let tamashiiLoreSeen=false;     // はかせの「クリア後初回説明」を見たか（§7-3）
+let difficultyGuideSeen=false;  // 序盤改善 第4弾 H2：1面クリア後の「むずかしさを えらぶ」案内を出したか（1つの記録で1回）
 /* ★2026-08-19：ゾーン24の熟語モン「自分」を倒したあとの「じゅくごの説明」を見たか。
    ★見たときに jukugoFuseUnlocked も立てる＝**目の前で見たから研究が進む**（作者の裁定）。 */
 let jukugoLoreSeen=false;
@@ -12835,6 +12904,15 @@ let hadSaveAtBoot=false;     // 起動時にセーブが存在したか（完全
 let heroSelectShownOnce=false; // 同一セッションで初回選択ポップを2回出さないための番人
 function levelOf(idx){ return levels[idx]||1; }
 // 初加入は敵の強さを引き継ぐ。再戦と魂の復帰では育成状態を変えない。
+/* 序盤改善 第4弾 H0：なかま（caught）に加えるときは、からだだけ（bodies）・分かれた子（separated）から先に外す。
+   保存の検査（pwa/save-core.js）は caught と bodies／separated の重なりを許さないので、重なったまま save() すると
+   「きろくを ほぞんできませんでした」で止まる（進化先のからだを先に持っていた・分かれた子が目を覚ました、など）。
+   soulZone（分かれた子の たましいの いる場所）は、目を覚ますときの今までの処理と同じく消す */
+function addCaughtExclusive(idx){
+  bodies.delete(idx);
+  if(separated.has(idx)){ separated.delete(idx); delete soulZone[idx]; }
+  caught.add(idx);
+}
 function prepareNewCompanion(idx){
   if(caught.has(idx)||separated.has(idx))return;
   levels[idx]=Math.max(levelOf(idx),enemyLevelFor(idx,false));
@@ -12855,7 +12933,7 @@ function getSaveData(){
       freeZones:[...freeZones],heroChar:heroChar,
       playerName:playerName,   // 弾NM-1
       mayoigoLoreSeen:mayoigoLoreSeen,
-      tamashiiFirstSeen:tamashiiFirstSeen,tamashiiLoreSeen:tamashiiLoreSeen,
+      tamashiiFirstSeen:tamashiiFirstSeen,tamashiiLoreSeen:tamashiiLoreSeen,difficultyGuideSeen:difficultyGuideSeen,
       jukugoLoreSeen:jukugoLoreSeen,jukugoFuseUnlocked:jukugoFuseUnlocked,   // ★2026-08-19
       reviewIntrudeFirstSeen:reviewIntrudeFirstSeen,
       firstFieldBattleHelped:firstFieldBattleHelped,
@@ -13055,6 +13133,9 @@ function load(){
     // 第15弾：たましい初回説明を見たか（旧セーブは未見あつかい）
     tamashiiFirstSeen = (d.tamashiiFirstSeen===true);
     tamashiiLoreSeen = (d.tamashiiLoreSeen===true);
+    // 序盤改善 第4弾 H2：この項目が無い古い記録で、もう1面を越えている人には出さない（見た扱い）。
+    // まだ1面の途中の古い記録は、これからの1面クリアで1回出る
+    difficultyGuideSeen = d.difficultyGuideSeen===true || (d.difficultyGuideSeen===undefined && cleared.has(1));
     // ★2026-08-19：じゅくごの説明を見たか／がったいが使えるか
     jukugoLoreSeen     = (d.jukugoLoreSeen===true);
     jukugoFuseUnlocked = (d.jukugoFuseUnlocked===true);
@@ -13997,7 +14078,8 @@ const sceneImages=(()=>{
   function assets(key){
     if(Array.isArray(key))return key.flatMap(assets);
     const list=core(),add=(url,ready=()=>{})=>{if(url)list.push([url,ready]);};
-    if(key==='name')return list;   // 2026-12-05：名前入力に要るのは主人公・はかせの絵だけ（オープニングの絵は入力中に読む）
+    // 序盤改善 第4弾 H1：主人公えらび（全身の立ち絵）と名前入力の顔に、オープニングの立ち絵2枚を使うので先に読む
+    if(key==='name'){ add('images/op/op-hero-boy.webp'); add('images/op/op-hero-girl.webp'); return list; }   // 2026-12-05：名前入力に要るのは主人公・はかせの絵だけ（オープニングの絵は入力中に読む）
     // 2026-12-05：いま着ている服の絵（起動時の全衣装の確かめを後回しにしたぶん）。オープニングでは使わないので、
     // オープニングを待たせないよう入れない（startOp1Event がオープニングのあいだに warm(1) で読んでおく）。
     if(key!=='opening')list.push(...heroWearAssets());
@@ -16349,7 +16431,7 @@ function onCorrectSimple(btn){
     if(enemyShiny) shiny.add(idx);   // 色違い（オンヨミフォーム）取得
     // 弾3-0：ここに到達するのは既にcaught済みの相手との再戦のみ（未ゲットはbodiesゲート・からだのみはbodies再戦ゲートで上のreturnに掛かる）
     //   →新規なかまではないのでautoJoinPartyは呼ばない（手動で外したキャラが再戦のたびに戻る事故を防ぐ）
-    caught.add(idx); save();
+    addCaughtExclusive(idx); save();   // 序盤改善 第4弾 H0
     setEnemyFace('heart');   // 手直し(表情システム弾)§3：なかま入り＝heart
     showCryBubble(idx,false,true,enemyAlt);   // ゲットの瞬間の名乗り（色違いはオンヨミで名乗る）
     const readings=k.y.split('／').map(r=>'『'+r+'』').join('か');
@@ -17177,7 +17259,7 @@ function onEnemyDefeated(att){
     if(enemyShiny) shiny.add(enemyIdx);   // 色違い（オンヨミフォーム）取得
     // 弾3-0：ここに到達するのは既にcaught済みの相手との再戦のみ（未ゲットはbodiesゲート・からだのみはbodies再戦ゲートで上のreturnに掛かる）
     //   →新規なかまではないのでautoJoinPartyは呼ばない（手動で外したキャラが再戦のたびに戻る事故を防ぐ）
-    caught.add(enemyIdx); save();
+    addCaughtExclusive(enemyIdx); save();   // 序盤改善 第4弾 H0
     setEnemyFace('heart');   // 手直し(表情システム弾)§3：なかま入り＝heart
     showCryBubble(enemyIdx,enemyIsBoss,true,enemyAlt);   // ゲットの瞬間の名乗り（色違いはオンヨミで名乗る）
     const readings=k.y.split('／').map(r=>'『'+r+'』').join('か');
@@ -17318,7 +17400,7 @@ function planLevelUp(att,opts){
     const pi=party.indexOf(att);
     if(pi>=0) party[pi]=to;
     if(selectedAttacker===att) selectedAttacker=to;
-    caught.add(to);
+    addCaughtExclusive(to);   // 序盤改善 第4弾 H0：進化先のからだだけを先に持っていても、重ねずに なかまへ
     save();
     return {from:att,to:to,newLv:levels[to]};
   }
@@ -17332,7 +17414,7 @@ function planLevelUp(att,opts){
     const pi=party.indexOf(att);
     if(pi>=0) party[pi]=to;                  // てもち内で置き換え
     if(selectedAttacker===att) selectedAttacker=to;
-    caught.add(to);                          // しんか先をずかんに登録
+    addCaughtExclusive(to);                  // しんか先をずかんに登録（序盤改善 第4弾 H0：からだだけ・分かれた子から外してから）
     save();
     return {from:att,to:to,newLv:levels[to]};
   }
@@ -17707,6 +17789,7 @@ function openWorldMapAfterZoneOut(){
   const toMap=()=>{
     const g=gradeFinishedByZone(fieldZone);
     if(g && !gradeCeremonySeen[g]){ startGradeCeremony(g, openWorldMap); return; }
+    if(difficultyGuideDue()){ openDifficultyGuide(openWorldMap); return; }   // 序盤改善 第4弾 H2
     openWorldMap();
   };
   if(!outSeen[fieldZone] && !ztActive && !gfActive){
@@ -17775,6 +17858,86 @@ function layoutIce83(){
 }
 window.addEventListener('resize',layoutIce83);
 
+/* ==============================
+   序盤改善 第4弾 H2：1面（にほんばし）を初めてクリアし、その後の場面（じゆうに あるける・たましいの話・
+   道しるべ・「だい1わ おしまい」）が全部終わってから、ちずを開く前に1回だけ「むずかしさを えらぶ」案内を出す。
+   ・選ぶ処理はタイトルのピルと同じ setDifficulty（保存・音・かきとり読み込み中のお知らせ）
+   ・出した時点で difficultyGuideSeen を保存＝再読み込み・2面クリアでは出ない。もう1面を越えた古い記録は load() で見た扱い
+   ・英語版は nmBuildKeys と同じく、ここで英文を直接出す
+================================ */
+let dgAfter=null, dgPicked=false, dgTimer=null;
+const DG_TEXT={
+  ja:{talk:'つぎから むずかしさを えらべるよ', note:'タイトルの ボタンで いつでも かえられるよ', keep:'このままで いい', now:'いま',
+    done:n=>'「'+n+'」に したよ！',
+    easy:['かんたん','かんじもんが よみを こえで おしえるよ'],
+    normal:['ふつう','よみは じぶんで おもいだそう'],
+    writing:['むずかしい','よみから かんじを かいて こたえるよ']},
+  en:{talk:'From now on, you can choose how hard it is.', note:'You can change it anytime with the buttons on the title screen.', keep:'Keep it as it is', now:'Now',
+    done:n=>n+' it is!',
+    easy:['Easy','The kanji say their readings aloud.'],
+    normal:['Normal','Remember the readings yourself.'],
+    writing:['Hard','Write the kanji from its reading.']}
+};
+function dgText(){ return window.KanjimonGameI18n?.active ? DG_TEXT.en : DG_TEXT.ja; }
+function difficultyGuideDue(){
+  return !difficultyGuideSeen && fieldZone===1 && cleared.has(1) && !cleared.has(2) && !!$('diffGuideOverlay');
+}
+function dgRender(){
+  const t=dgText(), box=$('dgChoices'); if(!box) return;
+  box.replaceChildren();
+  ['easy','normal','writing'].forEach(d=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='dg-choice'+(difficulty===d?' on':''); b.dataset.diff=d;
+    b.setAttribute('aria-pressed',difficulty===d?'true':'false');
+    const name=document.createElement('span'); name.className='dg-name'; name.textContent=t[d][0];
+    if(difficulty===d){ const now=document.createElement('span'); now.className='dg-now'; now.textContent=t.now; name.appendChild(now); }
+    const desc=document.createElement('span'); desc.className='dg-desc'; desc.textContent=t[d][1];
+    b.append(name,desc);
+    b.onclick=()=>dgPick(d);
+    box.appendChild(b);
+  });
+}
+function openDifficultyGuide(after){
+  const ov=$('diffGuideOverlay');
+  if(!ov){ if(after) after(); return; }
+  difficultyGuideSeen=true; save();
+  dgAfter=(typeof after==='function')?after:null; dgPicked=false;
+  if(dgTimer){ clearTimeout(dgTimer); dgTimer=null; }
+  const t=dgText();
+  const face=$('dgFace');
+  if(face){
+    face.classList.toggle('has-img',!!hakaseFaceImgOK);
+    face.style.backgroundImage=hakaseFaceImgOK?"url('images/sprites/hakase-face.webp')":'';
+    face.textContent=hakaseFaceImgOK?'':'🧑‍🔬';
+  }
+  $('dgTalk').textContent=t.talk;
+  $('dgNote').textContent=t.note;
+  $('dgKeepBtn').textContent=t.keep;
+  $('dgKeepBtn').disabled=false;
+  dgRender();
+  if($('screen-field').classList.contains('active')){ stopAutoExplore(); autoPaused=true; }
+  ov.classList.add('show');
+}
+function dgPick(d){
+  if(dgPicked || !$('diffGuideOverlay').classList.contains('show')) return;
+  setDifficulty(d);   // タイトルのピルと同じ処理（保存・音）。かきとりの読み込み前は「かきとりを よみこみ中だよ」が出て変わらない
+  if(difficulty!==normalizeDifficulty(d)) return;   // 変えられなかったときは案内を開いたまま
+  dgPicked=true;
+  dgRender();
+  $('diffGuideOverlay').querySelectorAll('.dg-choice').forEach(b=>b.disabled=true);
+  $('dgKeepBtn').disabled=true;
+  const t=dgText();
+  $('dgTalk').textContent=t.done(t[d][0]);
+  dgTimer=setTimeout(()=>{ dgTimer=null; closeDifficultyGuide(true); },1300);
+}
+function closeDifficultyGuide(fromPick){
+  if(dgPicked && fromPick!==true) return;   // 選んだ直後の「したよ！」の間は閉じない（二重に進まない）
+  if(dgTimer){ clearTimeout(dgTimer); dgTimer=null; }
+  $('diffGuideOverlay').classList.remove('show');
+  dgPicked=false;
+  const after=dgAfter; dgAfter=null;
+  if(after) after();
+}
 function closeFree(){
   $('freeOverlay').classList.remove('show');
   if(fieldLabOpenPending){
@@ -18014,9 +18177,10 @@ function buildTamashiiOptions(idx, seq, onDone){
   const ow=$('bOptions'); ow.innerHTML='';
   opts.forEach(oi=>{
     const b=document.createElement('button');
-    b.className='opt';
+    b.className='opt tq-opt';
     const k=K[oi];
-    b.innerHTML='<div class="dk face-host"><span class="fc" style="color:'+k.cl+'">'+k.c+'</span><span class="face sleeping"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>';
+    // 序盤改善 第4弾 H3：字を大きくし、ねむり顔は字の右どなりの小さな丸へ出す（顔の横線が「二」「三」の線に見えないように）
+    b.innerHTML='<div class="dk face-host tq-dk" style="color:'+k.cl+'"><span class="fc">'+k.c+'</span><span class="face sleeping"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>';
     b.onclick=()=>onTamashiiAnswer(b, oi, idx, seq, onDone);
     ow.appendChild(b);
   });
@@ -18043,9 +18207,9 @@ function onTamashiiCorrect(btn, idx, seq, onDone){
       const wasSeparated=separated.has(idx);
       // からだから削除・なかまに追加
       prepareNewCompanion(idx);
-      bodies.delete(idx);
-      caught.add(idx); save();
-      if(wasSeparated){ separated.delete(idx); delete soulZone[idx]; save(); }   // げんきはgenkiOfの遅延初期化で自動的に満タン
+      // 序盤改善 第4弾 H0：分かれていた子は、caught に加える前に separated・soulZone から外す（重なったまま保存すると止まる）。
+      // げんきはgenkiOfの遅延初期化で自動的に満タン
+      addCaughtExclusive(idx); save();
       autoJoinParty(idx);   // 弾3-0：なかまの自動てもち入り
       // 序盤改善 B3/B4：チュートリアルの たましいで仲間が増えた回数。仲間が3体そろったら、自動こうたいを1行で伝える
       let tutSwapLine=false;
@@ -27058,6 +27222,19 @@ function refreshHeroSelectUI(){
   if(g) g.classList.toggle('sel', heroChar==='girl');
 }
 /* afterCb: 選択後に続行すべき処理（初回のみ指定）。指定が無い=タイトルからの切替 */
+/* 序盤改善 第4弾 H1：初めての人（afterCb あり）は「押す→明るい子と影の子→この こに する」で決める。
+   heroPick＝押した子（まだ決めていない）。タイトルからの切替（afterCb なし）は今までどおり押したらすぐ決まる */
+let heroPick=null, heroPickBusy=false;
+function heroPickRender(){
+  const ov=$('heroSelectOverlay'); if(!ov) return;
+  [['boy','heroCardBoy'],['girl','heroCardGirl']].forEach(([ch,id])=>{
+    const c=$(id); if(!c) return;
+    c.classList.toggle('picked', heroPick===ch);
+    c.classList.toggle('shadow', !!heroPick && heroPick!==ch);
+    c.setAttribute('aria-pressed', heroPick===ch?'true':'false');
+  });
+  const ok=$('heroPickOk'); if(ok) ok.disabled=!heroPick||heroPickBusy;
+}
 function openHeroSelect(afterCb){
   if(!heroSelectAvailable()) return;   // 女の子画像が無い→ポップを出さない（§2）
   heroSelectAfter = (typeof afterCb==='function') ? afterCb : null;
@@ -27065,12 +27242,22 @@ function openHeroSelect(afterCb){
   if(closeBtn) closeBtn.style.display = heroSelectAfter ? 'none' : '';   // 初回は閉じるボタン無し（必ず選ぶ）
   const nameBtn=$('heroNameBtn');   // 序盤改善 第2弾 E1：タイトルから開いたときだけ「なまえを かえる」（英語版は出さない）
   if(nameBtn) nameBtn.style.display = (heroSelectAfter || window.KanjimonGameI18n?.active) ? 'none' : '';
-  refreshHeroSelectUI();
-  $('heroSelectOverlay').classList.add('show');
+  const ov=$('heroSelectOverlay'), first=!!heroSelectAfter;
+  ov.classList.toggle('first', first); ov.classList.remove('decided');
+  heroPick=null; heroPickBusy=false;
+  const ok=$('heroPickOk');
+  if(ok){ ok.hidden=!first; if(window.KanjimonGameI18n?.active) ok.textContent='Choose this one'; }
+  if(first){ ['heroCardBoy','heroCardGirl'].forEach(id=>{ const c=$(id); if(c){ c.classList.remove('sel'); c.hidden=false; } }); heroPickRender(); }   // 最初はどちらも選んでいない
+  else{ ['heroCardBoy','heroCardGirl'].forEach(id=>{ const c=$(id); if(c){ c.classList.remove('picked','shadow'); c.hidden=false; c.removeAttribute('aria-pressed'); } }); refreshHeroSelectUI(); }
+  ov.classList.add('show');
 }
 function openHeroSelectFromTitle(){ openHeroSelect(null); }
 function selectHero(char){
   if(char!=='boy' && char!=='girl') return;
+  if(heroSelectAfter && $('heroSelectOverlay')?.classList.contains('first')){   // 序盤改善 第4弾 H1：初めては「押す」だけ（決めるのは この こに する）
+    if(heroPickBusy) return;
+    ensureAudio(); heroPick=char; heroPickRender(); return;
+  }
   heroChar=char;
   ensureCostumeForChar();   // 手直し_着替え(7/25)：切り替えた主人公が着られない服なら「いつもの ふく」に戻す（買った記録は残る）
   save();
@@ -27078,6 +27265,21 @@ function selectHero(char){
   $('heroSelectOverlay').classList.remove('show');
   const cb=heroSelectAfter; heroSelectAfter=null;
   if(typeof cb==='function') cb();      // 初回: フィールド表示へ。タイトル切替: 何もしない
+}
+/* 序盤改善 第4弾 H1：「この こに する」＝選ばなかった子を消して、選んだ子だけを少し見せてから名前へ */
+function heroPickConfirm(){
+  if(!heroPick || heroPickBusy || !heroSelectAfter) return;
+  heroPickBusy=true; heroPickRender();
+  $('heroSelectOverlay').classList.add('decided');
+  const ch=heroPick;
+  ensureAudio(); sfxCorrect();
+  setTimeout(()=>{
+    heroChar=ch; ensureCostumeForChar(); save();
+    $('heroSelectOverlay').classList.remove('show','first','decided');
+    heroPick=null; heroPickBusy=false;
+    const cb=heroSelectAfter; heroSelectAfter=null;
+    if(typeof cb==='function') cb();
+  }, 900);
 }
 function closeHeroSelect(){             // タイトル切替時の「とじる」（初回は表示されない）
   $('heroSelectOverlay').classList.remove('show');
@@ -27186,14 +27388,14 @@ function nmLater(){
   nmVal=''; nmRenderInput();
   nmStep='confirm'; nmUpdateOkState();
   nmSetTalk('なまえは あとで きめられるよ');
-  nmScheduleAdvance(1800, heroSelectAvailable() ? nmSayGenderPrompt : nmGoGender);
+  nmScheduleAdvance(1800, nmGoGender);   // 序盤改善 第4弾 H1：主人公は名前の前に選び終えている
 }
 function nmOpenRename(opts){
   if(window.KanjimonGameI18n?.active || !$('nmOverlay')){ if(opts?.after) opts.after(); return; }
   nmRenameOpts=(opts&&typeof opts==='object'&&!(opts instanceof Event))?opts:null;
   if(!nmRenameOpts) closeHeroSelect();
   nmRename=true; nmActive=true; nmAfterDone=null; nmVal=playerName||'';
-  nmBuildKeys(); nmRenderInput();
+  nmBuildKeys(); nmRenderInput(); nmSetHeroFace();   // 序盤改善 第4弾 H1：名前の変え直しにも今の主人公の顔
   $('nmOverlay').classList.add('show');
   nmSayAsk();
 }
@@ -27232,8 +27434,23 @@ function nmOpen(afterCb){
     const f=nmAfterDone; nmAfterDone=null; if(f) f();
     return;
   }
+  /* 序盤改善 第4弾 H1：名前より先に主人公を選ぶ（「この こ の なまえ」と分かるように）。
+     女の子の絵が読めないときは選ぶ画面を出さず、そのまま名前へ（今までと同じ安全側） */
+  if(heroSelectAvailable() && !nmHeroChosen){
+    heroSelectShownOnce=true;   // 第5.5弾のgoField()側フォールバックと二重発火しないための番人（既存の流儀のまま）
+    openHeroSelect(function(){ nmHeroChosen=true; nmShowEntry(); });
+    return;
+  }
+  nmShowEntry();
+}
+let nmHeroChosen=false;   // 序盤改善 第4弾 H1：この起動で、名前の前の主人公えらびを済ませたか
+function nmSetHeroFace(){
+  const f=$('nmHeroFace'); if(!f) return;
+  f.classList.toggle('girl', heroChar==='girl');
+}
+function nmShowEntry(){
   nmActive=true; nmVal='';
-  nmBuildKeys(); nmRenderInput();
+  nmBuildKeys(); nmRenderInput(); nmSetHeroFace();
   $('nmOverlay').classList.add('show');
   nmSayAsk();
 }
@@ -27245,13 +27462,18 @@ function nmSayAsk(){
   const later=$('nmLaterBtn');
   if(later){ later.hidden=!!window.KanjimonGameI18n?.active; later.textContent=nmRename?(nmRenameOpts?.later||'やめる'):'あとで きめる'; }
   nmClearAdvanceTimer();   // 入力中はタップ先送りを無効化（キー操作を優先）
-  nmSetTalk((nmRename&&nmRenameOpts?.talk)||'なまえを おしえてね');
+  /* 序盤改善 第4弾 H1：初めての名前入力は、横に出した主人公の顔について「この こ の なまえ」と聞く
+     （テストプレイで、子どもも保護者も自分の名前だと思ったため）。名前の変え直し（nmRename）の言葉は今までどおり。
+     英語版は nmBuildKeys の入力欄と同じく、ここで英文を直接出す */
+  if(nmRename){ nmSetTalk(nmRenameOpts?.talk||'なまえを おしえてね'); return; }
+  if(window.KanjimonGameI18n?.active){ const el=$('nmTalkText'); if(el) el.textContent="Choose a name for this hero"; return; }
+  nmSetTalk('この こ の なまえを きめてね');
 }
 function nmShowConfirm(){
   nmStep='confirm';
   nmUpdateOkState();
   nmSetTalk(playerName+'だね！');
-  nmScheduleAdvance(1800, heroSelectAvailable() ? nmSayGenderPrompt : nmGoGender);
+  nmScheduleAdvance(1800, nmGoGender);   // 序盤改善 第4弾 H1：主人公は名前の前に選び終えている
 }
 function nmSayGenderPrompt(){
   nmStep='gender';
@@ -27266,7 +27488,7 @@ function nmGoGender(){
   $('nmOverlay').classList.remove('show');
   nmActive=false;
   const afterDone=nmAfterDone; nmAfterDone=null;   // 弾NM-2：呼び出し元（op1開始）へ「なまえ・せいべつが済んだ」を伝える
-  if(heroSelectAvailable()){
+  if(heroSelectAvailable() && !nmHeroChosen){   // 序盤改善 第4弾 H1：ふつうは名前の前に選び終えている（保険として残す）
     heroSelectShownOnce=true;   // 第5.5弾のgoField()側フォールバックと二重発火しないための番人（既存の流儀のまま）
     openHeroSelect(function(){ if(afterDone) afterDone(); });
   }else if(afterDone){
