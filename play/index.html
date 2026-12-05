@@ -3940,14 +3940,14 @@ body:has(#screen-battle.active.battle-responsive) #app{height:100dvh;overflow-y:
 #screen-battle.battle-responsive #bOptions .opt:not(:disabled):hover .ink-run{background:#fff9f0}
 #screen-battle.battle-responsive #bOptions .opt.correct .ink-run{background:#f0fdf4}
 #screen-battle.battle-responsive #bOptions .opt.wrong .ink-run{background:#fef2f2}
-/* 序盤改善 第4弾 H3：たましいの「『◯』は どれ？」の選択肢。字は大きく、顔は字の外（右どなりの小さな丸）に出して線を隠さない */
+/* 序盤改善 第4弾 H3：たましいの「『◯』は どれ？」の選択肢。字は大きく。
+   2026-12-05 手直し：顔は右横の丸をやめ、ほかの場面と同じく字に重ねる。そのかわり顔を半透明にして字の線を透かす
+   （ねむり顔の目・口の横線が「一・二・三」の線に見えないよう、濃さと色は撮り比べで決めた。報告_H3半透明.md） */
 #bOptions .opt.tq-opt,#screen-battle.tate.battle-responsive[id="screen-battle"] #bOptions .opt.tq-opt{min-height:60px;padding-top:4px;padding-bottom:4px}
 #bOptions .opt.tq-opt .tq-dk{font-size:clamp(36px,11.5vw,46px);vertical-align:middle}
-#bOptions .opt.tq-opt .tq-dk .face{inset:auto;left:calc(100% + .16em);top:50%;width:.6em;height:.6em;transform:translateY(-50%);
-  border-radius:50%;background:#fff;box-shadow:0 0 0 .045em currentColor,0 .05em .1em rgba(0,0,0,.18)}
-#bOptions .opt.tq-opt .tq-dk .face .eyes{top:38%}
-#bOptions .opt.tq-opt .tq-dk .face.sleeping .mouth{top:64%}
-#bOptions .opt.tq-opt .tq-dk .face.sleeping::after{top:-.32em;right:-.18em}
+/* 顔は55%の濃さ・目と口は紫（字の色15種＝黄・青・赤・緑・灰・桃・水色のどれとも違う色。黒や灰だと灰色の字「工」に横線が足されて「王」に見えるため） */
+#bOptions .opt.tq-opt .tq-dk .face{opacity:var(--tqf-op,.55)}
+#bOptions .opt.tq-opt .tq-dk .face.sleeping .eye,#bOptions .opt.tq-opt .tq-dk .face.sleeping .mouth{background:var(--tqf-c,#7c3aed);box-shadow:0 0 0 .02em var(--tqf-halo,#fff)}
 #screen-battle.battle-responsive #battleHakase .ink-run{background:rgba(0,0,0,.775);border-radius:4px}
 .battle-hero-reference{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;font-weight:900;line-height:1}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .msg{min-height:var(--battle-window-min,78px);max-height:var(--battle-window-cap,220px);overflow-y:auto;font-size:var(--battle-message-font,1.15rem);line-height:var(--battle-message-line,1.5);padding:var(--battle-msg-pady,14px) var(--battle-msg-padx,16px)}
@@ -18179,7 +18179,7 @@ function buildTamashiiOptions(idx, seq, onDone){
     const b=document.createElement('button');
     b.className='opt tq-opt';
     const k=K[oi];
-    // 序盤改善 第4弾 H3：字を大きくし、ねむり顔は字の右どなりの小さな丸へ出す（顔の横線が「二」「三」の線に見えないように）
+    // 序盤改善 第4弾 H3：字を大きくし、ねむり顔は字に重ねて半透明にする（CSSの tq-opt。顔の横線が「二」「三」の線に見えないように）
     b.innerHTML='<div class="dk face-host tq-dk" style="color:'+k.cl+'"><span class="fc">'+k.c+'</span><span class="face sleeping"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>';
     b.onclick=()=>onTamashiiAnswer(b, oi, idx, seq, onDone);
     ow.appendChild(b);
