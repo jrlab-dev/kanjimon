@@ -14,14 +14,10 @@
     location.replace(next.href);return;
   }
   const panel=document.getElementById('entry-check'),check=document.getElementById('other-games-closed');
-  panel.hidden=confirmed;
-  check.addEventListener('change',()=>panel.classList.remove('attention'));
+  // 2026-12-05：トップでは確認を出さない（初めての人まで止めていたため）。記録のある端末だけ、ゲームの入口（play/pwa.html）が確認を出す
+  panel.hidden=true;
   document.querySelectorAll('[data-play]').forEach(link=>{
-    link.addEventListener('click',event=>{
-      if(!confirmed&&!check.checked){
-        event.preventDefault();panel.hidden=false;panel.classList.add('attention');
-        panel.scrollIntoView({block:'center'});check.focus({preventScroll:true});return;
-      }
+    link.addEventListener('click',()=>{
       const target=new URL(link.href);
       target.searchParams.set('lang',page);target.searchParams.set('autostart','1');
       if(check.checked)target.searchParams.set('migration','confirmed');
