@@ -235,7 +235,7 @@
     box-shadow:0 8px 24px rgba(32,107,160,.3);margin-bottom:20px;
     display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
   .title-art{flex:none;width:100%;aspect-ratio:3/2;margin-top:10px;
-    background:url('images/title/title-hero-field.webp?v=20260927') center/cover no-repeat}
+    background:center/cover no-repeat}   /* 2026-12-05：絵は pickRandomTitleHero が入れる（ここに既定の絵を書くと、使わない絵まで読んでいた） */
   .title-hero h1{font-size:2.35rem;font-weight:900;line-height:1.05;letter-spacing:1px}
   .title-hero h1 .c1{color:#ff7a7a}
   .title-hero h1 .c2{color:#ffc34d}
@@ -3798,7 +3798,7 @@ body.ice-dungeon #fieldInfo{display:none}
 
 </style>
 <link rel="stylesheet" href="events/全国協力.css?v=20261105-sync">
-<script src="events/相性魔法.js?v=20261105-sync" defer></script>
+<script src="events/相性魔法.js?v=20261205-late" defer></script>
 <link rel="stylesheet" href="events/奄美入口.css?v=20261105-sync">
 <link rel="stylesheet" href="events/奄美第1話.css?v=20261105-sync">
 <link rel="stylesheet" href="events/奄美第2話.css?v=20261105-sync">
@@ -4195,14 +4195,14 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   <div class="train-scene-stage" id="trainSceneStage">
     <div class="train-scene-layer" id="tsBgStation"></div>
     <div class="train-scene-layer" id="tsBgHero"></div>
-    <div id="tsBgConcourse"><img src="images/fullart/station-concourse.webp" alt=""></div>
-    <div id="tsBgArrive"><img src="images/fullart/train-platform-arrive.webp" alt=""></div>
+    <div id="tsBgConcourse"><img data-late-src="images/fullart/station-concourse.webp" alt=""></div>
+    <div id="tsBgArrive"><img data-late-src="images/fullart/train-platform-arrive.webp" alt=""></div>
     <div id="tsDoorDiag"></div>
-    <img id="tsHeroCut" src="images/fullart/train-denkou-hero.webp" alt="">
-    <div id="tsBgDepth"><img src="images/fullart/train-platform-depth.webp" alt=""></div>
+    <img id="tsHeroCut" data-late-src="images/fullart/train-denkou-hero.webp" alt="">
+    <div id="tsBgDepth"><img data-late-src="images/fullart/train-platform-depth.webp" alt=""></div>
     <div id="tsBoardHero"></div>
-    <img id="tsManaWalk" src="images/mana-back-a.webp?walk=20261003d" alt="">
-    <img id="tsManaBack" src="images/mana-back-a.webp?walk=20261003d" alt="">
+    <img id="tsManaWalk" data-late-src="images/mana-back-a.webp?walk=20261003d" alt="">
+    <img id="tsManaBack" data-late-src="images/mana-back-a.webp?walk=20261003d" alt="">
     <img class="train-scene-char" id="tsHero" alt="">
     <img class="train-scene-char" id="tsMana" alt="">
     <div class="train-scene-layer" id="tsBgSky"></div>
@@ -4210,7 +4210,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
     <div id="tsNearBg"></div>
     <div id="tsParapet"></div>
     <div id="tsGroundFill"></div>
-    <img id="tsTrainSide" src="images/fullart/train-side-clear.webp" alt="">
+    <img id="tsTrainSide" data-late-src="images/fullart/train-side-clear.webp" alt="">
     <div class="train-scene-layer" id="tsBgSide"></div>
     <div class="train-scene-layer ts-view" id="tsBgCity"></div>
     <div class="train-scene-layer ts-view" id="tsBgCountryside"></div>
@@ -4231,22 +4231,22 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
     <button class="sp-skip" id="shipSceneSkipBtn" onclick="shipSceneSkip()">▶ とばす</button>
     <div class="ship-scene-stage" id="shipSceneStage">
       <!-- 背景（カットごとに出し入れ） -->
-      <div id="spBgTerminal"><img src="images/fullart/ship-terminal-aomori.webp" alt=""></div>
-      <div id="spBgPier"><img src="images/fullart/ship-pier-depth.webp" alt=""></div>
-      <img id="spHeroCut" src="images/fullart/ship-hero-cut.webp" alt="">
+      <div id="spBgTerminal"><img data-late-src="images/fullart/ship-terminal-aomori.webp" alt=""></div>
+      <div id="spBgPier"><img data-late-src="images/fullart/ship-pier-depth.webp" alt=""></div>
+      <img id="spHeroCut" data-late-src="images/fullart/ship-hero-cut.webp" alt="">
       <div id="spBgSky"></div>
-      <div id="spBgMt"><img src="images/fullart/ship-bg-mountains.webp" alt=""></div>
+      <div id="spBgMt"><img data-late-src="images/fullart/ship-bg-mountains.webp" alt=""></div>
       <div id="spClouds"></div>
       <div id="spSeaFar"></div>
       <div id="spSeaFill"></div>
       <div id="spWavesFar"></div>
       <div id="spWavesMid"></div>
       <div id="spWaves"></div>
-      <img id="spShipSide" src="images/fullart/ship-side-clear.webp" alt="">
+      <img id="spShipSide" data-late-src="images/fullart/ship-side-clear.webp" alt="">
       <div class="ship-scene-layer sp-view" id="spDeck"></div>
       <div id="spDeckLand"></div>
-      <div id="spBgArrive"><img src="images/fullart/ship-arrive-hakodate.webp" alt=""></div>
-      <div id="spBgTerminalH"><img src="images/fullart/ship-terminal-hakodate.webp" alt=""></div>
+      <div id="spBgArrive"><img data-late-src="images/fullart/ship-arrive-hakodate.webp" alt=""></div>
+      <div id="spBgTerminalH"><img data-late-src="images/fullart/ship-terminal-hakodate.webp" alt=""></div>
       <!-- キャラ -->
       <div id="spBoardHero"></div>
       <!-- S1/S6の手前側手すり。原本733×1100の細い輪郭だけを抜き、背景と同じ位置で重ねる。 -->
@@ -4259,11 +4259,11 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
               <path d="M382.5 479 L382.5 562 M418.5 503 L418.5 589 M480.5 543 L480.5 635" stroke-width="4"/>
             </g>
           </mask></defs>
-          <image href="images/fullart/ship-pier-depth.webp" width="733" height="1100" mask="url(#spPierRailMask)"/>
+          <image data-late-href="images/fullart/ship-pier-depth.webp" width="733" height="1100" mask="url(#spPierRailMask)"/>
         </svg>
         <svg class="sp-door-wall" id="spPierDoorWall" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 733 1100">
           <defs><clipPath id="spPierDoorWallClip"><path d="M250 365 H340 V522 H250 Z"/></clipPath></defs>
-          <image href="images/fullart/ship-pier-depth.webp" width="733" height="1100" clip-path="url(#spPierDoorWallClip)"/>
+          <image data-late-href="images/fullart/ship-pier-depth.webp" width="733" height="1100" clip-path="url(#spPierDoorWallClip)"/>
         </svg>
       </div>
       <div id="spArriveRail" aria-hidden="true">
@@ -4274,18 +4274,18 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
               <path d="M161 493 L161 555 M204 535 L204 599 M251 580 L251 645 M300 629 L300 707" stroke-width="3.5"/>
             </g>
           </mask></defs>
-          <image href="images/fullart/ship-arrive-hakodate.webp" width="733" height="1100" mask="url(#spArriveRailMask)"/>
+          <image data-late-href="images/fullart/ship-arrive-hakodate.webp" width="733" height="1100" mask="url(#spArriveRailMask)"/>
         </svg>
         <svg class="sp-door-wall" id="spArriveDoorWall" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 733 1100">
           <defs><clipPath id="spArriveDoorWallClip"><path d="M0 370 H90 V519 H0 Z"/></clipPath></defs>
-          <image href="images/fullart/ship-arrive-hakodate.webp" width="733" height="1100" clip-path="url(#spArriveDoorWallClip)"/>
+          <image data-late-href="images/fullart/ship-arrive-hakodate.webp" width="733" height="1100" clip-path="url(#spArriveDoorWallClip)"/>
         </svg>
       </div>
       <!-- ★2026-08-09に修正：試作フォルダのときの相対パス（../../ゲーム/images/）が残っていて、
            本体では読めていなかった（404）。spManaWalk はJS側で src を入れ直すので実害は無かったが、
            spManaBack は入れ直していないため、甲板のカットでマナが表示されていなかった。 -->
-      <img id="spManaWalk" src="images/mana-back-a.webp?walk=20261003d" alt="">
-      <img id="spManaBack" src="images/mana-back-a.webp?walk=20261003d" alt="">
+      <img id="spManaWalk" data-late-src="images/mana-back-a.webp?walk=20261003d" alt="">
+      <img id="spManaBack" data-late-src="images/mana-back-a.webp?walk=20261003d" alt="">
       <!-- 効果 -->
       <div class="sp-speedlines" id="spSpeedLines"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div id="spFogDrift"></div>
@@ -4808,7 +4808,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   <div id="ecNear"></div>
   <div id="ecBg"></div>
   <div id="ecLine"></div>
-  <img id="ecKasa" src="images/bust/maros-back.webp" alt="">
+  <img id="ecKasa" data-late-src="images/bust/maros-back.webp" alt="">
   <div id="ecVeil"></div>
   <div id="ecBarTop"></div>
   <div id="ecBarBottom"></div>
@@ -13617,6 +13617,35 @@ function _bgmUnlock(){
   }
 }
 
+/* 2026-12-05 起動を軽くする：名前入力・タイトルに要らない画像の先読みは、ここへ預けて後で読む。
+   読み始めるのは、名前を決めてオープニングに入る時（startOp1Event）か、フィールド・戦い・町などの場面に入る時
+  （sceneImages.gate がその場面の絵をそろえた後）。預けた処理は中身を変えずに、その時に順番どおり呼ぶ。
+   魔法の絵（events/相性魔法.js）は一番最後に読み始める。 */
+const lateAssets=(()=>{
+  const queue=[];let started=false;
+  function add(fn){if(started)fn();else queue.push(fn);}
+  function start(){
+    if(started)return;started=true;
+    // 魔法の絵を先に（最初の戦いで使う）。sceneImages の待ち行列で読み、そろったら相性魔法.js の preload が仕上げる。
+    try{Promise.all(['hi','mizu','tsuchi','ki','plasma-v2','thunder-v2','tsunami-away-v4','impact-dome-v3']
+      .map(f=>sceneImages.load('images/magic/texture-'+f+'.webp',true))).then(()=>{try{window.KanjimonMagic?.preload?.();}catch(e){}});}
+    catch(e){try{window.KanjimonMagic?.preload?.();}catch(e2){}}
+    queue.splice(0).forEach(fn=>{try{fn();}catch(e){}});
+  }
+  return {add,start,get started(){return started;}};
+})();
+/* 2026-12-05 起動を軽くする：後回しの絵は new Image() で一度に読まず、lateImage() で sceneImages の待ち行列
+   （同時に4枚・低い優先度）に並べる。場面に入る時の絵（gate）は列の前に割り込むので、遅い回線でも場面の絵を邪魔しない。
+   onload / onerror / src の使い方は Image と同じ（読めた・読めなかったを呼ぶだけ。絵の大きさは持たない）。 */
+function lateImage(){
+  const o={onload:null,onerror:null};let u='';
+  Object.defineProperty(o,'src',{get(){return u;},set(v){u=v;sceneImages.load(v,true).then(ok=>{const f=ok?o.onload:o.onerror;if(f)f();});}});
+  return o;
+}
+/* 新幹線・船・駅の場面と、えんぎの場面の絵（HTMLの img と、船の手すりのSVG image）は、起動時に読まず data-late-src に置いておき、
+   後回しの読み込みで src に移す（その場面のコードが先に src を入れていれば、そちらを残す）。 */
+lateAssets.add(()=>document.querySelectorAll('img[data-late-src]').forEach(im=>{const u=im.getAttribute('data-late-src');im.removeAttribute('data-late-src');sceneImages.load(u,true).then(()=>{if(!im.getAttribute('src'))im.src=u;});}));
+lateAssets.add(()=>document.querySelectorAll('image[data-late-href]').forEach(im=>{const u=im.getAttribute('data-late-href');im.removeAttribute('data-late-href');sceneImages.load(u,true).then(()=>{if(!im.getAttribute('href'))im.setAttribute('href',u);});}));
 /* ==============================
    第9.5弾：SE（mp3・ループなし基本・🔇連動・フォールバック付き）
    - 現在は drumroll.mp3 のみ（audio/se/ 配下）
@@ -13724,8 +13753,11 @@ function playStepSe(){
 /* 歩行停止（手動/オート）・画面遷移・ワープで足音を即止める（世代を進めて保留中のpauseタイマーも無効化） */
 function stopStepSe(){
   stepSeGen++;
-  seStop('step');
+  // 2026-12-05 起動を軽くする：まだ一度も用意していない足音を、止めるためだけに読み込まない
+  //（起動時の画面切り替えで足音のmp3を読んでいた）。足音は後回しの読み込みで先に用意する。
+  if(Object.prototype.hasOwnProperty.call(seCache,'step')) seStop('step');
 }
+lateAssets.add(()=>{ _seEl('step'); });
 
 /* ==============================
    手直し(2026-07-04)：モンスター出現SE（encounter.mp3・音量0.5）
@@ -13938,7 +13970,7 @@ const sceneImages=(()=>{
         im.onload=im.onerror=null;r.cancel=null;
         r.state=ok?'ready':'error';active--;r.resolve(ok);pump();
       };
-      const timer=setTimeout(()=>{im.src='';finish(false);},30000);
+      const timer=setTimeout(()=>{im.src='';finish(false);},r.low?180000:30000);   // 2026-12-05：後回し（低い優先度）は遅い回線でも待つ
       r.cancel=()=>{im.src='';finish(false);};
       im.onload=()=>finish(true);im.onerror=()=>finish(false);im.src=r.url;
     }
@@ -13965,6 +13997,10 @@ const sceneImages=(()=>{
   function assets(key){
     if(Array.isArray(key))return key.flatMap(assets);
     const list=core(),add=(url,ready=()=>{})=>{if(url)list.push([url,ready]);};
+    if(key==='name')return list;   // 2026-12-05：名前入力に要るのは主人公・はかせの絵だけ（オープニングの絵は入力中に読む）
+    // 2026-12-05：いま着ている服の絵（起動時の全衣装の確かめを後回しにしたぶん）。オープニングでは使わないので、
+    // オープニングを待たせないよう入れない（startOp1Event がオープニングのあいだに warm(1) で読んでおく）。
+    if(key!=='opening')list.push(...heroWearAssets());
     const z=key==='opening'?1:Number(key);
     if(key==='opening'){
       ['op1-bg-shodo.webp','op-hero-boy.webp','op-hero-girl.webp','op1-ichi-base.webp','op1-ichi-eyes.webp','op1-ichi-mouth.webp'].forEach(f=>add('images/op/'+f));
@@ -14007,8 +14043,9 @@ const sceneImages=(()=>{
     window.KanjimonGameI18n?.cancelLoad();
     const wasPending=!!pending;serial++;pending=null;hide();
     if(wasPending){
-      queue.splice(0).forEach(r=>{r.state='idle';r.resolve(false);});
-      [...records.values()].forEach(r=>{if(r.cancel)r.cancel();});
+      // 2026-12-05：場面の絵（高い優先度）だけ取り消す。後回しの読み込み（低い優先度）は続ける。
+      queue.filter(r=>!r.low).forEach(r=>{queue.splice(queue.indexOf(r),1);r.state='idle';r.resolve(false);});
+      [...records.values()].forEach(r=>{if(r.cancel&&!r.low)r.cancel();});
     }
   }
   function ui(){
@@ -14024,9 +14061,9 @@ const sceneImages=(()=>{
     box.querySelector('#imageLoadingBack').focus();
   }
   function gate(key,done){
-    if(window.KanjimonGameI18n?.gate(key,done))return true;
+    if(window.KanjimonGameI18n?.gate(key==='name'?'opening':key,done))return true;
     const list=assets(key);
-    if(ready(list))return false;
+    if(ready(list)){if(key!=='opening'&&key!=='name')lateAssets.start();return false;}
     cancel();
     const token=++serial;pending={key,token};ui();
     if(typeof stopAutoExplore==='function')stopAutoExplore();
@@ -14046,13 +14083,18 @@ const sceneImages=(()=>{
     };
     run();return true;
   }
+  /* 2026-12-05：場面の絵を先に低い優先度で読んでおく（名前入力のあいだにオープニングの絵を読む）。
+     読めた絵は gate と同じ印を付ける。読めなかった絵は、その場面の gate がもう一度読みにいく。 */
+  function warm(key){
+    assets(key).forEach(([url,mark])=>{load(url,true).then(ok=>{if(ok)mark();});});
+  }
   function prefetch(key){
     const next=key==='opening'?2:Number(key)+1;
     if(next>=1&&next<=STAGE_COUNT&&ZONE_FULLART[next-1])load('images/fullart/'+ZONE_FULLART[next-1],true);
   }
   // body側の既存キーボード操作も読込中は止める。ダイアログ内のTab/Enter操作は残す。
   window.addEventListener('keydown',e=>{if(pending){e.stopImmediatePropagation();if(!box?.contains(e.target)||!['Tab','Enter',' '].includes(e.key))e.preventDefault();}},true);
-  return {gate,cancel,assets,load,ready, get pending(){return pending;}};
+  return {gate,cancel,assets,load,ready,warm, get pending(){return pending;}};
 })();
 
 const stageImgOK=new Set();
@@ -14190,29 +14232,44 @@ for(let sn=25;sn<=83;sn++) if(!BATTLE_BG_POS[sn]) BATTLE_BG_POS[sn]='right 70%';
    手直し_着替え第1弾：キーを衣装込み（'boy' / 'boy-wafuku' …）に拡張。標準衣装(suffix='')の
    キーは今までどおり'boy'/'girl'のままなので、既存の「後ろ姿を出すか」の判定は無変更で動く。 */
 const heroBackOK=new Set();
-COSTUMES.forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
-  const im=new Image(); const key=ch+cs.suffix;
+/* 2026-12-05 起動を軽くする：全衣装ぶんの確かめは後回し（lateAssets）。いま着ている服のぶんは
+   sceneImages の場面の絵（heroWearAssets）に入れて、フィールド・戦いに入る前にそろえる。 */
+lateAssets.add(()=>COSTUMES.forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
+  const im=lateImage(); const key=ch+cs.suffix;
   im.onload=()=>{ heroBackOK.add(key); };
   im.onerror=()=>{};
   im.src='images/battle-tate/hero-back-'+key+'.webp';
-}));
+})));
 /* 弾R-2：勝利ふり向き演出用の前向き画像（無ければ従来どおり後ろ姿のまま＝heroBackOKと同じ流儀） */
 const heroVictoryOK=new Set();
-COSTUMES.forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
-  const im=new Image(); const key=ch+cs.suffix;
+lateAssets.add(()=>COSTUMES.forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
+  const im=lateImage(); const key=ch+cs.suffix;
   im.onload=()=>{ heroVictoryOK.add(key); };
   im.onerror=()=>{};
   im.src='images/battle-tate/hero-victory-'+key+'.webp';
-}));
+})));
 /* 手直し_着替え第1弾：着替え用の歩行シート（標準衣装のhero.webp/hero-girl.webpは既存の
    heroImgOK/heroGirlImgOKが担当するので、ここは追加衣装（suffixあり）だけを見る） */
 const heroSheetOK=new Set();
-COSTUMES.filter(cs=>cs.suffix).forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
-  const im=new Image(); const key=ch+cs.suffix;
+lateAssets.add(()=>COSTUMES.filter(cs=>cs.suffix).forEach(cs=>['boy','girl'].filter(ch=>costumeUsable(cs.key,ch)).forEach(ch=>{
+  const im=lateImage(); const key=ch+cs.suffix;
   im.onload=()=>{ heroSheetOK.add(key); };
   im.onerror=()=>{};
   im.src=(ch==='girl'?'images/sprites/hero-girl':'images/sprites/hero')+cs.suffix+'.webp';
-}));
+})));
+/* 2026-12-05：いま着ている服の後ろ姿・勝利の絵・歩く絵（上の3つの確かめと同じURL・同じ印）。
+   sceneImages.assets がフィールド・戦い・町などの場面の絵に足す。 */
+function heroWearAssets(){
+  const ch=heroChar==='girl'?'girl':'boy', sf=costumeSuffix(), list=[];
+  list.push(['images/battle-tate/hero-back-'+ch+'.webp',()=>heroBackOK.add(ch)]);
+  list.push(['images/battle-tate/hero-victory-'+ch+'.webp',()=>heroVictoryOK.add(ch)]);
+  if(sf&&costumeUsable(wornCostume(),ch)){
+    list.push(['images/battle-tate/hero-back-'+ch+sf+'.webp',()=>heroBackOK.add(ch+sf)]);
+    list.push(['images/battle-tate/hero-victory-'+ch+sf+'.webp',()=>heroVictoryOK.add(ch+sf)]);
+    list.push([(ch==='girl'?'images/sprites/hero-girl':'images/sprites/hero')+sf+'.webp',()=>heroSheetOK.add(ch+sf)]);
+  }
+  return list;
+}
 
 /* ==============================
    画面切り替え
@@ -18806,14 +18863,17 @@ let worldmapNipponImgOK=false;  // 弾3-4: images/worldmap-nippon.webp（にほ�
   const h=new Image(); h.onload=()=>{heroImgOK=true;}; h.onerror=()=>{}; h.src='images/sprites/hero.webp?walk=20261003d';
   const g=new Image(); g.onload=()=>{ heroGirlImgOK=true; if(typeof updateTitle==='function') updateTitle(); };
               g.onerror=()=>{}; g.src='images/sprites/hero-girl.webp?walk=20261003d';   // 無ければ選択機能ごと出さない（§2）
-  const w=new Image(); w.onload=()=>{worldmapImgOK=true;}; w.onerror=()=>{}; w.src='images/worldmap.webp';
-  const wk=new Image(); wk.onload=()=>{worldmapKantoImgOK=true;}; wk.onerror=()=>{}; wk.src='images/worldmap-kanto.webp';
-  const wks=new Image(); wks.onload=()=>{worldmapKansaiImgOK=true;}; wks.onerror=()=>{}; wks.src='images/worldmap-kansai.webp';
-  const wkc=new Image(); wkc.onload=()=>{worldmapChubuImgOK=true;}; wkc.onerror=()=>{}; wkc.src='images/worldmap-chubu.webp';
-  const wt=new Image(); wt.onload=()=>{worldmapTohokuImgOK=true;}; wt.onerror=()=>{}; wt.src='images/worldmap-tohoku.webp';   // 弾5-6§8（無ければクリームフォールバック）
-  const wky=new Image(); wky.onload=()=>{worldmapKyushuImgOK=true;}; wky.onerror=()=>{}; wky.src='images/worldmap-kyushu.webp'; // 弾6-7§1（無ければクリームフォールバック）
-  const wn=new Image(); wn.onload=()=>{worldmapNipponImgOK=true;}; wn.onerror=()=>{}; wn.src='images/worldmap-nippon.webp';
 })();
+/* 2026-12-05 起動を軽くする：ちずの背景はちずを開く前（後回しの読み込み）で足りる */
+lateAssets.add(function(){
+  const w=lateImage(); w.onload=()=>{worldmapImgOK=true;wmApplyBg();}; w.onerror=()=>{}; w.src='images/worldmap.webp';
+  const wk=lateImage(); wk.onload=()=>{worldmapKantoImgOK=true;wmApplyBg();}; wk.onerror=()=>{}; wk.src='images/worldmap-kanto.webp';
+  const wks=lateImage(); wks.onload=()=>{worldmapKansaiImgOK=true;wmApplyBg();}; wks.onerror=()=>{}; wks.src='images/worldmap-kansai.webp';
+  const wkc=lateImage(); wkc.onload=()=>{worldmapChubuImgOK=true;wmApplyBg();}; wkc.onerror=()=>{}; wkc.src='images/worldmap-chubu.webp';
+  const wt=lateImage(); wt.onload=()=>{worldmapTohokuImgOK=true;wmApplyBg();}; wt.onerror=()=>{}; wt.src='images/worldmap-tohoku.webp';   // 弾5-6§8（無ければクリームフォールバック）
+  const wky=lateImage(); wky.onload=()=>{worldmapKyushuImgOK=true;wmApplyBg();}; wky.onerror=()=>{}; wky.src='images/worldmap-kyushu.webp'; // 弾6-7§1（無ければクリームフォールバック）
+  const wn=lateImage(); wn.onload=()=>{worldmapNipponImgOK=true;}; wn.onerror=()=>{}; wn.src='images/worldmap-nippon.webp';
+});
 /* 第5.5弾：現在の主人公のシートURL・存在フラグ（heroCharで切替） */
 function heroSheetUrl(){
   /* 手直し_着替え第1弾：きている服のシートが読めていればそれを、無ければ従来のシートを返す
@@ -27164,7 +27224,9 @@ function nmTapAdvance(){ if(nmAdvanceTrigger){ const f=nmAdvanceTrigger; nmClear
 function nmOpen(afterCb){
   window.openingMovieDismissed=true;window.OpeningMovie?.cancel();
   bgmPlay('title');
-  if(sceneImages.gate('opening',()=>nmOpen(afterCb)))return;
+  if(sceneImages.gate('name',()=>nmOpen(afterCb)))return;
+  // 2026-12-05：オープニングの絵は名前入力のあいだに読む（名前入力の画面が出てから。startOp1Event の gate でそろうのを待つ）
+  setTimeout(()=>sceneImages.warm('opening'),1500);
   nmAfterDone=(typeof afterCb==='function') ? afterCb : null;
   if(playerName || !$('nmOverlay')){
     const f=nmAfterDone; nmAfterDone=null; if(f) f();
@@ -33772,6 +33834,8 @@ function bindFieldControls(){
 
 /* ワールドマップ */
 function openWorldMap(regionOverride){
+  lateAssets.start();   // 2026-12-05：タイトルから ちずへ来たとき＝後回しにした画像を読み始める
+  ['worldmap','worldmap-kanto','worldmap-kansai','worldmap-chubu','worldmap-tohoku','worldmap-kyushu','worldmap-nippon'].forEach(n=>sceneImages.load('images/'+n+'.webp'));   // ちずの絵は待ち行列の先頭へ（読めたら wmApplyBg が付ける）
   window.openingMovieDismissed=true;window.OpeningMovie?.cancel();
   if(bgmOpeningTitleActive)bgmPlay('title');
   if(typeof abortSchoolTest==='function') abortSchoolTest();   // 弾3-16：テスト中の地図離脱は途中終了（報酬なし）
@@ -34203,6 +34267,18 @@ function bindWorldMapDrag(){
     }
   }, true);
 }
+/* 2026-12-05 起動を軽くする：ちずの背景を付ける（renderWorldMap から。ちずの絵は後回しで読むので、
+   ちずを開いた後に絵が届いたときも、読み込みの onload からここを呼んで付け直す） */
+let wmBgRegion=null;
+function wmApplyBg(){
+  const map=$('wmMap'); if(!map||!wmBgRegion) return; const region=wmBgRegion;
+  map.classList.toggle('has-bg', region==='tokyo' && worldmapImgOK);
+  map.classList.toggle('has-bg-kanto', region==='kanto' && worldmapKantoImgOK);
+  map.classList.toggle('has-bg-kansai', region==='kansai' && worldmapKansaiImgOK);
+  map.classList.toggle('has-bg-chubu', region==='chubu' && worldmapChubuImgOK);
+  map.classList.toggle('has-bg-tohoku', region==='tohoku' && worldmapTohokuImgOK);   // 弾5-6§8：トウホク（画像未制作ならフォールバック）
+  map.classList.toggle('has-bg-kyushu', region==='kyushu' && worldmapKyushuImgOK);   // 弾6-7§1：チュウゴク・キュウシュウ・オキナワ（画像未制作ならフォールバック）
+}
 function renderWorldMap(regionOverride){
   const map=$('wmMap');
   // 弾6-7§4：今どの地方か＝キュウシュウ(84〜102)／トウホク(65〜83)／チュウブ(45〜64)／カンサイ・シコク(25〜44)／カントウ(9〜24)／トウキョウ(1〜8)
@@ -34213,12 +34289,7 @@ function renderWorldMap(regionOverride){
   //   読みに行って ちず画面が丸ごと描けなくなっていた（＝5年・6年でちずが真っ白になる不具合。弾6-6の実装漏れ）
   const zTo   = region==='kyushu' ? STAGE_COUNT : (region==='tohoku' ? STAGE5_COUNT : (region==='chubu' ? STAGE4_COUNT : (region==='kansai' ? STAGE3_COUNT : (region==='kanto' ? STAGE2_COUNT : STAGE1_COUNT)))); // 終わり（両端含む）
   // 背景：地方ごとの画像があればcover、無ければクリーム色（フォールバック）。チュウブは弾4-4まで画像なし＝常にクリーム色。トウホクも弾5-4未制作＝クリーム色
-  map.classList.toggle('has-bg', region==='tokyo' && worldmapImgOK);
-  map.classList.toggle('has-bg-kanto', region==='kanto' && worldmapKantoImgOK);
-  map.classList.toggle('has-bg-kansai', region==='kansai' && worldmapKansaiImgOK);
-  map.classList.toggle('has-bg-chubu', region==='chubu' && worldmapChubuImgOK);
-  map.classList.toggle('has-bg-tohoku', region==='tohoku' && worldmapTohokuImgOK);   // 弾5-6§8：トウホク（画像未制作ならフォールバック）
-  map.classList.toggle('has-bg-kyushu', region==='kyushu' && worldmapKyushuImgOK);   // 弾6-7§1：チュウゴク・キュウシュウ・オキナワ（画像未制作ならフォールバック）
+  wmBgRegion=region; wmApplyBg();   // 2026-12-05：背景の切り替えは wmApplyBg へ（後から絵が届いたときも同じ処理で付ける）
   // 古いノードを消去（SVGパスは id=wmPaths 内に再構築）
   [...map.querySelectorAll('.wm-node')].forEach(n=>n.remove());
   const svg=$('wmPaths'); svg.innerHTML='';
@@ -34640,7 +34711,9 @@ const ICE_DUNGEON_DEFS=ICE_DUNGEON_FILES.map((bg,f)=>{
   grid[18][15]='S';grid[end.y][end.x]='E';
   return {zone:-10-f,name:ICE_DUNGEON_NAMES[f],bg,grid:grid.map(r=>r.join('')),start:{x:15,y:18},end};
 });
-ICE_DUNGEON_DEFS.forEach(d=>{PSEUDO_DEFS[d.zone]=d;const img=new Image();img.src='images/fullart/'+d.bg;});
+ICE_DUNGEON_DEFS.forEach(d=>{PSEUDO_DEFS[d.zone]=d;});
+/* 2026-12-05 起動を軽くする：氷の城の背景は後回しで読む（入る時は sceneImages.gate がそろえる） */
+lateAssets.add(()=>ICE_DUNGEON_DEFS.forEach(d=>{const img=lateImage();img.src='images/fullart/'+d.bg;}));
 const ICE_DUNGEON_STORY={
   "entrance": [
     {
@@ -35450,31 +35523,32 @@ function zoneKanjiHintOf(zone){
 function zoneFullartOf(zone){ return zone===TOWN_ZONE ? TOWN_DEF.fullart[0] : (zone<0?PSEUDO_DEFS[zone].bg:ZONE_FULLART[zone-1]); }
 let interiorFullartOK=new Set(), interiorActorSheetOK=new Set(), interiorActorImgOK=new Set(), meatSceneOK=false;
 let teacherImagesOK=false, schoolBuildingOK=false, shodoBuildingOK=false;
-(function preloadInteriorAssets(){
-  [MALL_DEF,HOUSE1_DEF,SCHOOL_DEF,SHODO_DEF,STATION_DEF,MURA_DEF].forEach(def=>{ const im=new Image(); im.onload=()=>{ interiorFullartOK.add(def.zone);  }; im.onerror=()=>{}; im.src='images/fullart/'+def.bg; });   // 発注_町南側と駅：STATION_DEFを追加／発注_村1：MURA_DEFを追加（画像プリロード・onerrorフォールバックはMALL/HOUSE1等と共通のため、画像が万一無くても壊れない）
+/* 2026-12-05 起動を軽くする：建物の中・村・町の人の絵は後回しで読む（中へ入る時は sceneImages.gate が背景と人をそろえる） */
+lateAssets.add(function preloadInteriorAssets(){
+  [MALL_DEF,HOUSE1_DEF,SCHOOL_DEF,SHODO_DEF,STATION_DEF,MURA_DEF].forEach(def=>{ const im=lateImage(); im.onload=()=>{ interiorFullartOK.add(def.zone);  }; im.onerror=()=>{}; im.src='images/fullart/'+def.bg; });   // 発注_町南側と駅：STATION_DEFを追加／発注_村1：MURA_DEFを追加（画像プリロード・onerrorフォールバックはMALL/HOUSE1等と共通のため、画像が万一無くても壊れない）
   INTERIOR_ACTORS.forEach(a=>{
     const redraw=()=>{  };
-    const sheet=new Image(); sheet.onload=()=>{ interiorActorSheetOK.add(a.key); redraw(); }; sheet.onerror=()=>{}; sheet.src='images/sprites/'+a.sheet+'?walk=20261003d';
-    if(a.img){ const still=new Image(); still.onload=()=>{ interiorActorImgOK.add(a.key); redraw(); }; still.onerror=()=>{}; still.src='images/'+a.img; }   // ★2026-08-22：静止画を持たない人（モブ）は読みにいかない
+    const sheet=lateImage(); sheet.onload=()=>{ interiorActorSheetOK.add(a.key); redraw(); }; sheet.onerror=()=>{}; sheet.src='images/sprites/'+a.sheet+'?walk=20261003d';
+    if(a.img){ const still=lateImage(); still.onload=()=>{ interiorActorImgOK.add(a.key); redraw(); }; still.onerror=()=>{}; still.src='images/'+a.img; }   // ★2026-08-22：静止画を持たない人（モブ）は読みにいかない
   });
   const files=['nikuya-counter.webp','nikuya-normal.webp','nikuya-happy.webp','nikuya-oops.webp']; let loaded=0,failed=false;
-  files.forEach(file=>{ const im=new Image(); im.onload=()=>{ loaded++; if(!failed&&loaded===files.length) meatSceneOK=true; }; im.onerror=()=>{ failed=true; meatSceneOK=false; }; im.src='images/'+file; });
+  files.forEach(file=>{ const im=lateImage(); im.onload=()=>{ loaded++; if(!failed&&loaded===files.length) meatSceneOK=true; }; im.onerror=()=>{ failed=true; meatSceneOK=false; }; im.src='images/'+file; });
   // 発注_村1顔画像組み込み：村NPCの顔カード用静止画2枚。肉屋のstill画像と同じ流儀＝読めたらinteriorActorImgOKに
   // キーをadd（'nikuya'/'ojisan'と衝突しない新キー）・onerrorは何もしない＝絵文字フォールバックのまま
   [{key:'muraFudousanya',img:'mura-npc-fudousanya.webp'},{key:'muraDaiku',img:'mura-npc-daiku.webp'}].forEach(a=>{
-    const im=new Image(); im.onload=()=>{ interiorActorImgOK.add(a.key); }; im.onerror=()=>{}; im.src='images/'+a.img;
+    const im=lateImage(); im.onload=()=>{ interiorActorImgOK.add(a.key); }; im.onerror=()=>{}; im.src='images/'+a.img;
   });
   const teacherFiles=['teacher-normal.webp','teacher-happy.webp','teacher-encourage.webp']; let teacherLoaded=0,teacherFailed=false;
-  teacherFiles.forEach(file=>{ const im=new Image(); im.onload=()=>{ teacherLoaded++; if(!teacherFailed&&teacherLoaded===teacherFiles.length){teacherImagesOK=true;} }; im.onerror=()=>{teacherFailed=true;teacherImagesOK=false;}; im.src='images/'+file; });
-  const school=new Image(); school.onload=()=>{schoolBuildingOK=true;}; school.onerror=()=>{schoolBuildingOK=false;}; school.src='images/buildings/town-school.webp';
-  const shodo=new Image(); shodo.onload=()=>{shodoBuildingOK=true;}; shodo.onerror=()=>{shodoBuildingOK=false;}; shodo.src='images/buildings/town-shodo.webp';
-})();
+  teacherFiles.forEach(file=>{ const im=lateImage(); im.onload=()=>{ teacherLoaded++; if(!teacherFailed&&teacherLoaded===teacherFiles.length){teacherImagesOK=true;} }; im.onerror=()=>{teacherFailed=true;teacherImagesOK=false;}; im.src='images/'+file; });
+  const school=lateImage(); school.onload=()=>{schoolBuildingOK=true;}; school.onerror=()=>{schoolBuildingOK=false;}; school.src='images/buildings/town-school.webp';
+  const shodo=lateImage(); shodo.onload=()=>{shodoBuildingOK=true;}; shodo.onerror=()=>{shodoBuildingOK=false;}; shodo.src='images/buildings/town-shodo.webp';
+});
 /* 弾3-14§5：町背景2枚のプリロード。北/南どちらかが無ければ町全体をタイル絵フォールバック */
 let townFullartOK=false;
-(function(){
+lateAssets.add(function(){   // 2026-12-05 起動を軽くする：後回しで読む（町へ入る時は sceneImages.gate がそろえる）
   let loaded=0, failed=false;
   TOWN_DEF.fullart.forEach(file=>{
-    const im=new Image();
+    const im=lateImage();
     im.onload=()=>{
       loaded++;
       if(!failed && loaded===TOWN_DEF.fullart.length){
@@ -35486,7 +35560,7 @@ let townFullartOK=false;
     im.onerror=()=>{ failed=true; townFullartOK=false; };
     im.src='images/fullart/'+file;
   });
-})();
+});
 /* §7：やど前（Yの1マス手前＝Yの真下）の座標。送還のワープ先 */
 function townInnFront(){
   const g=TOWN_DEF.grid;
@@ -38215,6 +38289,8 @@ function op1PlaySnd(key){
 function startOp1Event(){
   if(op1Active)return;
   if(sceneImages.gate('opening',startOp1Event))return;
+  sceneImages.warm(1);  // 2026-12-05：オープニングのあいだに、えらんだ主人公の戦いの絵（後ろ姿・勝利）を読んでおく
+  lateAssets.start();   // 2026-12-05：名前を決めた後＝後回しにした画像を読み始める（1面の絵の後ろに並ぶ）
   stopAutoExplore();cancelHakaseIntroMusic();
   if(hakaseStartTimer){clearTimeout(hakaseStartTimer);hakaseStartTimer=null;}
   hakaseMsgSeq++;hakaseTapTrigger=null;

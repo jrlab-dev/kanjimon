@@ -7,7 +7,13 @@
   const ultimateTextures={};
   let rockLarge=null,rockSmall=null;
   const source=document.currentScript&&document.currentScript.src;
-  if(source){['hi','mizu','tsuchi','ki'].forEach(key=>{const image=new Image();image.onload=()=>{
+  // 2026-12-05 起動を軽くする：絵は起動時に読まず、ゲームが落ち着いた後（名前を決めた後・フィールドに入る時）に
+  // 本体から preload() で読み始める。戦いの演出で使う前に呼ばれなかったときは play() でも読み始める。
+  let loadStarted=false;
+  function magicImage(){const image=new Image();try{image.fetchPriority='low';}catch(e){}return image;}
+  function preload(){
+  if(loadStarted)return;loadStarted=true;
+  if(source){['hi','mizu','tsuchi','ki'].forEach(key=>{const image=magicImage();image.onload=()=>{
     // 原本は変更せず、薄いalphaが四辺へ残る素材もメモリ上で有機的に消す。
     const clean=document.createElement('canvas');clean.width=image.width;clean.height=image.height;const ctx=clean.getContext('2d');ctx.drawImage(image,0,0);ctx.globalCompositeOperation='destination-in';
     const vertical=ctx.createLinearGradient(0,0,0,image.height);vertical.addColorStop(0,'transparent');vertical.addColorStop(.15,'#000');vertical.addColorStop(.80,'#000');vertical.addColorStop(1,'transparent');ctx.fillStyle=vertical;ctx.fillRect(0,0,image.width,image.height);
@@ -17,20 +23,21 @@
       const reduced=width=>{const out=document.createElement('canvas');out.width=width;out.height=Math.round(width*clean.height/clean.width);out.getContext('2d').drawImage(clean,0,0,out.width,out.height);return out;};
       rockLarge=reduced(512);rockSmall=reduced(128);
     }
-  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+key+'.png',source).href;});}
-  if(source)['plasma','thunder'].forEach(key=>{const image=new Image();image.onload=()=>{
+  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+key+'.webp',source).href;});}
+  if(source)['plasma','thunder'].forEach(key=>{const image=magicImage();image.onload=()=>{
     const out=document.createElement('canvas');out.width=key==='plasma'?640:1024;out.height=Math.round(out.width*image.height/image.width);const ctx=out.getContext('2d');ctx.drawImage(image,0,0,out.width,out.height);ctx.globalCompositeOperation='destination-in';
     for(const axis of [0,1]){const g=ctx.createLinearGradient(0,0,axis?0:out.width,axis?out.height:0);g.addColorStop(0,'transparent');g.addColorStop(.055,'#000');g.addColorStop(.945,'#000');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,out.width,out.height);}
     ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,out.width,1);ctx.clearRect(0,out.height-1,out.width,1);ctx.clearRect(0,0,1,out.height);ctx.clearRect(out.width-1,0,1,out.height);thunderTextures[key]=out;
-  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+key+'-v2.png',source).href;});
-  if(source)[['tsunami','tsunami-away-v4',1024],['dome','impact-dome-v3',768]].forEach(([key,file,width])=>{const image=new Image();image.onload=()=>{
+  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+key+'-v2.webp',source).href;});
+  if(source)[['tsunami','tsunami-away-v4',1024],['dome','impact-dome-v3',768]].forEach(([key,file,width])=>{const image=magicImage();image.onload=()=>{
     const out=document.createElement('canvas');out.width=width;out.height=Math.round(width*image.height/image.width);const ctx=out.getContext('2d');ctx.drawImage(image,0,0,out.width,out.height);ctx.globalCompositeOperation='destination-in';
     for(const axis of [0,1]){const g=ctx.createLinearGradient(0,0,axis?0:out.width,axis?out.height:0);g.addColorStop(0,'transparent');g.addColorStop(.065,'#000');g.addColorStop(.935,'#000');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,out.width,out.height);}
     ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,out.width,1);ctx.clearRect(0,out.height-1,out.width,1);ctx.clearRect(0,0,1,out.height);ctx.clearRect(out.width-1,0,1,out.height);
     // 断面を先に小さな画像へ切り出す。毎フレーム巨大画像を64回縮放しない。
     if(key==='tsunami'){out.magicSlices=[];for(let j=0;j<64;j++){const part=document.createElement('canvas');part.width=out.width;part.height=Math.ceil(out.height/64)+4;part.getContext('2d').drawImage(out,0,out.height*j/64-2,out.width,out.height/64+4,0,0,part.width,part.height);out.magicSlices.push(part);}}
     ultimateTextures[key]=out;
-  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+file+'.png',source).href;});
+  };image.onerror=()=>{};image.src=new URL('../images/magic/texture-'+file+'.webp',source).href;});
+  }
   const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const ease=v=>1-Math.pow(1-clamp(v),3);
   const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n);};
@@ -62,6 +69,7 @@
   Object.freeze(layeredMax);
   const timing=(level,type)=>level==='max'&&layeredMax[type]||type==='ひ'&&FIRE_TIMING[level]||type==='岩'&&level==='max'&&EARTH_MAX||TIMING[level]||TIMING.mid;
   function play(scene,type,level){
+    preload();
     if(active) active.stop();
     const screen=document.getElementById('screen-battle'), enemy=document.getElementById('enemyChar');
     const sr=screen.getBoundingClientRect(), er=enemy&&enemy.getBoundingClientRect();
@@ -722,5 +730,5 @@
     active={box,stop};render(0);raf=requestAnimationFrame(frame);cleanup=setTimeout(()=>stop(true),duration+80);
     return box;
   }
-  window.KanjimonMagic={play,timing,stop:()=>{if(active)active.stop();if(typeof stopMagicSound==='function')stopMagicSound();},loadedTextures:()=>Object.keys(textures),loadedThunderTextures:()=>Object.keys(thunderTextures),loadedUltimateTextures:()=>Object.keys(ultimateTextures)};
+  window.KanjimonMagic={play,timing,preload,stop:()=>{if(active)active.stop();if(typeof stopMagicSound==='function')stopMagicSound();},loadedTextures:()=>Object.keys(textures),loadedThunderTextures:()=>Object.keys(thunderTextures),loadedUltimateTextures:()=>Object.keys(ultimateTextures)};
 })();
