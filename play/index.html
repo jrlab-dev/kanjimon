@@ -3995,7 +3995,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261205-dai5"></script>
+<script src="new-game-plus/core.js?v=20261206-dai51"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
@@ -12700,6 +12700,8 @@ let difficultyGuideSeen=false;  // 序盤改善 第4弾 H2：1面クリア後の
 let lvCapGuideGrade=0;            // 第5弾 P7：学年の上限レベルの説明を出した学年（いちばん大きい学年。学年ごとに1回）
 let tamashiiGuideZones=new Set(); // 第5弾 Q1：ボスのあと「くさむらで たましいに あえるよ」と伝えたゾーン（1ゾーン1回）
 let forceTamashiiZone=0;          // 第5弾 Q1：このゾーンの つぎの くさむらの出会いを たましいにする（0＝なし・1回だけ）
+let autoTamaZones=new Set();      // 第5.1弾：1年生の ゾーン2〜8で、オートたんけん中に たましいを出した ゾーン（1ゾーン1回・周回で初期化）
+let lastBodyIdx=null;             // 第5.1弾：いちばん さいきん からだを取った子（セッション値。たましいを出す子を選ぶのに使う）
 /* ★2026-08-19：ゾーン24の熟語モン「自分」を倒したあとの「じゅくごの説明」を見たか。
    ★見たときに jukugoFuseUnlocked も立てる＝**目の前で見たから研究が進む**（作者の裁定）。 */
 let jukugoLoreSeen=false;
@@ -12931,6 +12933,8 @@ function addCaughtExclusive(idx){
 function soulWhereHint(idx){
   const home=(CHAR_STAGE[K[idx].c]??(curStage-1))+1;
   if(home===1 && !cleared.has(1) && newGamePlus.cycle===0) return 'でも たましいは フィールドの どこかを さまよっている…';
+  // 第5.1弾：1年生の ゾーン2〜8で、このあと オートたんけんの とちゅうで たましいが出る ときは、にほんばしと同じ言葉にする
+  if(battleSource==='field' && fieldZone===home && autoTamaZoneOpen(home)) return 'でも たましいは フィールドの どこかを さまよっている…';
   const here=(battleSource==='field'&&fieldZone===home)||(battleSource!=='field'&&curStage===home);
   const where=here?'この ちいきの':'「'+(STAGE_DEFS[home-1]?.name||'')+'」の';
   return 'たましいは '+where+' くさむらに かくれているよ。'+(freeZones.has(home)||cleared.has(home)?'くさむらを あるいて さがそう！':'ボスを たおしたら さがしに いこう！');
@@ -12957,6 +12961,7 @@ function getSaveData(){
       mayoigoLoreSeen:mayoigoLoreSeen,
       tamashiiFirstSeen:tamashiiFirstSeen,tamashiiLoreSeen:tamashiiLoreSeen,difficultyGuideSeen:difficultyGuideSeen,
       lvCapGuideGrade:lvCapGuideGrade,tamashiiGuideZones:[...tamashiiGuideZones],forceTamashiiZone:forceTamashiiZone,   // 第5弾 P7・Q1
+      autoTamaZones:[...autoTamaZones],   // 第5.1弾
       jukugoLoreSeen:jukugoLoreSeen,jukugoFuseUnlocked:jukugoFuseUnlocked,   // ★2026-08-19
       reviewIntrudeFirstSeen:reviewIntrudeFirstSeen,
       firstFieldBattleHelped:firstFieldBattleHelped,
@@ -13163,6 +13168,8 @@ function load(){
     lvCapGuideGrade = (Number.isInteger(d.lvCapGuideGrade)&&d.lvCapGuideGrade>=0&&d.lvCapGuideGrade<=6) ? d.lvCapGuideGrade : 0;
     tamashiiGuideZones = new Set(Array.isArray(d.tamashiiGuideZones)?d.tamashiiGuideZones.filter(z=>Number.isInteger(z)&&z>=1&&z<=STAGE_COUNT):[]);
     forceTamashiiZone = (Number.isInteger(d.forceTamashiiZone)&&d.forceTamashiiZone>=1&&d.forceTamashiiZone<=STAGE_COUNT) ? d.forceTamashiiZone : 0;
+    autoTamaZones = new Set(Array.isArray(d.autoTamaZones)?d.autoTamaZones.filter(z=>Number.isInteger(z)&&z>=1&&z<=STAGE_COUNT):[]);   // 第5.1弾
+    lastBodyIdx = null;
     // ★2026-08-19：じゅくごの説明を見たか／がったいが使えるか
     jukugoLoreSeen     = (d.jukugoLoreSeen===true);
     jukugoFuseUnlocked = (d.jukugoFuseUnlocked===true);
@@ -16538,6 +16545,7 @@ function onCorrectSimple(btn){
       if(enemyShiny) shiny.add(idx);   // 第15弾§9：色違いは倒した時点で記録
       // §7-2：最初のからだゲット → 次のくさむらエンカウントを強制的にその子のたましいに
       if(firstBodyIdx===null&&newGamePlus.cycle===0){ firstBodyIdx=idx; forceTamashiiNext=true; }
+      lastBodyIdx=idx;   // 第5.1弾
       save();
       // §7-1：最初のフィールドバトル勝利だけ はかせのセリフを添える
       const hakaseWinMsg = firstFieldWin
@@ -17371,6 +17379,7 @@ function onEnemyDefeated(att){
       if(enemyShiny) shiny.add(enemyIdx);   // 第15弾§9：色違いは倒した時点で記録
       // §7-2：最初のからだゲット → 次のくさむらエンカウントを強制的にその子のたましいに
       if(firstBodyIdx===null&&newGamePlus.cycle===0){ firstBodyIdx=enemyIdx; forceTamashiiNext=true; }
+      lastBodyIdx=enemyIdx;   // 第5.1弾
       save();
       // §7-1：最初のフィールドバトル勝利だけ はかせのセリフを添える
       const hakaseWinMsg = firstFieldWin
@@ -17663,17 +17672,40 @@ function tutorialTamashiiCandidate(){
   if(firstBodyIdx!==null && ok(firstBodyIdx)) return firstBodyIdx;
   return inds.find(ok) ?? null;
 }
-function maybeStartTutorialTamashii(){
-  if(tutTamaSteps<TUT_TAMA_AFTER_STEPS) return false;
-  const idx=tutorialTamashiiCandidate();
+/* 第5.1弾（2026-12-06）：1年生の あいだは、オートたんけんの 中で 読みの たましいに 1体は 出会えるようにする。
+   1年生の ゾーン2〜AUTO_SWAP_MAX_ZONE(8) でも、オートたんけん中（未クリア）に そのゾーンの字の からだを持っていて
+   まだ なかまでない子がいれば、3歩あるいたところで その子の たましいを 1回だけ出す（autoTamaZones に覚える）。
+   ・出すのは「さいきん からだを取った子」を先に。いなければ そのゾーンの からだの子の はじめの1体。
+   ・つぎの すみかまで 3歩 もたないときは、すみかに着いた ところで出す（ボス前の さいごの すみかで取っても会えるように）。
+   ・周回（2周目）でも出す：caught・bodies は引き継がれるので、候補は 1周目に起こせなかった からだ か 2周目で取った からだ だけ。
+     ゾーンを また オートで歩くので、1ゾーン1回の印（autoTamaZones）は 周回で初期化する（new-game-plus/core.js の RESET）。
+   ・むずかしい（かきとり）は からだを作らず すぐ なかまになるので、候補が無く 自然に出ない。 */
+function autoTamaZoneOpen(zone){
+  return zone>=2 && zone<=AUTO_SWAP_MAX_ZONE && !autoTamaZones.has(zone) && !cleared.has(zone) && !freeZones.has(zone) && isFieldAutoZone(zone);
+}
+function zoneAutoTamashiiCandidate(){
+  const zone=fieldZone;
+  if(!autoTamaZoneOpen(zone)) return null;
+  const inds=STAGE_DEFS[zone-1]?.indices||[];
+  const ok=i=>bodies.has(i) && !caught.has(i) && !separated.has(i) && i!==PARTNER_IDX && inds.includes(i);
+  if(lastBodyIdx!==null && ok(lastBodyIdx)) return lastBodyIdx;
+  return inds.find(ok) ?? null;
+}
+function maybeStartTutorialTamashii(atTarget){
+  const zoneTama=(fieldZone!==1);
+  if(tutTamaSteps<TUT_TAMA_AFTER_STEPS && !(zoneTama && atTarget && tutTamaSteps>0)) return false;
+  const idx=zoneTama?zoneAutoTamashiiCandidate():tutorialTamashiiCandidate();
   if(idx===null) return false;
   stopAutoExplore(); heroLock=true; forceTamashiiNext=false; tutTamaSteps=0;
-  const seq=fieldSeq;
-  if(!window.KanjimonGameI18n?.active) showFieldBanner(talkUi(tutTamaCount===0?'あっ！ さっきの かんじの たましいが でてきた！':'あっ！ また たましいだ！'));
+  const seq=fieldSeq, zone=fieldZone;
+  if(zoneTama){ autoTamaZones.add(zone); save(); }   // 第5.1弾：出した時点で覚える（とちゅうで やめても 2回目は出さない）
+  const line=zoneTama?(idx===lastBodyIdx?'あっ！ さっきの かんじの たましいが でてきた！':'あっ！ たましいが でてきた！')
+    :(tutTamaCount===0?'あっ！ さっきの かんじの たましいが でてきた！':'あっ！ また たましいだ！');
+  if(!window.KanjimonGameI18n?.active) showFieldBanner(talkUi(line));
   setTimeout(()=>{
-    if(seq!==fieldSeq || fieldZone!==1 || !$('screen-field').classList.contains('active')){ return; }
-    tutTamaActive=true;
-    startTamashiiBattle(1, idx);
+    if(seq!==fieldSeq || fieldZone!==zone || !$('screen-field').classList.contains('active')){ return; }
+    if(!zoneTama) tutTamaActive=true;
+    startTamashiiBattle(zone, idx);
   },1500);
   return true;
 }
@@ -29208,6 +29240,7 @@ function autoTick(){
   const target=pickAutoTarget();
   if(!target) return;                      // 全すみか制覇済み（通常オート対象外）
   if(fieldHx===target.x && fieldHy===target.y){
+    if(maybeStartTutorialTamashii(true)) return;   // 第5.1弾：3歩 もたずに すみかに着いたときも、ゾーン2〜8の たましいを先に出す
     // 第10弾§2-3：すみかA=「一のうまれたいえ」（バトルせずバナー→次のすみかへ。巡回は止まらない）
     if(target.gateBossKind){
       if(target.gateBossKind==='twinFinal')launchZone102FinalBoss();
