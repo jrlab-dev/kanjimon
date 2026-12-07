@@ -271,4 +271,101 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookShell);
   else hookShell();
 
+  // 12（2026-12-07追加）：案内・字・部首・ドリルページ。ゲーム本体と入口には付けない。
+  function hookPage() {
+    try {
+      if (document.getElementById('game') || window.afterBattleWin) return;
+      var t0 = Date.now(), maxPct = 0, left = false, moviePlayed = false;
+      var clicks = 0, movieSteps = {};
+      function sec() {
+        // navigation開始から数える（DOMContentLoadedまでの待ち時間も含む）。
+        return Math.max(0, Math.floor((window.performance ? performance.now() : Date.now() - t0) / 1000));
+      }
+      function depth() {
+        try {
+          var height = (document.scrollingElement || document.documentElement).scrollHeight;
+          if (height > 0) maxPct = Math.max(maxPct, Math.min(100, Math.max(0, (window.scrollY + window.innerHeight) / height * 100)));
+        } catch (e) {}
+      }
+      function clickWhere(a) {
+        if (a.tagName.toLowerCase() === 'summary') return 'faq';
+        if (a.closest('.save-settings')) return 'save';
+        if (a.closest('.language-switch') || a.hasAttribute('hreflang')) return 'lang';
+        var u = new URL(a.getAttribute('href'), location.href);
+        if (u.origin !== location.origin && /^https?:$/.test(u.protocol)) return 'external';
+        if (u.origin !== location.origin) return 'other';
+        if (u.pathname === location.pathname && u.hash) return u.hash === '#movie' ? 'to_movie' : 'nav';
+        if (a.getAttribute('href') === '#') return 'nav';
+        if (u.pathname.indexOf('/play/') !== -1) {
+          var host = a.closest('header, .hero, .free, .end, .playstrip, .cta');
+          var place = 'body';
+          if (host) {
+            if (host.tagName.toLowerCase() === 'header') place = 'header';
+            else if (host.classList.contains('playstrip')) place = 'band';
+            else ['hero', 'free', 'end', 'cta'].some(function (c) {
+              if (!host.classList.contains(c)) return false;
+              place = c;
+              return true;
+            });
+          } else if (location.pathname.indexOf('/kanji/') === 0 && a.matches('.button') && a.closest('p')) place = 'band';
+          return 'play_' + place;
+        }
+        if (u.pathname.indexOf('/drill/') !== -1) return 'drill';
+        if (u.pathname.indexOf('/kanji/') !== -1) return 'kanji';
+        if (u.pathname.indexOf('/home-assets/') !== -1) return 'shot';
+        return 'other';
+      }
+      document.addEventListener('click', function (e) {
+        try {
+          if (!e.isTrusted || clicks >= 12 || !e.target || !e.target.closest) return;
+          var a = e.target.closest('a[href], summary');
+          if (!a) return;
+          var where = clickWhere(a);
+          clicks++;
+          send('page_click', { where: where, sec: sec(), transport_type: 'beacon' });
+        } catch (err) {}
+      }, true);
+      // 全videoを監視し、ページ全体で再生1件・各到達点1件まで（クリック12件＋動画5件＋離脱1件＝最大18件）。
+      document.querySelectorAll('video').forEach(function (video) {
+        video.addEventListener('playing', function () {
+          try {
+            if (moviePlayed) return;
+            moviePlayed = true;
+            send('movie_play', { where: 'movie', sec: sec() });
+          } catch (e) {}
+        });
+        video.addEventListener('timeupdate', function () {
+          try {
+            if (!moviePlayed || !isFinite(video.duration) || video.duration <= 0) return;
+            var pct = video.currentTime / video.duration * 100;
+            [25, 50, 75, 95].forEach(function (step) {
+              if (pct < step || movieSteps[step]) return;
+              movieSteps[step] = true;
+              send('movie_progress', { where: String(step) });
+            });
+          } catch (e) {}
+        });
+      });
+      function leavePage() {
+        try {
+          if (left) return;
+          left = true;
+          depth();
+          var s = sec();
+          var time = s < 3 ? '0-3s' : s < 10 ? '3-10s' : s < 30 ? '10-30s' : s < 60 ? '30-60s' : '60s+';
+          var scroll = maxPct < 25 ? 'top' : maxPct < 75 ? 'mid' : 'end';
+          send('page_leave', { where: time + '/' + scroll + '/' + (moviePlayed ? 'movie' : 'nomovie'),
+            sec: s, pct: Math.round(maxPct), transport_type: 'beacon' });
+        } catch (e) {}
+      }
+      depth();
+      window.addEventListener('scroll', depth, { passive: true });
+      window.addEventListener('resize', depth, { passive: true });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leavePage(); });
+      window.addEventListener('pagehide', leavePage);
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookPage);
+  else hookPage();
+
 })();
