@@ -26,6 +26,93 @@
     }
   }catch(e){}
   $('migration').hidden=$('closed').checked;
+  // 2026-12-10：pwa.html は確認欄を shell.css で隠して始まる（記録の無い端末に一瞬も見せない）。出すかどうかは上の1行が決める。
+  $('migration').dataset.ready='1';
+  // 2026-12-10：日本語で始めるときは pwa/assets.json を待たない。ゲームの場所は pwa.html の <html data-game> に書いてある
+  // （assets.json の "game" と同じ値。届いたら assets.json の値を使う）。英語で始めるときと data-game の無い古い画面は今まで通り待つ。
+  const defaultGame=document.documentElement.dataset.game||'';
+  let englishAtBoot=requestedLanguage==='en';
+  try{if(!requestedLanguage)englishAtBoot=localStorage.getItem('kanjimon-display-language-v1')==='en';}catch(e){}
+  if(entryParams.get('languagePreview')==='1')englishAtBoot=true;
+  const gameUrl=()=>manifest?.game||(englishAtBoot?'':defaultGame);
+  // 英語用の i18n/regional-contract.js・game-loader.js は英語のときだけ読む（読み込み役は pwa.html の head にある）。
+  const loadEnglishScripts=()=>window.KanjimonLoadEnglish?window.KanjimonLoadEnglish():Promise.resolve();
+  let manifestWait=null,lockSettled=false,docReady=false;
+  // 自動で押すのは、入口の全スクリプト（計測を含む）が動いた後＝DOMContentLoaded の後だけ（shell_start を数えそこねないため）。
+  document.addEventListener('DOMContentLoaded',()=>{docReady=true;refresh();},{once:true});
+  addEventListener('load',()=>{if(!docReady){docReady=true;refresh();}},{once:true});
+  // 2026-12-10：トップのボタン（autostart=1）から来たとき、ゲームが操作を受け付けるまで「じゅんびちゅう」を1枚だけ重ねる。
+  // 外す合図＝ゲームの game-bridge.js が KanjimonShell.gameReady を呼び、ゲームの DOMContentLoaded（名前入力・主人公えらびを開く処理）が
+  // 済み、ゲームの絵の読み込み画面（#imageLoading）が無いこと。保険＝始まる前15秒・全体40秒で必ず外す。失敗・中断・確認が要る時はすぐ外す（今までの画面に戻る）。
+  const boot=(()=>{
+    const root=document.documentElement,box=$('boot'),bar=$('boot-bar');
+    let on=!!(box&&bar&&root.classList.contains('km-boot'));
+    const born=Date.now();let startedAt=0,starting=false,childStarted=false,target=.15,shown=.05,timer=null,watcher=null;
+    function set(v){if(v>target)target=Math.min(v,1);}
+    function done(){
+      if(!on)return;on=false;clearInterval(timer);watcher?.disconnect();
+      box.setAttribute('aria-busy','false');box.classList.add('leaving');
+      setTimeout(()=>{root.classList.remove('km-boot','km-boot-en');box.hidden=true;},320);
+    }
+    // 遊べるようになったら、その場で押せるようにする（覆いは押せない状態にしてから0.3秒で消える）
+    function finish(){if(!on)return;target=shown=1;bar.style.width='100%';done();}
+    function inspect(){
+      let d;
+      try{d=$('game').contentDocument;}catch(e){done();return;}
+      if(!d||d.URL==='about:blank')return;
+      if(!d.getElementById('screen-title')){if(d.readyState!=='loading')done();return;}   // ゲームでない頁（通信の失敗など）
+      set(.45);
+      if(!childStarted)return;
+      const loading=d.getElementById('imageLoading');
+      if(!loading){finish();return;}
+      const retry=d.getElementById('imageLoadingRetry');
+      if(retry&&!retry.hidden){done();return;}   // 絵が読めなかった＝ゲーム自身の「もういちど よみこむ」を見せる
+      const m=/(\d+)\s*\/\s*(\d+)/.exec(d.getElementById('imageLoadingText')?.textContent||'');
+      if(m&&+m[2]>0)set(.7+.28*Math.min(1,m[1]/m[2]));
+    }
+    function step(){
+      if(!on)return;
+      const now=Date.now();
+      if(now-born>40000||(!startedAt&&now-born>15000)){done();return;}
+      if(startedAt)inspect();
+      if(!on)return;
+      const cap=Math.min(.97,target+.08);
+      shown+=target>shown?(target-shown)*.25:Math.max(0,cap-shown)*.015;
+      bar.style.width=(shown*100).toFixed(1)+'%';
+    }
+    if(on){
+      timer=setInterval(step,200);step();
+      $('game').addEventListener('load',()=>{
+        if(!on||!startedAt)return;
+        let d=null;try{d=$('game').contentDocument;}catch(e){}
+        if(!d||d.URL==='about:blank'||!d.getElementById('screen-title')){done();return;}
+        childStarted=true;inspect();
+      });
+    }
+    return {
+      get on(){return on;},
+      starting(){starting=true;},
+      childReady(){
+        if(!on)return;
+        set(.7);
+        try{
+          const d=$('game').contentDocument;
+          // ゲームの絵の読み込み画面（#imageLoading）は body の直下に足し・外される。外れた瞬間に気づけるよう body を見張る
+          watcher=new MutationObserver(()=>{if(childStarted)inspect();});watcher.observe(d.body||d.documentElement,{childList:true});
+          if(d.readyState==='complete')childStarted=true;
+          else d.addEventListener('DOMContentLoaded',()=>{childStarted=true;inspect();},{once:true});
+        }catch(e){done();}
+      },
+      sync(){
+        if(!on)return;
+        if(gameActive){if(!startedAt)startedAt=Date.now();set(.3);return;}
+        if(startedAt||starting){if(!busy)done();return;}   // 始めようとして始まらなかった・ゲームを閉じた
+        if(!autoStart||!$('migration').hidden){done();return;}
+        if(entryReady)set(.22);
+        if(entryReady&&lockSettled&&$('start').disabled&&!busy&&!L.busy&&!downloadJob)done();   // 押せないまま止まる理由がある（別の画面・古いブラウザ・記録の問題など）
+      }
+    };
+  })();
   function readyStatus(){
     if(owned&&available&&entryReady&&!languageReady){
       status('English could not be loaded. Select English in settings to retry. ');
@@ -36,18 +123,19 @@
     if(owned&&available&&!gameActive&&L.locale==='en'&&!L.gameReady()){
       status('English save settings are ready. The adventure is not available in English yet.');return;
     }
-    if(owned&&available&&!gameActive)status(manifest?.game?($('closed').checked?L.t("shell.7af7bb1c4d0938c8",{},"じゅんびが できたよ！"):L.t("shell.da81c69d1f91557f",{},"はじめの かくにんを してね。")):manifestFailed?L.t("shell.977f948fbd830825",{},"ゲームの準備情報を読み込めませんでした。通信を確認して、この画面を開き直してください。"):L.t("shell.7ff47b87f14d2743",{},"ゲームの じゅんび中だよ。少しまってね。"));
+    if(owned&&available&&!gameActive)status(gameUrl()?($('closed').checked?L.t("shell.7af7bb1c4d0938c8",{},"じゅんびが できたよ！"):L.t("shell.da81c69d1f91557f",{},"はじめの かくにんを してね。")):manifestFailed?L.t("shell.977f948fbd830825",{},"ゲームの準備情報を読み込めませんでした。通信を確認して、この画面を開き直してください。"):L.t("shell.7ff47b87f14d2743",{},"ゲームの じゅんび中だよ。少しまってね。"));
   }
   function refresh(){
-    $('start').disabled=!entryReady||!languageReady||!manifest?.game||!owned||!available||!$('closed').checked||busy||!!downloadJob||!!L.busy||!!(L.gameReady&&!L.gameReady());
+    $('start').disabled=!entryReady||!languageReady||!gameUrl()||!owned||!available||!$('closed').checked||busy||!!downloadJob||!!L.busy||!!(L.gameReady&&!L.gameReady());
     L.sync?.();
-    if(autoStart&&entryReady&&!autoQueued&&!$('start').disabled&&(!requestedLanguage||requestedLanguage===L.locale)){
+    if(autoStart&&entryReady&&docReady&&!autoQueued&&!$('start').disabled&&(!requestedLanguage||requestedLanguage===L.locale)){
       autoQueued=true;queueMicrotask(()=>{
         autoQueued=false;
         if(!autoStart||$('start').disabled||gameActive)return;
-        autoStart=false;$('start').click();
+        autoStart=false;boot.starting();$('start').click();
       });
     }
+    boot.sync();
     $('import').disabled=!owned||!(available||recoveryBlocked)||!$('closed').checked||busy||!!downloadJob;
     $('export').disabled=busy||!!downloadJob;
     $('update').disabled=busy||!!downloadJob;
@@ -116,7 +204,7 @@
       try{localStorage.removeItem(k);expected[k]=null;}catch(e){saveFailed(token,e);throw e;}
     },
     saveFailed,
-    gameReady(token){if(token!==epoch)return;$('manage').disabled=false;}
+    gameReady(token){if(token!==epoch)return;$('manage').disabled=false;boot.childReady();}
   };
   function initialize(){
     try{
@@ -140,17 +228,17 @@
   }
   async function acquire(){
     if(owned){initialize();return;}
-    if(!navigator.locks?.request){status(L.t("shell.9bed01e8bf9e67c4",{},"このブラウザでは記録を安全に編集できません。新しいSafariまたはChromeで開いてください。記録の書き出しはできます。"));refresh();return;}
+    if(!navigator.locks?.request){lockSettled=true;status(L.t("shell.9bed01e8bf9e67c4",{},"このブラウザでは記録を安全に編集できません。新しいSafariまたはChromeで開いてください。記録の書き出しはできます。"));refresh();return;}
     $('retry').disabled=true;
     try{
       await navigator.locks.request('kanjimon-save-writer',{mode:'exclusive',ifAvailable:true},async lock=>{
         $('retry').disabled=false;
-        if(!lock){status(L.t("shell.50f4af7dd93bed41",{},"別の画面で開いています。そちらを閉じてから「もういちど かくにん」を押してください。"));refresh();return;}
-        owned=true;initialize();channel?.postMessage('owned');
+        if(!lock){lockSettled=true;status(L.t("shell.50f4af7dd93bed41",{},"別の画面で開いています。そちらを閉じてから「もういちど かくにん」を押してください。"));refresh();return;}
+        owned=true;lockSettled=true;initialize();channel?.postMessage('owned');
         await new Promise(resolve=>{release=resolve;});
         available=false;owned=false;release=null;refresh();channel?.postMessage('released');
       });
-    }catch(e){$('retry').disabled=false;notify(e);refresh();}
+    }catch(e){$('retry').disabled=false;lockSettled=true;notify(e);refresh();}
   }
   function download(text,name){
     const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -187,16 +275,17 @@
     autoStart=false;
     try{
       assertOwner(epoch);
-      if(!manifest?.game)throw Error(L.t("shell.977f948fbd830825",{},"ゲームの準備情報を読み込めませんでした。通信を確認して、この画面を開き直してください。"));
+      if(!gameUrl())throw Error(L.t("shell.977f948fbd830825",{},"ゲームの準備情報を読み込めませんでした。通信を確認して、この画面を開き直してください。"));
       for(const raw of Object.values(expected))if(raw!==null)B.validateSave(JSON.parse(raw));
       busy=true;refresh();
       if(L.locale==='en'){
         const raw=expected[B.KEY],record=raw?JSON.parse(raw):null;
+        await loadEnglishScripts();assertOwner(epoch);
         await KanjimonGamePacks.ensure(Math.max(record?.field?.zone||record?.fieldZone||1,record?.unlocked||1));
         assertOwner(epoch);window.KanjimonGameLanguage=KanjimonGamePacks.bundle;
       }else window.KanjimonGameLanguage=null;
       epoch++;gameActive=true;$('manage').disabled=true;$('home').hidden=true;$('play').hidden=false;watchTitle();
-      $('game').src=manifest.game+(location.search||'')+(location.hash||'');
+      $('game').src=gameUrl()+(location.search||'')+(location.hash||'');
       navigator.storage?.persist?.().catch(()=>{});
     }catch(e){notify(e);}finally{busy=false;refresh();}
   };
@@ -219,7 +308,11 @@
       $('game').inert=false;$('save-error').hidden=true;
     }catch(e){$('save-error-message').textContent=available?L.t("shell.83baf2289bae462e",{},"まだ ほぞん できなかったよ。このまま あそべるよ。"):L.t("shell.0886409e03c3b200",{},"おうちの かたを よんでね。");saveErrorReason(e);}
   };
-  $('export').onclick=()=>exportSave();
+  // 書き出しは assets.json の版番号を書き込むので、まだ届いていなければ少し（最長4秒）待つ。
+  $('export').onclick=async()=>{
+    if(!manifest&&manifestWait)await Promise.race([manifestWait,new Promise(r=>setTimeout(r,4000))]);
+    exportSave();
+  };
   $('retry').onclick=()=>acquire();
   $('closed').onchange=()=>{
     try{localStorage.setItem(migrationKey,$('closed').checked?'1':'0');}catch(e){}
@@ -342,10 +435,17 @@
   };
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
   $('install').onclick=async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;$('install').hidden=true;};
-  async function setup(){
-    try{const r=await fetch('pwa/assets.json',{cache:'no-store'});if(!r.ok)throw Error();manifest=await r.json();if(!manifest?.game)throw Error();}
-    catch(e){manifest=null;manifestFailed=true;$('download-status').textContent=L.t("shell.1751cb26aabfa67a",{},"通信できないため、保存の準備ができませんでした。");}
-    if(manifest)await L.connect?.(manifest,()=>!gameActive&&!busy&&!downloadJob&&!pending);
+  function fetchManifest(){
+    // 2026-12-10：no-store → no-cache（変わっていなければ 304 で済む。更新は毎回たしかめるので届く）
+    if(!manifestWait)manifestWait=(async()=>{
+      try{const r=await fetch('pwa/assets.json',{cache:'no-cache'});if(!r.ok)throw Error();const m=await r.json();if(!m?.game)throw Error();manifest=m;}
+      catch(e){manifest=null;manifestFailed=true;$('download-status').textContent=L.t("shell.1751cb26aabfa67a",{},"通信できないため、保存の準備ができませんでした。");}
+      return manifest;
+    })();
+    return manifestWait;
+  }
+  const canChangeLanguage=()=>!gameActive&&!busy&&!downloadJob&&!pending;
+  function entryOpened(){
     entryReady=true;
     languageReady=!requestedLanguage||requestedLanguage===L.locale;
     if(requestedLanguage&&requestedLanguage!==L.locale){
@@ -355,6 +455,21 @@
       refresh();
     }
     readyStatus();refresh();
+  }
+  async function setup(){
+    if(englishAtBoot||!defaultGame){
+      // 英語・古い画面：今まで通り assets.json と言語の準備がそろってから押せる
+      try{await loadEnglishScripts();}catch(e){}
+      await fetchManifest();
+      if(manifest)await L.connect?.(manifest,canChangeLanguage);
+      entryOpened();
+    }else{
+      // 日本語：すぐ押せる。assets.json は裏で読み、届いたら言語の設定欄などを用意する
+      entryOpened();
+      await fetchManifest();
+      if(manifest)await L.connect?.(manifest,canChangeLanguage);
+      readyStatus();refresh();
+    }
     if('serviceWorker' in navigator&&isSecureContext){
       try{
         registration=await navigator.serviceWorker.getRegistration('pwa.html');
@@ -381,6 +496,17 @@
       $('download-status').textContent=L.t("shell.43c819bfd8bb8135",{p0:(Math.round(e.data.progress*100))},"基本の画面 {p0}% 保存中");
     }
   });
+  // 設定で English を選んだとき、英語用のスクリプトがまだなら先に読んでから切り替える
+  document.addEventListener('change',e=>{
+    const select=e.target;
+    if(select?.id!=='language-choice'||select.value!=='en'||(window.KanjimonGamePacks&&window.KanjimonRegionalContract))return;
+    e.stopImmediatePropagation();
+    select.disabled=true;
+    loadEnglishScripts().then(()=>L.change?.('en')).catch(()=>{
+      select.value=L.locale;
+      if($('language-error'))$('language-error').textContent='English could not be enabled. Check your connection and select English to retry. / 英語に切り替えられませんでした。再度選び直してください。';
+    }).finally(()=>{L.sync?.();refresh();});
+  },true);
   addEventListener('kanjimon-language-change',()=>{if(entryReady)languageReady=true;readyStatus();refresh();});
   addEventListener('kanjimon-language-busy',()=>refresh());
   acquire();setup();

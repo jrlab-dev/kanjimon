@@ -34,9 +34,17 @@ ul.words b{font-size:1.15rem}ul.words b a{text-decoration:none}ul.words span{col
 .grid small{display:block;font-size:.68rem;color:#5b6f69;margin-top:6px}
 footer{font-size:.75rem;color:#5b6f69;margin-top:24px}
 
-.playstrip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:#fff8d6;border:1px solid #f0dc8a;border-radius:16px;padding:12px 16px}
-.playstrip p{margin:0;font-size:.9rem}.playstrip small{display:block;color:#5b6f69;font-size:.78rem}.playstrip small span,.playstrip .nw{display:inline-block}.playstrip .button{flex:none;min-height:44px;display:inline-flex;align-items:center}
-@media(max-width:520px){.playstrip{flex-direction:column;align-items:stretch;text-align:center}}
+.playstrip{margin-top:14px;background:#fff;border:2px solid #f0d66e;border-radius:20px;padding:16px 18px}
+.ps-head{display:flex;align-items:center;gap:14px;margin:0 0 8px}
+.ps-mon{flex:none;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}.ps-mon .face-host{font-size:50px}
+.ps-lead{margin:0;font-size:1.12rem;font-weight:800;line-height:1.45}
+.playstrip p{margin:0 0 10px;font-size:.92rem}.playstrip .nw,.ps-free span{display:inline-block}
+.playstrip .button{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;line-height:1.35;min-height:56px;padding:14px 28px;border-radius:8px;border:1px solid #e3be3c;background:var(--yellow);color:var(--ink);font-weight:800;font-size:1.02rem;text-decoration:none;box-shadow:0 3px 0 #122c3533}
+.playstrip .button small{font-size:.85em;font-weight:700}.ps-lead .w,.playstrip .bt .w{display:inline-block}.playstrip .bt{display:block;text-align:center}
+.playstrip .button.outline{background:#fff;border:2px solid var(--ink);box-shadow:none;margin-left:8px}
+.playstrip p.ps-free{margin:8px 0 0;font-size:.78rem;color:#5b6f69}
+@media(max-width:400px){.ps-head{gap:10px}.ps-mon{width:56px;height:56px;border-radius:12px}.ps-mon .face-host{font-size:38px}.ps-lead{font-size:1rem}}
+@media(max-width:520px){.playstrip{padding:14px}.playstrip .button{display:flex;width:100%;padding:12px 10px}.playstrip .button.outline{margin:8px 0 0}}
 small.okuri{font-size:.8rem;color:#5b6f69;margin-left:2px}
 ul.mini{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 ul.mini li{text-align:center;background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:6px 0 2px;font-size:1.4rem;line-height:1.1}

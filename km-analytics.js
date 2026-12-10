@@ -202,12 +202,98 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
     window.addEventListener('pagehide', leave);
 
+    // 13（2026-12-10追加）：leave の where は変えずに、別のイベント名で細かく見る。
+    //  leave_scene    … leave と同じ時（隠れた・閉じた）に、細かい場面を where に入れる（1ページ20件まで）
+    //  start_nobattle … game_start のあと、最初の battle_start より前に離れた。how の意味（2026-12-10 直し）：
+    //                   hide＝見えなくなった（閉じた時も含む全部。閉じる時もブラウザは先に hidden を出すため）
+    //                   close＝そのうち本当に閉じた（入口が送る）／back＝隠れた後に戻ってきた（＝確かに隠しただけ）
+    //                   hide−back−close＝戻らず、閉じた合図も来なかった（スマホで pagehide が来ない閉じ方を含む）
+    //  leave_close    … 本当に閉じた・よそへ移った時だけ。ゲームは入口（親の画面）の pagehide で入口側が送る
+    var startAt = 0, startType = '', sceneKey = '', nScene = 0, nbSent = {}, nNb = 0, nbBack = {}, nBack = 0, backWhere = '';
+    function kmStarted(type) { if (!startAt) { startAt = Date.now(); startType = type; } }
+    function hasShow(id) {
+      var el = document.getElementById(id);
+      return !!(el && el.classList.contains('show'));
+    }
+    // 判定に使う要素は報告（直し_20261210/M/報告.md）の表のとおり。title 以外の where() の値はそのまま使う。
+    function scene() {
+      if (document.getElementById('imageLoading')) { // 絵の読み込み待ち（全画面の紺色の覆い。どの画面の上にも出る）
+        var rb = document.getElementById('imageLoadingRetry');
+        return rb && !rb.hidden ? 'loading_error' : 'loading';
+      }
+      var w = where();
+      if (w !== 'title') return w;
+      if (hasShow('op1Overlay')) return hasShow('op1GateBtn') ? 'op1_gate' : 'op1'; // はじまりの一（gate＝「タップして はじめる」）
+      if (hasShow('worldmapOverlay') || hasShow('nipponMapOverlay')) return 'map';
+      var ov = document.querySelectorAll('[id$="Overlay"].show');
+      return ov.length ? 'title_overlay' : 'title_menu';
+    }
+    function countStr(n) { return n > 10 ? '11+' : String(n); }
+    function leaveScene() {
+      try {
+        if (nScene >= 20) return;
+        var s = scene();
+        var key = s + '|' + nWin + '|' + nBattle;
+        if (key === sceneKey) return;
+        sceneKey = key;
+        nScene++;
+        send('leave_scene', { where: s, sec: Math.round((Date.now() - t0) / 1000),
+          wins: countStr(nWin), battles: countStr(nBattle), transport_type: 'beacon' });
+      } catch (e) {}
+    }
+    function noBattleParams(how) {
+      if (!startAt || nBattle > 0) return null;
+      return { type: startType, where: scene(), how: how, sec: Math.round((Date.now() - startAt) / 1000), transport_type: 'beacon' };
+    }
+    function noBattleHide() {
+      try {
+        if (nNb >= 6) return;
+        var p = noBattleParams('hide');
+        if (!p || nbSent[p.where]) return;
+        nbSent[p.where] = 1;
+        nNb++;
+        send('start_nobattle', p);
+        backWhere = p.where; // 戻ってきたら how=back をこの場面で1回だけ送る
+      } catch (e) {}
+    }
+    function noBattleBack() {
+      try {
+        var w = backWhere;
+        backWhere = '';
+        if (!w || nbBack[w] || nBack >= 6) return;
+        nbBack[w] = 1;
+        nBack++;
+        send('start_nobattle', { type: startType, where: w, how: 'back',
+          sec: Math.round((Date.now() - startAt) / 1000), transport_type: 'beacon' });
+      } catch (e) {}
+    }
+    // 入口が閉じる時に読む（入口の pagehide の時点で、この画面が先に片付いていても読めるよう写しも残す）
+    function closeInfo() {
+      return {
+        close: { where: where(), sec: Math.round((Date.now() - t0) / 1000), wins: countStr(nWin), battles: countStr(nBattle), transport_type: 'beacon' },
+        nobattle: noBattleParams('close')
+      };
+    }
+    var kmGame = { closeInfo: closeInfo, last: null };
+    function keepLast() { try { kmGame.last = closeInfo(); } catch (e) {} }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { noBattleBack(); return; }
+      if (document.visibilityState !== 'hidden') return;
+      leaveScene(); noBattleHide(); keepLast();
+    });
+    window.addEventListener('pagehide', function () { leaveScene(); keepLast(); });
+
     // 2：ゲーム開始（新しく名前を入れた／セーブがある状態で開いた）
     wrap('nmOk', function () { return g(function () { return nmStep === 'ask' && nmVal.length > 0; }, false); },
-      function (ok) { if (ok) send('game_start', { type: 'new' }); });
+      function (ok) { if (ok) { send('game_start', { type: 'new' }); kmStarted('new'); } });
     if (g(function () { return hadSaveAtBoot; }, false)) {
       send('game_start', { type: 'continue', kanji: g(function () { return caught.size; }, 0) });
+      kmStarted('continue');
     }
+    // 13：「あとで きめる」で名前を入れずに始めた子は game_start が出ない（既存の定義のまま）。
+    // start_nobattle だけは type=later として数える（type=new／continue に絞れば game_start の定義と同じ）。
+    wrap('nmLater', function () { return g(function () { return nmStep === 'ask' && !nmRename; }, false); },
+      function (ok) { if (ok) kmStarted('later'); });
 
     // 1：オープニング（見終わった／飛ばした・何秒見たか）
     function watchOpening(host) {
@@ -233,6 +319,8 @@
       bodyObs.observe(document.body, { childList: true });
       setTimeout(function () { bodyObs.disconnect(); }, 15000);
     }
+    // 13：ゲーム側の計測が動き始めた印。入口はこれが無い間を「本体の読み込み中」として数える（shell_gap）。
+    window.__kmGame = kmGame;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookGame);
   else hookGame();
@@ -267,6 +355,69 @@
     }
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaveShell(); });
     window.addEventListener('pagehide', leaveShell);
+
+    // 13（2026-12-10追加）：本当に閉じた（leave_close）と、ゲーム本体の計測が動く前に離れた（shell_gap）。
+    // 使うのは約束の id（#play #game #start #migration #closed）だけ。入口の表示の作りには頼らない。
+    var gapEp = 0, gapSentEp = -1, nGap = 0, closedSent = false, gapBackEp = -1, nGapBack = 0;
+    new MutationObserver(function () { if (!playBox.hidden) gapEp++; })
+      .observe(playBox, { attributes: true, attributeFilter: ['hidden'] });
+    if (!playBox.hidden) gapEp++;
+    function gameApi() {
+      try {
+        var cw = document.getElementById('game').contentWindow;
+        return cw && cw.__kmGame ? cw.__kmGame : null;
+      } catch (e) { return null; }
+    }
+    function shellSec() { return Math.round((Date.now() - t0) / 1000); }
+    function shellGap() {
+      try {
+        if (playBox.hidden || gameApi() || gapSentEp === gapEp || nGap >= 3) return;
+        gapSentEp = gapEp;
+        nGap++;
+        // how=hide＝見えなくなった（閉じた時も含む全部）。閉じた分は leave_close の where=shell_loading
+        send('shell_gap', { where: 'loading', how: 'hide', sec: shellSec(), transport_type: 'beacon' });
+      } catch (e) {}
+    }
+    function shellGapBack() { // 本体待ちで隠れた後に戻ってきた（＝確かに隠しただけ）。枠が出るたびに1回
+      try {
+        if (gapSentEp !== gapEp || gapBackEp === gapEp || nGapBack >= 3) return;
+        gapBackEp = gapEp;
+        nGapBack++;
+        send('shell_gap', { where: 'loading', how: 'back', sec: shellSec(), transport_type: 'beacon' });
+      } catch (e) {}
+    }
+    function closeShell() {
+      try {
+        if (closedSent) return;
+        closedSent = true;
+        if (playBox.hidden) { // 入口の画面で閉じた（where は leave の shell_* と同じ決め方）
+          var w = (box && !box.checked && mig && !mig.hidden) ? 'check' : (start.disabled ? 'wait' : 'ready');
+          send('leave_close', { where: 'shell_' + w, sec: shellSec(), transport_type: 'beacon' });
+          return;
+        }
+        var api = gameApi();
+        if (!api) { // ゲームの枠は出たが、本体の計測がまだ動いていない
+          shellGap();
+          send('leave_close', { where: 'shell_loading', sec: shellSec(), transport_type: 'beacon' });
+          return;
+        }
+        var info = null;
+        try { info = api.closeInfo(); } catch (e) {}
+        if (!info || !info.close) info = api.last;
+        if (!info || !info.close) {
+          send('leave_close', { where: 'unknown', sec: shellSec(), transport_type: 'beacon' });
+          return;
+        }
+        // ゲームの画面で作った値を、こちらの画面の値に写してから送る
+        send('leave_close', JSON.parse(JSON.stringify(info.close)));
+        if (info.nobattle) send('start_nobattle', JSON.parse(JSON.stringify(info.nobattle)));
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') shellGap();
+      else if (document.visibilityState === 'visible') shellGapBack();
+    });
+    window.addEventListener('pagehide', closeShell);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookShell);
   else hookShell();
@@ -358,11 +509,26 @@
             sec: s, pct: Math.round(maxPct), transport_type: 'beacon' });
         } catch (e) {}
       }
+      // 13（2026-12-10追加）：本当に閉じた・よそへ移った時だけ（pagehide）。where は page_leave と同じ形で、閉じた時点の値
+      var closedSent = false;
+      function closePage() {
+        try {
+          if (closedSent) return;
+          closedSent = true;
+          depth();
+          var s = sec();
+          var time = s < 3 ? '0-3s' : s < 10 ? '3-10s' : s < 30 ? '10-30s' : s < 60 ? '30-60s' : '60s+';
+          var scroll = maxPct < 25 ? 'top' : maxPct < 75 ? 'mid' : 'end';
+          send('leave_close', { where: time + '/' + scroll + '/' + (moviePlayed ? 'movie' : 'nomovie'),
+            sec: s, pct: Math.round(maxPct), transport_type: 'beacon' });
+        } catch (e) {}
+      }
       depth();
       window.addEventListener('scroll', depth, { passive: true });
       window.addEventListener('resize', depth, { passive: true });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leavePage(); });
       window.addEventListener('pagehide', leavePage);
+      window.addEventListener('pagehide', closePage);
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookPage);
