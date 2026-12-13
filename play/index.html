@@ -3995,11 +3995,14 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261206-dai51"></script>
+<script src="new-game-plus/core.js?v=20261213-village"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
 <script src="collection/collection.js?v=20261105-sync" defer></script>
+<link rel="stylesheet" href="village/town.css?v=20261213-village">
+<script src="village/words.js?v=20261213-village" defer></script>
+<script src="village/town.js?v=20261213-village" defer></script>
 </head>
 <body>
 <div id="rotateNotice" role="alert" aria-live="polite"><div class="rn-phone" aria-hidden="true"></div><div class="rn-text rn-ja">たてむきに してね</div><div class="rn-text rn-en">Please turn your phone upright</div></div>
@@ -12810,8 +12813,9 @@ let interiorGuideSeen=false;
 let schoolTestGuideSeen=false;
 // 発注T-1：しょどうきょうしつ初回入室のはかせ一言（旧セーブは未見あつかい）
 let shodoGuideSeen=false;
-// 発注_村1：むらの森を購入済みか（旧セーブは!!d.ownsForestで読み込み・既定false＝未所有あつかい）
-let ownsForest=false;
+// 村の再建。旧版で森を買った人は引き受け済み。保存名は周回・旧記録と共通。
+let muraAccepted=false;
+let village={}; // 仕事を始めた字と施設の配置
 // 発注W-2：かきとりテストの日次コイン制限（端末日付YYYY-MM-DDの変わり目でリセット・提案ベース裁定済み扱い）。
 // doneはKインデックス(文字列キー)→true（今日すでにコイン対象を取得済み）。旧セーブは無し→date=''扱いで初回アクセス時に自動初期化される。
 let kakitoriDaily={date:'',done:{}};
@@ -13019,7 +13023,8 @@ function getSaveData(){
       shodoGuideSeen:shodoGuideSeen,   // 発注T-1
       kakitoriDaily:kakitoriDaily,           // 発注W-2
       kakitoriTotalCorrect:kakitoriTotalCorrect,
-      ownsForest:ownsForest,            // 発注_村1
+      ownsForest:muraAccepted,
+      village,
       // 手直し_着替え（7/25）：どちらも主人公ごと（男の子ぶん・女の子ぶんを別々に保存する）
       heroCostume:{boy:heroCostumeBy.boy,girl:heroCostumeBy.girl},
       ownedCostumes:{boy:[...ownedListOf('boy')],girl:[...ownedListOf('girl')]}
@@ -13301,7 +13306,8 @@ function load(){
     interiorGuideSeen = (d.interiorGuideSeen===true);
     schoolTestGuideSeen = (d.schoolTestGuideSeen===true);
     shodoGuideSeen = (d.shodoGuideSeen===true);   // 発注T-1
-    ownsForest = !!d.ownsForest;   // 発注_村1（旧セーブは未所有あつかい）
+    village = d.village && typeof d.village==='object' && !Array.isArray(d.village) ? d.village : {};
+    muraAccepted = !!d.ownsForest;
     // 発注W-2：かきとり日次記録（旧セーブ・壊れた形は初期値に倒す＝ktEnsureDailyが次のアクセスで日付を補正する）
     kakitoriDaily={date:'',done:{}};
     if(d && typeof d.kakitoriDaily==='object' && d.kakitoriDaily && typeof d.kakitoriDaily.date==='string'){
@@ -14138,7 +14144,7 @@ const sceneImages=(()=>{
       add('images/buildings/town-school.webp',()=>{schoolBuildingOK=true;});
       add('images/buildings/town-shodo.webp',()=>{shodoBuildingOK=true;});
     }else if(PSEUDO_DEFS[z]){
-      const file=z===MURA_ZONE?(ownsForest?'mura-cleared.webp':'mura-forest.webp'):PSEUDO_DEFS[z].bg;
+      const file=PSEUDO_DEFS[z].bg;
       add('images/fullart/'+file,()=>interiorFullartOK.add(z));
       if(isIceDungeon(z))list.push(...assets(83));
     }
@@ -14755,27 +14761,18 @@ const SCHOOL_ZONE=-3;         // 弾3-16：がっこうのなか
 const SHODO_ZONE=-4;          // 発注T-1：しょどうきょうしつのなか
 const STATION_ZONE=-5;        // 発注_町南側と駅：えきのなか（今回はロック中＝入場不可）
 const STATION_OPEN=true;      // 手直し_駅構内(7/25)：駅構内フィールド実装にともない解放（作者の指示＝入り口→改札→ホーム乗車シーン）
-const MURA_ZONE=-6;           // 発注_村1：むら ひろば よてい地のなか（村づくり第1弾。3年生＝カンサイ・シコク到達で解禁）
+const MURA_ZONE=-6;           // かんじの村の入口（村づくりは2年生のカントウ到達で解禁）
+function muraUnlocked(){ return unlocked>STAGE1_COUNT; }
 function isTownLike(z){ return z<=0; }   // 町＋屋内＝非戦闘の疑似ゾーン
 /* ===== 手直し_お金のしくみ（2026-07-25・作者の裁定）=====
    ①ねだんは「実際に売っている値段（良心的安め）」にそろえる ②もらえるお金は「学年レベル×○円」＝
    進むほど増える（やりこみ） ③単位は「円」に統一（旧＝🪙コインと村の円表示の二重をやめる）。
    お金の数え方そのものを勉強してほしい、というのが狙い（作者）。
    ※ユーザーがまだ0人のため、旧セーブの持ち金の換算はしない（そのままの数字を円として引き継ぐ）。 */
-const YEN_PER_COIN=1;         // 財布の1が1円（村の円換算はこれで実質なくなる）
-function muraYen(coinAmount){ return (coinAmount*YEN_PER_COIN).toLocaleString('ja-JP')+'円'; }
 /* 金額の見せ方：数字＋「円」のコイン風バッジ（黄色い丸に円の字）。HTMLが使えない場所はyenText()。 */
 function yenNum(n){ return Number(n||0).toLocaleString('ja-JP'); }
 function yenHtml(n){ return yenNum(n)+'<span class="yen-coin">'+(window.KanjimonGameI18n?.active?'¥':'円')+'</span>'; }
 function yenText(n){ return yenNum(n)+'円'; }
-// 価格は円建てで先に決め、コインへ逆算する向きで定数化（コイン価格を決め打ちで別途持たない）
-const MURA_AKICHI_YEN=3000000;    // 空き地（今回は購入不可・表示のみ）
-const MURA_MORI_YEN=100000;       // 森本体
-const MURA_KIRIKATA_YEN=30000;    // 木を切る代
-const MURA_SEICHI_YEN=20000;      // 整地代
-const MURA_MORI_TOTAL_YEN=MURA_MORI_YEN+MURA_KIRIKATA_YEN+MURA_SEICHI_YEN;   // 森の合計＝150,000円
-function muraYenFmt(yenAmount){ return yenAmount.toLocaleString('ja-JP'); }   // 円の数字部分だけ（「円」は呼び出し側で付ける）
-function muraCoinsFor(yenAmount){ return Math.round(yenAmount/YEN_PER_COIN); }   // 円→コインの換算（実際に払わせる額はこちらを必ず経由）
 /* 戦闘報酬は敵のレベル・種類・難易度で決める。
    町の学習報酬は到達学年と難易度で決める。 */
 const YEN_WIN_BASE=20;            // 通常戦の基本額。敵レベルと難易度の倍率を別途適用。
@@ -27835,12 +27832,14 @@ function fieldDoorLabel(ch){
   const en=window.KanjimonGameI18n?.active,t=source=>window.KanjimonGameI18n?.t(source)||source;
   const title=source=>t(source).replace(/^[^A-Za-z]*/,'');
   if(fieldZone===TOWN_ZONE){
-    const names={L:['けんきゅうじょ'],D:['どうぐや'],Y:['やど','むりょう'],H:['おてつだい'],M:['モール','にくや・ふくや'],K:['みんか'],G:['がっこう'],F:['しょどうきょうしつ'],N:['とけいとう','おてつだい'],O:['じぶんの いえ'],P:['えき',STATION_OPEN?'':'じゅんびちゅう'],Q:['ゲームセンター','じゅんびちゅう'],V:['むらへ',unlocked>=STAGE2_COUNT+1?'':'まだ とおれない']};
-    if(en){const english={L:[t('けんきゅうじょ')],D:[title('🛍️ どうぐや')],Y:[title('🛏️ やど'),'Free'],H:[title('📋 おてつだい')],M:[t('ショッピングモール'),'Butcher / Clothes'],K:['House'],G:['School'],F:[t('しょどうきょうしつ')],N:['Clock Tower',title('📋 おてつだい')],O:[title('🏡 じぶんの いえ')],P:['Station',STATION_OPEN?'':'Coming soon'],Q:['Game Center','Coming soon'],V:['To the Village',unlocked>=STAGE2_COUNT+1?'':'Keep adventuring']};return english[ch]||null;}
+    const names={L:['けんきゅうじょ'],D:['どうぐや'],Y:['やど','むりょう'],H:['おてつだい'],M:['モール','にくや・ふくや'],K:['みんか'],G:['がっこう'],F:['しょどうきょうしつ'],N:['とけいとう','おてつだい'],O:['じぶんの いえ'],P:['えき',STATION_OPEN?'':'じゅんびちゅう'],Q:['ゲームセンター','じゅんびちゅう'],V:['むらへ',muraUnlocked()?'':'２年生から']};
+    if(en){const english={L:[t('けんきゅうじょ')],D:[title('🛍️ どうぐや')],Y:[title('🛏️ やど'),'Free'],H:[title('📋 おてつだい')],M:[t('ショッピングモール'),'Butcher / Clothes'],K:['House'],G:['School'],F:[t('しょどうきょうしつ')],N:['Clock Tower',title('📋 おてつだい')],O:[title('🏡 じぶんの いえ')],P:['Station',STATION_OPEN?'':'Coming soon'],Q:['Game Center','Coming soon'],V:['To the Village',muraUnlocked()?'':'Grade 2']};return english[ch]||null;}
     return names[ch]||null;
   }
   if(fieldZone<0){
     if(ch==='E') return [en?'To Town':'まちへ'];
+    if(fieldZone===MURA_ZONE&&ch==='F') return [en?'Canteen':'食堂'];
+    if(fieldZone===MURA_ZONE&&ch==='C') return [en?'Carpenters':'だいくさん'];
     if(fieldZone===MALL_ZONE&&ch==='M') return en?[t('にくやさん'),title('📋 おてつだい')]:['にくや','おてつだい'];
     if(fieldZone===MALL_ZONE&&ch==='U') return en?['Clothes Shop','Buy clothes']:['ふくや','ふくを かう'];
   }
@@ -28419,12 +28418,12 @@ function renderField(){
       }
       else if(fieldZone<0 && (ch==='E'||ch==='M'||ch==='N'||(fieldZone===MURA_ZONE&&(ch==='F'||ch==='C'))||(fieldZone===STATION_ZONE&&ch==='K')||(fieldZone===MALL_ZONE&&ch==='U'))){
         // 弾3-15：屋内の出口・店員・住人。画像が読めたNPCは後載せするため、タイル上の絵文字はフォールバック時だけ。
-        // 発注_村1：MURA_ZONE専用のF(不動産屋)・C(大工兄弟)を追加。他ゾーンのM/Nの意味と衝突しないようfieldZone===MURA_ZONEを明示
+        // MURA_ZONE専用のF(食堂)・C(大工兄弟)を追加。他ゾーンのM/Nの意味と衝突しないようfieldZone===MURA_ZONEを明示
         // 手直し_駅構内(7/25)：STATION_ZONE専用のK(改札)を追加（踏むと新幹線乗車シーン）
         cls+=' t-path t-town-door';
         if(ch==='E') txt='<span class="town-door-emoji">🚪</span>';
         else if(ch==='M') txt=(interiorActorSheetOK.has('nikuya')||interiorActorImgOK.has('nikuya'))?'':'<span class="town-door-emoji">🧑‍🍳</span>';
-        else if(fieldZone===MURA_ZONE&&ch==='F') txt='<span class="town-door-emoji">💼</span>';
+        else if(fieldZone===MURA_ZONE&&ch==='F') txt='<span class="town-door-emoji">🌷</span>';
         else if(fieldZone===MURA_ZONE&&ch==='C') txt='<span class="town-door-emoji">👷</span>';
         else if(fieldZone===STATION_ZONE&&ch==='K') txt='<span class="town-door-emoji">🎫</span>';
         // 手直し_着替え第1弾(7/25)：U＝ふくやさん。店員画像(npc-fukuya)が読めればNPCとして後載せ・無ければ絵文字
@@ -29628,17 +29627,20 @@ const MOB_TALK={
   mobKodomoFB:{face:'mob_kodomo_f_b',lines:[['せんせいに はなしかけると、かんじの テストが うけられるよ','normal'],['じを よんで あげると、かんじモンが よろこぶんだって','ureshii']]},
   mobOtonaMB:{face:'mob_otona_m_b',lines:[['さいきん しんかんせんの レールの うえで かんじモンが あばれてて、でんしゃが はっしゃ できないんだ','komatta','beforeKanto'],['かいさつを とおると、しんかんせんに のれるよ','normal','afterKanto'],['しごとの メールも ぜんぶ イージーが かいて くれるんだ。べんりな じだいだよ','ureshii']]},
   mobOjiiA:{face:'mob_ojii_a',lines:[['わしが こどもの ころは、えきの なまえを ぜんぶ よめたもんじゃ','normal'],['さいきんは かんばんの じも よめない ひとが ふえたらしい。こまったのう','komatta']]},
-  mobOjiiB:{face:'mob_ojii_b',lines:[['この むらも、もっと にぎやかに なると いいのう','normal'],['ふどうさんやさんで もりの はなしを きいて ごらん','ureshii']]},
+  mobOjiiB:{face:'mob_ojii_b',lines:[['この むらも、もっと にぎやかに なると いいのう','normal'],['むかしは、学校から 本を よむ こえが きこえたんじゃ','normal']]},
   mobObaaB:{face:'mob_obaa_b',lines:[['だいくの きょうだいは うでが いいんだよ','ureshii'],['はたけしごとの あいまに、ちょっと ひとやすみ','normal']]}
 };
 const mobTalkTurn={};
 /* ★2026-11-04 設定：新幹線に乗れるのは関東（2年・ゾーン9〜24）をクリアした後。
-   それまでは「レールの上で かんじモンが あばれて 発車できない」。判定は村の入口と同じ unlocked>=STAGE2_COUNT+1。 */
+   それまでは「レールの上で かんじモンが あばれて 発車できない」。新幹線は従来どおり3年生から。 */
 function shinkansenOpen(){ return unlocked>=STAGE2_COUNT+1; }
 function openMobTalk(a){
   const t=a&&MOB_TALK[a.key]; if(!t) return false;
   const kanto=shinkansenOpen();   // 3つ目の値＝関東クリア前だけ／後だけのセリフ
-  const lines=t.lines.filter(l=>!l[2]||(l[2]==='afterKanto')===kanto);
+  if(fieldZone===MURA_ZONE&&a.key==='mobOjiiB'&&!muraAccepted){muraVisit();return true;}
+  const lines=fieldZone===MURA_ZONE&&a.key==='mobOjiiB'&&village.joined
+    ? [['ああ、かんじモンたちの こえが きこえるのう！','ureshii'],['みんなが もどってきたのは、きみが よんでくれた おかげじゃ。','ureshii']]
+    : t.lines.filter(l=>!l[2]||(l[2]==='afterKanto')===kanto);
   const n=mobTalkTurn[a.key]||0; mobTalkTurn[a.key]=n+1;
   const [line,mood]=lines[n%lines.length];
   const face='<div class="interior-card-face has-img" style="background-image:url(\'images/bust/'+t.face+'_'+mood+'.webp\')"></div>';
@@ -29873,7 +29875,8 @@ function enterNextZoneAfterCeremony(){
   //   （演出が無い場合＝従来どおり即座に開始・タイミングは一切変えない）
   afterFieldZoomIntro(()=>{
     if(enteringKanto){
-      showFieldBanner(talkUi('あたらしい ちへの みちが ひらけた！'));
+      showFieldBanner(talkUi('あたらしい ちへの みちが ひらけた！')+
+        (window.KanjimonGameI18n?.active?'<br>The village south of town needs you!':'<br>まちの みなみの 村が こまっているよ！'));
       setTimeout(()=>{ if(enterSeq!==fieldSeq) return; ensureFieldIntro(); },2300);   // 専用バナーが消えてから通常のゾーン紹介バナーを出す（showFieldBanner流用・新規オーバーレイなし）
     }else if(enteringKansai){
       // 弾3-6§6-1→Phase2組み込み弾（発注書0-1節）：ゾーン24→25のゲート通過フックを使用。
@@ -34899,7 +34902,7 @@ const TOWN_DEF={
      学校(G)・書道教室(F)は生グリッドには書かない（SCHOOL_TOWN_CONFIG/SHODO_TOWN_CONFIG経由でapplySchoolTownEntrance/
      applyShodoTownEntranceが起動のたびに上書き設置する。0-5節）。民家２・スピーカーは装飾のみでグリッド文字を持たない
      （TOWN_BUILDINGSにのみ追加）。出口(14,19)は保留＝ただの通行可能な地面のままだったが、
-     発注_村1：ここにV（むらへの入口・3年生＝unlocked>=STAGE2_COUNT+1で解禁）を配置した。 */
+     ここにV（むらへの入口・2年生で解禁）を配置した。 */
   grid:[
     'TTTTTTTTTTTTT...TTTTTTTTTTTTTT',
     'TTTTTTTTTTTTT...TTTTTTTTTTTTTT',
@@ -35119,12 +35122,8 @@ const STATION_DEF={ zone:STATION_ZONE, name:'えき', bg:'station-concourse.webp
 'TTTTTTTSTTTTTTT',
 'TTTTTTTETTTTTTT',
 'TTTTTTTTTTTTTTT']};
-/* 発注_村1：むら ひろば よてい地（15×10＝HOUSE1_DEF/STATION_DEFと同じ広さ）。3年生（unlocked>=STAGE2_COUNT+1）で
-   町のV入口から入れる村づくり第1弾の拠点。F=不動産屋（空き地・森の話を聞ける）・C=大工兄弟（購入後の会話のみ・
-   建てる機能は次回以降）。新規キャラクター画像は発注しない＝タイル絵文字・カードとも絵文字フォールバックのみ。
-   bgはownsForestで森→更地を出し分ける（0-8節）。warpInterior呼び出し時・購入直後に書き換える。
-   どちらの画像もまだ存在しない前提＝preloadInteriorAssetsの既存onerrorフォールバックに任せる。 */
-const MURA_DEF={ zone:MURA_ZONE, name:'むら ひろば よてい地', bg:'mura-forest.webp',
+/* 地域9から。F=食堂、C=大工兄弟。森は村の入口として残す。 */
+const MURA_DEF={ zone:MURA_ZONE, name:'かんじの村　入口', bg:'mura-forest.webp',
   returnTo:{x:14,y:38},
   grid:[
 'TTTTTTTTTTTTTTT',
@@ -35973,11 +35972,6 @@ lateAssets.add(function preloadInteriorAssets(){
   });
   const files=['nikuya-counter.webp','nikuya-normal.webp','nikuya-happy.webp','nikuya-oops.webp']; let loaded=0,failed=false;
   files.forEach(file=>{ const im=lateImage(); im.onload=()=>{ loaded++; if(!failed&&loaded===files.length) meatSceneOK=true; }; im.onerror=()=>{ failed=true; meatSceneOK=false; }; im.src='images/'+file; });
-  // 発注_村1顔画像組み込み：村NPCの顔カード用静止画2枚。肉屋のstill画像と同じ流儀＝読めたらinteriorActorImgOKに
-  // キーをadd（'nikuya'/'ojisan'と衝突しない新キー）・onerrorは何もしない＝絵文字フォールバックのまま
-  [{key:'muraFudousanya',img:'mura-npc-fudousanya.webp'},{key:'muraDaiku',img:'mura-npc-daiku.webp'}].forEach(a=>{
-    const im=lateImage(); im.onload=()=>{ interiorActorImgOK.add(a.key); }; im.onerror=()=>{}; im.src='images/'+a.img;
-  });
   const teacherFiles=['teacher-normal.webp','teacher-happy.webp','teacher-encourage.webp']; let teacherLoaded=0,teacherFailed=false;
   teacherFiles.forEach(file=>{ const im=lateImage(); im.onload=()=>{ teacherLoaded++; if(!teacherFailed&&teacherLoaded===teacherFiles.length){teacherImagesOK=true;} }; im.onerror=()=>{teacherFailed=true;teacherImagesOK=false;}; im.src='images/'+file; });
   const school=lateImage(); school.onload=()=>{schoolBuildingOK=true;}; school.onerror=()=>{schoolBuildingOK=false;}; school.src='images/buildings/town-school.webp';
@@ -36077,7 +36071,12 @@ function warpTown(){
 /* §4：町にいる間のコインバッジ（fieldInfoを流用＝常設は町のみ） */
 function updateTownFieldInfo(){
   if(!isTownLike(fieldZone)) return;
-  const el=$('fieldInfo'); if(el) el.innerHTML=yenHtml(coins);
+  const el=$('fieldInfo'); if(!el) return;
+  const en=window.KanjimonGameI18n?.active;
+  let tip='';
+  if(fieldZone===TOWN_ZONE && muraUnlocked()) tip=en?'Village ↓ South':'むらは まちの みなみ ↓';
+  if(fieldZone===MURA_ZONE) tip=muraAccepted?(en?'Carpenters ↗':'だいくさんへ ↗'):(en?'Talk to the elder':'おじいさんの おねがい');
+  el.innerHTML=yenHtml(coins)+(tip?'　'+tip:'');
 }
 /* §5-4：町の建物いりぐち（onArriveTileの町分岐から呼ばれる） */
 function onArriveTownTile(ch){
@@ -36093,9 +36092,9 @@ function onArriveTownTile(ch){
   if(ch==='N'){ openOtetsudai(); return; }   // ★2026-11-04 草地に浮いていたおてつだい掲示板(H)を外し、中身を時計台へ引越し
   if(ch==='P'){ if(STATION_OPEN){ warpInterior(STATION_ZONE); }else{ showFieldBanner(talkUi('えきは まだ りようできないみたい。もうすこし まってね')); } return; }   // 発注_町南側と駅：駅いりぐち（ロック中はNと同じ軽い反応パターン）
   if(ch==='Q'){ showFieldBanner(talkUi('ゲームセンターは まだ じゅんびちゅうみたい…')); return; }   // 発注_町南側と駅：ゲームセンター（新規・タップ反応のみ・内部は作らない）
-  if(ch==='V'){   // 発注_村1：むらへの入口（3年生＝カンサイ・シコク到達で解禁）
-    if(unlocked>=STAGE2_COUNT+1){ warpInterior(MURA_ZONE); }
-    else{ showFieldBanner(talkUi('このさきは まだ とおれないみたい。もっと たびを すすめてから きてみよう')); }
+  if(ch==='V'){   // むらへの入口（2年生＝カントウ到達で解禁）
+    if(muraUnlocked()){ warpInterior(MURA_ZONE); }
+    else{ showFieldBanner(window.KanjimonGameI18n?.active?'Build your village in Grade 2!':'２年生に なると、なかまの かんじで 村を たすけに いけるよ！'); }
     return;
   }
 }
@@ -36104,9 +36103,10 @@ function onArriveTownTile(ch){
 function warpInterior(zone){
   if(sceneImages.gate(zone,()=>warpInterior(zone)))return;
   if(!PSEUDO_DEFS[zone]||zone>=0) return;
-  if(zone===MURA_ZONE){ MURA_DEF.bg=ownsForest?'mura-cleared.webp':'mura-forest.webp'; }   // 発注_村1・0-8節：入場のたびに所有状態から書き換える
+  if(zone===MURA_ZONE&&!muraUnlocked())return;
   fieldZone=zone; const s=zoneStartOf(zone); fieldHx=s.x; fieldHy=s.y;
   showScreen('screen-field'); renderField();
+  if(zone===MURA_ZONE){ if(!muraAccepted)muraVisit(); return; }
   // 手直し_駅構内(7/25)：初めて駅に入ったときだけ、マナに連れられてホームへ行く一連のシーンを自動再生
   // （作者の指示「初めて乗るときはフィールドを歩くのも自動で」。2回目以降は改札Kを踏んだときだけ）
   if(zone===STATION_ZONE && !stationSceneSeen && !trainSceneActive && shinkansenOpen()){   // ★2026-11-04 関東クリア前は自動で乗らない
@@ -36143,8 +36143,8 @@ function onArriveInteriorTile(ch){
   // 発注W-1：しょどうきょうしつの先生の席(SHODO_DEF.grid内のT・座標(9,2))の前のマス(9,3)。
   // 先生NPCはまだ生成裁定待ち（N文字を使わない）なので、tile文字ではなく座標で判定する。
   if(fieldZone===SHODO_ZONE&&fieldHx===9&&fieldHy===3){ openKakitoriInvite(); return; }
-  if(fieldZone===MURA_ZONE&&ch==='F'){ muraOpenFudousan(); return; }   // 発注_村1：不動産屋
-  if(fieldZone===MURA_ZONE&&ch==='C'){ muraOpenDaiku(); return; }      // 発注_村1：大工兄弟
+  if(fieldZone===MURA_ZONE&&ch==='F'){ muraVisit('shop'); return; }
+  if(fieldZone===MURA_ZONE&&ch==='C'){ muraVisit(); return; }
   // 手直し_駅構内(7/25)：改札(K)を踏む→新幹線乗車シーン再生（完走/とばす後は駅構内に戻ってくる）
   if(fieldZone===STATION_ZONE&&ch==='K'){
     if(!shinkansenOpen()){ showFieldBanner(talkUi('しんかんせんの レールで かんじモンが あばれていて、はっしゃ できないみたい…')); return; }   // ★2026-11-04 関東クリア前
@@ -36166,80 +36166,11 @@ function openInteriorCard(kind){
 }
 function closeInteriorCard(){ $('interiorCardOverlay').classList.remove('show'); }
 
-/* ===== 発注_村1：村の不動産屋・大工兄弟（会話・購入フロー） =====
-   0-6節のとおり、openInteriorCard(kind)のswitchには足さず、既存の2つのDOM要素
-   （interiorCardBody/interiorCardOverlay）を専用関数群から直接使い回す。
-   顔画像は絵文字フォールバックのみ（新規キャラクター画像は発注しない）。 */
-/* 発注_村1顔画像組み込み：実画像が読めていればnikuya/ojisanカード(11829行目付近)と同じhas-img方式、
-   読めない環境では従来どおり絵文字フォールバック（画像はCodex生成のmura-npc-*.webp・512×512透過） */
-function muraFudousanFace(){ return interiorActorImgOK.has('muraFudousanya')?'<div class="interior-card-face has-img" style="background-image:url(\'images/mura-npc-fudousanya.webp\')"></div>':'<div class="interior-card-face">🧑‍💼</div>'; }
-function muraDaikuFace(){ return interiorActorImgOK.has('muraDaiku')?'<div class="interior-card-face has-img" style="background-image:url(\'images/mura-npc-daiku.webp\')"></div>':'<div class="interior-card-face">👷</div>'; }
-function muraOpenFudousan(){
-  const html=muraFudousanFace()+
-    '<div class="interior-card-msg">おっ、いらっしゃい！ この むらに とちを もとめてるのかい？</div>'+
-    '<button class="btn btn-primary" onclick="muraShowAkichi()">あきちの はなしを きく</button>'+
-    '<button class="btn btn-primary" onclick="muraShowMori()">もりの はなしを きく</button>'+
-    '<button class="btn btn-ghost" onclick="closeInteriorCard()">やめとく</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-}
-function muraShowAkichi(){
-  // 絶対禁止：空き地（300万円）は今回は購入不可のまま。値段を見せるだけ・買うボタンは出さない
-  const html=muraFudousanFace()+
-    '<div class="interior-card-msg">あきちは '+muraYenFmt(MURA_AKICHI_YEN)+'円だよ！</div>'+
-    '<div class="interior-card-msg">たかいなあ…。また いつか おおきくなったら かんがえよう</div>'+
-    '<button class="btn btn-primary" onclick="closeInteriorCard()">とじる</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-}
-function muraShowMori(){
-  if(ownsForest){
-    // 二重購入防止：すでに所有済みなら購入フローへは進めず、購入成功と同じ文言（0-7節の表にある文言）だけ見せる
-    const html=muraFudousanFace()+
-      '<div class="interior-card-msg">やったね！ この もりは きみの ものだ！</div>'+
-      '<button class="btn btn-primary" onclick="closeInteriorCard()">とじる</button>';
-    $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-    return;
-  }
-  const html=muraFudousanFace()+
-    '<div class="interior-card-msg">もりは '+muraYenFmt(MURA_MORI_YEN)+'円で かえるよ。でも 木を きったり せいちしたり するのに、もう すこし かかるけどね</div>'+
-    '<div class="interior-card-msg">もり だい '+muraYenFmt(MURA_MORI_YEN)+'円＋木を きる だい '+muraYenFmt(MURA_KIRIKATA_YEN)+'円＋せいち だい '+muraYenFmt(MURA_SEICHI_YEN)+'円＝ぜんぶで '+muraYenFmt(MURA_MORI_TOTAL_YEN)+'円</div>'+
-    '<button class="btn btn-primary" onclick="muraConfirmMori()">かう</button>'+
-    '<button class="btn btn-ghost" onclick="closeInteriorCard()">やめとく</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-}
-function muraConfirmMori(){
-  const html=muraFudousanFace()+
-    '<div class="interior-card-msg">ほんとうに かう？</div>'+
-    '<button class="btn btn-primary" onclick="muraBuyMori()">かう</button>'+
-    '<button class="btn btn-ghost" onclick="closeInteriorCard()">やめとく</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-}
-function muraBuyMori(){
-  if(ownsForest){ closeInteriorCard(); return; }   // 二重購入の念のための防止線（通常はmuraShowMoriで既に弾かれる）
-  const cost=muraCoinsFor(MURA_MORI_TOTAL_YEN);   // 円→コインの換算をここで一度だけ通す（コイン価格を別途決め打ちしない）
-  if(coins<cost){
-    const html=muraFudousanFace()+
-      '<div class="interior-card-msg">おこづかいが たりないみたいだね。また あとで きてね</div>'+
-      '<button class="btn btn-primary" onclick="closeInteriorCard()">とじる</button>';
-    $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-    return;
-  }
-  coins-=cost;
-  ownsForest=true;
-  MURA_DEF.bg='mura-cleared.webp';   // 0-8節：見た目の切り替え（森→更地）
-  save();
-  const html=muraFudousanFace()+
-    '<div class="interior-card-msg">やったね！ この もりは きみの ものだ！</div>'+
-    '<button class="btn btn-primary" onclick="closeInteriorCard()">とじる</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
-  renderField();   // 0-8節：購入直後にその場でフィールド表示（背景・コインバッジ）を切り替える。再読み込み不要
-}
-function muraOpenDaiku(){
-  const html=muraDaikuFace()+
-    (ownsForest
-      ? '<div class="interior-card-msg">さあ、なにを たてようか。これからが たのしみだね！</div>'
-      : '<div class="interior-card-msg">おれたちは だいくの きょうだいさ。とちが きまったら、また はなしかけてくれよな！</div>')+
-    '<button class="btn btn-primary" onclick="closeInteriorCard()">とじる</button>';
-  $('interiorCardBody').innerHTML=html; $('interiorCardOverlay').classList.add('show');
+// 依頼を保留しても、村の人に話しかければ再開できる。
+function muraVisit(view){
+  if(fieldZone!==MURA_ZONE||!muraUnlocked())return;
+  if(window.MuraTown&&window.MuraWords) MuraTown.open(view);
+  else showFieldBanner('じゅんび中だよ。もう一度 はなしかけてね。');
 }
 
 /* ===== 手直し_着替えシステム第1弾（2026-07-25）：ふくやさん（モール中央の店舗・記号U） =====
