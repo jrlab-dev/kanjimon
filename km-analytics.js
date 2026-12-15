@@ -284,7 +284,8 @@
     window.addEventListener('pagehide', function () { leaveScene(); keepLast(); });
 
     // 2：ゲーム開始（新しく名前を入れた／セーブがある状態で開いた）
-    wrap('nmOk', function () { return g(function () { return nmStep === 'ask' && nmVal.length > 0; }, false); },
+    // 12/15：タイトルからの名前の変え直し（nmRename）は始めた数に入れない（それまでは new として数えていた）
+    wrap('nmOk', function () { return g(function () { return nmStep === 'ask' && nmVal.length > 0 && !nmRename; }, false); },
       function (ok) { if (ok) { send('game_start', { type: 'new' }); kmStarted('new'); } });
     if (g(function () { return hadSaveAtBoot; }, false)) {
       send('game_start', { type: 'continue', kanji: g(function () { return caught.size; }, 0) });

@@ -3385,6 +3385,8 @@
     display:flex;align-items:center;justify-content:center;gap:2px;
     font-size:28px;font-weight:800;letter-spacing:.08em;color:#2b2620;margin-bottom:10px}
   .nm-caret{display:inline-block;width:2px;height:30px;background:#c9bfa6;animation:nmblink 1s steps(1) infinite}
+  /* 2026-12-15：最初から入れておく名前は、文字に色の帯（＝キーを押すと入れかわる合図） */
+  .nm-input.preset span:not(.nm-caret){background:#ffe9a8;border-radius:4px}
   @keyframes nmblink{50%{opacity:0}}
   .nm-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:12px}
   /* 手直し：320px幅で実機検証すると、aspect-ratio:1+min-height:30pxのせいでボタンが常に30×30pxに
@@ -3916,7 +3918,7 @@ body.ice-dungeon #fieldInfo{display:none}
 <script defer src="events/うどんの里会話.js?v=20261105-sync"></script>
 <link rel="stylesheet" href="events/opening-movie.css?v=20261105-sync">
 <script defer src="events/opening-movie.js?v=20261125-start"></script>
-<script defer src="/km-analytics.js?v=20261210-m"></script>
+<script defer src="/km-analytics.js?v=20261215-n"></script>
 <!-- battle-responsive-20261010 -->
 <style>
 /* 2026-10-10 本人採用：窓40%、主人公90%、仲間と回答の配置。氷の城は既存配置。 */
@@ -27490,6 +27492,8 @@ function closeHeroSelect(){             // タイトル切替時の「とじる�
   （既存openHeroSelectを流用）、の順で進む。マナの名乗りはop1の中のS3b/S3c（弾NM-2新設）へ移した。
    見た目(HTML/CSS)は発注書§3のものをそのまま使用。ロジックだけここに実装する。
 ================================ */
+const NM_DEFAULT_NAME={boy:'はると', girl:'ひまり'};   // 2026-12-15：最初から入れておく名前（nmShowEntry の説明を参照）
+let nmPreset=false;      // 入力欄の名前が、まだ最初から入れておいた名前のままか
 let nmActive=false;          // ②の画面を表示中か（多重発火防止・情報用）
 let nmStep='ask';            // 'ask'|'confirm'|'gender'（キー入力を受け付けるのは'ask'のときだけ）
 let nmVal='';                // 入力中の名前（確定前・「これで いい」を押すとplayerNameへ）
@@ -27545,11 +27549,13 @@ function nmBuildKeys(){
 }
 function nmRenderInput(){
   const el=$('nmInput'); if(!el) return;
+  el.classList.toggle('preset', nmPreset);
   el.innerHTML=[...nmVal].map(c=>'<span>'+c+'</span>').join('')+'<span class="nm-caret"></span>';
 }
 function nmUpdateOkState(){ const b=$('nmOkBtn'); if(b) b.disabled=(nmStep!=='ask'); }
 function nmKeyPress(ch){
   if(nmStep!=='ask') return;   // 名前入力中(askステップ)以外はキーを受け付けない
+  if(nmPreset && (ch==='゛'||ch==='゜')) return;   // 2026-12-15：初期の名前に濁点を付けない（自分の名前を打ち始める前）
   if(ch==='゛'){
     if(nmVal.length){ const last=nmVal[nmVal.length-1]; if(NM_DAKUTEN[last]) nmVal=nmVal.slice(0,-1)+NM_DAKUTEN[last]; }
     nmRenderInput(); return;   // 濁音にできない字なら何も起きない（マップに無ければ素通り）
@@ -27558,19 +27564,20 @@ function nmKeyPress(ch){
     if(nmVal.length){ const last=nmVal[nmVal.length-1]; if(NM_HANDAKUTEN[last]) nmVal=nmVal.slice(0,-1)+NM_HANDAKUTEN[last]; }
     nmRenderInput(); return;
   }
+  if(nmPreset){ nmPreset=false; nmVal=''; }   // 2026-12-15：初期の名前は、最初の1文字で入れかわる
   if(nmVal.length>=NM_MAXLEN) return;   // 6文字まで。それ以上は音も出さず静かに無視
   nmVal+=ch;
   nmRenderInput(); nmUpdateOkState();
 }
 function nmDel(){
   if(nmStep!=='ask') return;
-  nmVal=nmVal.slice(0,-1);
+  if(nmPreset){ nmPreset=false; nmVal=''; } else nmVal=nmVal.slice(0,-1);   // 初期の名前は「けす」1回でまるごと消える
   nmRenderInput(); nmUpdateOkState();
 }
 function nmOk(){
   if(nmStep!=='ask') return;
   if(nmVal.length===0){ nmSetTalk('なまえを いれてね'); return; }   // 空のままでは確定せず、押した結果を案内する
-  playerName=nmVal; save();
+  playerName=nmVal; nmPreset=false; nmRenderInput(); save();   // 帯を外して描き直す
   if(nmRename){ nmStep='confirm'; nmUpdateOkState(); nmSetTalk(playerName+'だね！'); nmScheduleAdvance(1500, nmCloseRename); return; }
   nmShowConfirm();
 }
@@ -27591,7 +27598,7 @@ function nmOpenRename(opts){
   if(window.KanjimonGameI18n?.active || !$('nmOverlay')){ if(opts?.after) opts.after(); return; }
   nmRenameOpts=(opts&&typeof opts==='object'&&!(opts instanceof Event))?opts:null;
   if(!nmRenameOpts) closeHeroSelect();
-  nmRename=true; nmActive=true; nmAfterDone=null; nmVal=playerName||'';
+  nmRename=true; nmActive=true; nmAfterDone=null; nmVal=playerName||''; nmPreset=false;
   nmBuildKeys(); nmRenderInput(); nmSetHeroFace();   // 序盤改善 第4弾 H1：名前の変え直しにも今の主人公の顔
   $('nmOverlay').classList.add('show');
   nmSayAsk();
@@ -27645,8 +27652,12 @@ function nmSetHeroFace(){
   const f=$('nmHeroFace'); if(!f) return;
   f.classList.toggle('girl', heroChar==='girl');
 }
+/* 2026-12-15（本人の案）：「あとで きめる」をやめ、よくある名前を最初から入れておく。そのまま「これで いい」で始められ、
+   キーを押せば入れかわる。名前は あとで タイトルの「しゅじんこうを かえる」→「なまえを かえる」で変えられる。
+   名前は明治安田生命の名前調査（読み方）で、いま4〜10歳（2016〜2022年生まれ）に多いもの。英語版は入れない */
 function nmShowEntry(){
   nmActive=true; nmVal='';
+  if(!window.KanjimonGameI18n?.active){ nmVal=NM_DEFAULT_NAME[heroChar==='girl'?'girl':'boy']; nmPreset=true; }
   nmBuildKeys(); nmRenderInput(); nmSetHeroFace();
   $('nmOverlay').classList.add('show');
   nmSayAsk();
@@ -27657,14 +27668,14 @@ function nmSayAsk(){
   nmStep='ask';
   nmUpdateOkState();
   const later=$('nmLaterBtn');
-  if(later){ later.hidden=!!window.KanjimonGameI18n?.active; later.textContent=nmRename?(nmRenameOpts?.later||'やめる'):'あとで きめる'; }
+  if(later){ later.hidden=!!window.KanjimonGameI18n?.active || !nmRename; later.textContent=nmRenameOpts?.later||'やめる'; }   // 2026-12-15：初めての入力では出さない
   nmClearAdvanceTimer();   // 入力中はタップ先送りを無効化（キー操作を優先）
   /* 序盤改善 第4弾 H1：初めての名前入力は、横に出した主人公の顔について「この こ の なまえ」と聞く
      （テストプレイで、子どもも保護者も自分の名前だと思ったため）。名前の変え直し（nmRename）の言葉は今までどおり。
      英語版は nmBuildKeys の入力欄と同じく、ここで英文を直接出す */
   if(nmRename){ nmSetTalk(nmRenameOpts?.talk||'なまえを おしえてね'); return; }
   if(window.KanjimonGameI18n?.active){ const el=$('nmTalkText'); if(el) el.textContent="Choose a name for this hero"; return; }
-  nmSetTalk('この こ の なまえを きめてね');
+  nmSetTalk(nmPreset?'この こ の なまえだよ。かえても いいよ':'この こ の なまえを きめてね');
 }
 function nmShowConfirm(){
   nmStep='confirm';
