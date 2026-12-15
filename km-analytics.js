@@ -441,6 +441,8 @@
       }
       function clickWhere(a) {
         if (a.tagName.toLowerCase() === 'summary') return 'faq';
+        // 字ページの1問バトル（12/15〜）：開いた回数と、終わったあとゲームへ進んだ回数を分けて見る。
+        if (a.matches('#trial .try-toggle')) return 'trial_open';
         if (a.closest('.save-settings')) return 'save';
         if (a.closest('.language-switch') || a.hasAttribute('hreflang')) return 'lang';
         var u = new URL(a.getAttribute('href'), location.href);
@@ -451,7 +453,8 @@
         if (u.pathname.indexOf('/play/') !== -1) {
           var host = a.closest('header, .hero, .free, .end, .playstrip, .cta');
           var place = 'body';
-          if (host) {
+          if (a.closest('#trial')) place = 'trial';
+          else if (host) {
             if (host.tagName.toLowerCase() === 'header') place = 'header';
             else if (host.classList.contains('playstrip')) place = 'band';
             else ['hero', 'free', 'end', 'cta'].some(function (c) {
@@ -470,8 +473,9 @@
       document.addEventListener('click', function (e) {
         try {
           if (!e.isTrusted || clicks >= 12 || !e.target || !e.target.closest) return;
-          var a = e.target.closest('a[href], summary');
+          var a = e.target.closest('a[href], summary, #trial .try-toggle');
           if (!a) return;
+          if (a.matches('#trial .try-toggle') && a.getAttribute('aria-expanded') === 'true') return;
           var where = clickWhere(a);
           clicks++;
           send('page_click', { where: where, sec: sec(), transport_type: 'beacon' });

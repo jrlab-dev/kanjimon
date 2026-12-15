@@ -54,3 +54,45 @@ ul.blist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:r
 ul.blist a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:.9rem}
 ul.blist b{font-size:1.4rem;margin-right:6px}ul.blist small{color:#5b6f69;white-space:nowrap}
 @media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.tags{justify-content:center}h1{font-size:1.5rem}}
+/* 1問バトル。絵はパネルを開いた時だけ読む。 */
+#trial{margin-top:14px;scroll-margin:12px}
+#trial [hidden]{display:none}
+#trial button{font:inherit;font-weight:800;cursor:pointer;color:var(--ink);line-height:1.4}
+#trial :focus-visible{outline:3px solid #2846aa;outline-offset:3px}
+#trial [tabindex="-1"]:focus{outline:none}
+#trial .try-toggle{border:1px solid #a5d3bf;border-radius:12px;background:#eaf8ef;min-height:48px;color:#14513c;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
+.try-toggle:before{content:"✦";font-size:1.25em}
+.try-toggle:after{content:"＋";font-size:1.15em}
+.try-toggle[aria-expanded=true]:after{content:"−"}
+.try-panel{max-width:500px;margin:10px auto 0;text-align:center;border-radius:16px;overflow:hidden;background:#113e39;color:white;padding:0 12px 14px}
+.try-scene{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px 0;aspect-ratio:2;background:#c6e9ed url(/play/images/battle-tate/stage1.webp) center 49%/cover}
+.try-scene:before{content:"";position:absolute;left:7%;bottom:-35%;width:34%;height:112%;background:url(/play/images/battle-tate/hero-back-boy.webp) bottom center/contain no-repeat}
+.try-scene .ps-mon{position:absolute;right:13%;top:19%;width:26%;height:56%;box-shadow:none;background:transparent!important;filter:drop-shadow(0 4px 0 #0003)}
+.try-scene .face-host{font-size:clamp(48px,15vw,82px)}
+.try-scene .fc{-webkit-text-stroke:.025em #143d37;paint-order:stroke fill;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white)}
+.try-scene .ps-mon:before{content:"";position:absolute;width:72%;height:11%;border-radius:50%;background:#17342765;bottom:11%;z-index:-1}
+.try-flag{position:absolute;top:9px;left:10px;border-radius:20px;background:#113e39;color:#fff6c0;padding:3px 10px;font-size:.78rem;font-weight:bold}
+.try-prompt{margin:10px 0;line-height:1.45;font-size:1rem;font-weight:bold}
+.try-prompt b{font-size:1.46rem;color:#ffdf73;display:inline-block;letter-spacing:.04em}
+.try-answers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.try-answers button{border:0;border-radius:10px;background:#fffef6;box-shadow:0 3px #cbd8c7;padding:10px 4px;min-height:48px}
+#trial .try-answers button:disabled{background:#ccd9d7;color:#516561;box-shadow:none;text-decoration:line-through;cursor:default}
+#trial .try-panel :focus-visible{outline-color:#ffe078}
+.try-status{margin:12px 0 0;font-weight:bold;font-size:.95rem}
+.try-status:empty{display:none}
+.try-finish strong{color:#ffe078;font-size:1.2rem;display:block;margin:10px auto 6px}
+.try-finish small{display:block;margin:5px 0 10px}
+.try-finish .button{display:block;border-radius:10px}
+#trial .try-again{display:block;min-height:44px;margin:5px auto -8px;background:none;color:white;text-decoration:underline;border:0}
+#trial.won .try-prompt{display:none}
+#trial.won .try-flag{background:#ffe078;color:#123b34}
+#trial.won .try-flag:before{content:"★ "}
+#trial.won .try-scene:after{content:"✦";position:absolute;color:#ffdf37;right:38%;top:15%;font-size:26px;text-shadow:0 0 4px white,2.9em 1.4em white}
+@media(prefers-reduced-motion:no-preference){#trial.won .face-host{animation:try-hop .55s ease-out}@keyframes try-hop{40%{transform:translateY(-18%) rotate(-9deg)}80%{transform:translateY(0) rotate(3deg)}}}
+@media(max-width:600px){.try-answers{grid-template-columns:1fr}.try-answers button{padding:6px}.try-panel{padding-bottom:12px}}
+@media print{#trial{display:none}}
+#trial.won .eye{background:transparent;box-shadow:none;border-top:.046em solid #192922;height:.13em;filter:drop-shadow(0 2px white) drop-shadow(0 -2px white)}
+#trial.won .eye:after{display:none}
+#trial.won .mouth{width:.23em;height:.135em}
+#trial .try-scene .ps-mon{container-type:inline-size}
+@supports(font-size:1cqw){#trial .try-scene .face-host{font-size:67cqw}}
