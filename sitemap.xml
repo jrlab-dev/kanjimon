@@ -30,7 +30,7 @@
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/drill/grade4.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/drill/grade5.html</loc>
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/%E4%B8%80.html</loc>
@@ -4843,5 +4843,9 @@
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/bushu/211.html</loc>
     <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://kanjimon.jr-genius.jp/kanji/quiz/grade4.html</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>
