@@ -22,6 +22,259 @@
   let tab='',returnList=null,missed=[],lastSnack='';
   const train=()=>[...'駅電車'].every(has);
   const btn=(action,label,style='',attrs='')=>`<button type="button" data-do="${action}" class="${style}" ${attrs}>${label}</button>`;
+  // 7区画の添字は旧記録と共通。まわりの土地には3区画ずつ。
+  const districts=['まちなか','ぼくじょう','みなと','いちば'];
+  for(let i=1;i<districts.length;i++)sites.push([16,35],[50,35],[84,35]);
+  const region=i=>i<7?0:1+Math.floor((i-7)/3);
+  let area=0,season='',garden=0;
+  const seasons='春夏秋冬';
+  // 順不同。ここで選んだ字でも、通常の「字をさがす」と同じ読みクイズを通る。
+  const discoveries=[
+    [['春夏秋冬','きせつを かえる'],['人友家','村を おさんぽ'],['星月空','夜空を かざる']],
+    [['牛馬羊','どうぶつを よぼう'],['種芽花実','たねから 実まで'],['田畑麦米豆菜','畑を そだてよう'],['犬虫鳥','草原の なかま']],
+    [['魚泳海','魚の むれ'],['船港旅','船の たび'],['木川','木の ふね'],['島波貝岩','海べの けしき'],['汽風雲','空と けむり']],
+    [['店買売','おかいもの'],['人友家子','いちばの お客さん'],['本服食宝','お店の しなもの'],['赤青白','屋根を そめる'],['旗金灯','お店の かざり']]
+  ];
+  const any=s=>[...s].some(has);
+  const all=s=>[...s].every(has);
+  const route=c=>discoveries.findIndex(sets=>sets.some(([s])=>s.includes(c)));
+  const seasonName={春:'はる',夏:'なつ',秋:'あき',冬:'ふゆ'};
+  function climate(){
+    if(!any(seasons))return '';
+    const option=s=>btn('season:'+s,s?seasonName[s]:'もと',s===season?'on':'','aria-pressed="'+(s===season)+'"');
+    return '<div class="mv-climate">きせつ '+option('')+[...seasons].filter(has).map(option).join('')+'</div>';
+  }
+  // 村にいる字だけで何度でも遊べる。途中経過は保存せず、3問のお礼だけを残す。
+  let errand=null;
+  const signed=i=>Array.isArray(village.badges)&&village.badges.includes(i);
+  const flags=()=>new Set(districts.map((_,i)=>i).filter(signed));
+  function tabletLink(){
+    if(!window.Kizuna?.stones)return "";const n=KizunaArt.Tablets.rewards(flags(),people.size).length;
+    return btn('plates','<span>◆　伝説の石板</span><span>'+n+' / 13　›</span>','stoneLink')
+  }
+  function rewardNow(before){
+   if(!window.Kizuna?.stones)return;const won=KizunaArt.Tablets.diff(before.flags,before.n,flags(),people.size);
+   if(won.length) Kizuna.stones(area,won.map(r=>r.id))
+  }
+  function tabletProgress(){return {flags:flags(),n:people.size}}
+
+  function delivery(){
+    if(people.size<3)return;
+    const participants=[...people];
+    const groups=[['school','home','lab'],['farm','park'],['rail'],['market','hall']][area];
+    const shuffle=xs=>{
+      for(let i=xs.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [xs[i],xs[j]]=[xs[j],xs[i]];
+      }
+      return xs;
+    };
+    const values=shuffle(participants);
+    const local=c=>groups.includes(byChar.get(c).g);
+    const letters=[...values.filter(local),...values.filter(c=>!local(c))].slice(0,3);
+    errand={letters,round:0,options:shuffle(letters.slice())};
+    nextParcel();
+  }
+  function nextParcel(){
+    const {letters,round}=errand;
+    const c=letters[round],r=byChar.get(c);
+    // 読みの同じ別のことばがあるときも、空欄以外の字と意味で分かるようにする。
+    const missing=r.w.replace(c,'□');
+    const choices=errand.options.map(ch=>btn('deliver:'+ch,face(ch),'mv-choice','aria-label="「'+ch+'」を とどける"')).join('');
+    page('<div class="mv-quest"><div class="mv-row"><b>'+districts[area]+'の おてつだい</b><b>'+'★'.repeat(round)+'☆'.repeat(3-round)+'</b></div>'+
+      '<p>□ に 入る なかまは だれ？</p><strong>'+missing+'</strong><b>（'+r.y+'）</b><p>'+r.mean+'</p>'+
+      '<div class="mv-games">'+choices+'</div><p role="status"></p>'+btn('area:'+area,'もどる')+'</div>');
+  }
+  function deliver(value){
+    if(!errand||!panel.querySelector('.mv-choice'))return;
+    const c=errand.letters[errand.round],r=byChar.get(c);
+    if(value!==c){
+      panel.querySelector('[role=status]').textContent='おしい！「'+r.w+'」を よく 見てね。';
+      sfxWrong();return;
+    }
+    const beforeFlag=tabletProgress();const done=++errand.round===3;
+    if(done&&!signed(area)){
+      const badges=districts.map((_,i)=>i).filter(i=>signed(i)||i===area);
+      if(!store(people,plots,power(),shown(),{badges})){errand=null;return;}
+    }
+    draw();sfxCorrect();
+    map.insertAdjacentHTML('beforeend','<div class="mv-courier">'+face(c)+'</div>');
+    const closing=done?'<p>'+districts[area]+'の はたを たてたよ！</p>':'';
+    page('<div class="mv-quest"><div class="mv-stars">'+'★'.repeat(errand.round)+'☆'.repeat(3-errand.round)+'</div><strong>'+r.w+'</strong>（'+r.y+'）'+
+      '<div class="mv-note">'+face(c)+'<b>'+r.job+' おしごとだよ！</b></div>'+closing+
+      '<div class="mv-games">'+btn('area:'+area,'もどる')+(done?btn('delivery','また あそぶ','on'):btn('nextParcel','つぎへ','on'))+'</div></div>');
+    if(done){errand=null;rewardNow(beforeFlag)}
+  }
+  function challenge(){
+    if(people.size<3)return '<p class="mv-invite">村に ３人 よぶと「おてつだい」で あそべるよ。</p>';
+    return btn('delivery',signed(area)?'★ おてつだい ３もん　›':'おてつだい ３もんで 石板を もらう ›','mv-deliver');
+  }
+  function showArea(i,feedback=''){
+    area=i;errand=null;tab='';active=group=snack=pending='';spot=-1;returnList=null;
+    draw();
+    if(moving)return;
+    const sections=discoveries[i].map(([letters,name])=>{
+      const tiles=[...letters].map(c=>{
+        const here=has(c),ready=owned(c),sub=here?'村にいる':ready?'よべる':byChar.get(c).grade+'年';
+        return btn('pick:'+c,'<b>'+c+'</b><small>'+sub+'</small>',here?'here':ready?'on':'locked');
+      }).join('');
+      return '<section><div><b>'+name+'</b><small>'+[...letters].filter(has).length+' / '+letters.length+'</small></div><div class="mv-keys">'+tiles+'</div></section>';
+    }).join('');
+    const toys=['',any('牛馬羊犬')?btn('play:herd','みんな おいで！','on'):'',has('船')||all('木川')?btn('play:sail',has('船')?'船を 出す':'木のふねを 出す','on'):'',any('店本')?btn('play:trade',has('店')?'お店を ひらく':'本やを ひらく','on'):''];
+    const sprout=i===1&&any('種芽花実')?btn('play:grow',garden?'もう一度 そだてる':'水を やる','on'):'';
+    const hints=['なかまの 力で きせつを かえよう。','「犬」や「牛」を よんでみよう！','「木」と「川」で 木のふねが できるよ！','「本」で 本やを ひらこう！'];
+    page('<div class="mv-explore"><div class="mv-games">'+toys[i]+sprout+'</div><p role="status">'+(feedback||(toys[i]||sprout?'上の ボタンで あそんでね。':hints[i]))+'</p>'+challenge()+tabletLink()+climate()+sections+'<p>字を おして よんでみよう！</p>'+btn('home','たてもの 一覧')+'</div>');
+  }
+  function playToy(kind){
+    if(moving)return;
+    let msg='';
+    if(area===1&&kind==='herd'&&any('牛馬羊犬'))msg='みんな あつまった！ すきな子を おしてみよう。';
+    if(area===1&&kind==='grow'&&any('種芽花実')){
+      garden++;
+      msg=all('種芽花実')?'たねから 実が なったよ！':'「種」「芽」「花」「実」を そろえてみよう！';
+    }
+    if(area===2&&kind==='sail'&&(all('木川')||has('船')))msg=!has('船')?'木のふねが すすむよ！「船」で 大きな 船に！':has('旅')?'お客さんと 出発！':'出発！「旅」で お客さんが のるよ。';
+    if(area===3&&kind==='trade'&&any('店本'))msg=!has('店')?'本やの はじまり！「店」で お店が ふえるよ！':all('売買')?'おかいあげ！ ありがとう！':has('買')?'お客さんだ！「売」で 品物を わたそう！':'いらっしゃい！「買」で お客さんが くるよ。';
+    if(!msg)return;
+    showArea(area,msg);
+    map.classList.add('mv-'+kind);
+    sfxCorrect();
+  }
+  // 小さな村の絵。図形を使い回し、動きはCSSのtransformで行う。
+  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const svg=(body,cls='mv-art',box='0 0 480 360')=>'<svg aria-hidden="true" viewBox="'+box+'" class="'+cls+'">'+body+'</svg>';
+  const at=(x,y,s,content)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+content+'</g>';
+  const dot=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
+  const skyColors={春:['#ffd9e4','#ffc1d1','#e98da9'],夏:['#69dffe','#42b97a','#137d5d'],秋:['#ffca81','#ffa43b','#cc5938'],冬:['#98d8f7','#fff','#96c7da']};
+  function landscape(){
+    const [sky,leaf,shade]=skyColors[season]||['#75d5fa','#95cd4c','#399458'];
+    const sea=area===2;
+    const tree='<path d="M0 0v-24" stroke="#986235" stroke-width="6"/>'+dot(0,-24,17,shade)+dot(-3,-29,14,leaf)+dot(3,-34,5,'#fff6bf88');
+    const land=season==='冬'?'#e6fbff':season==='秋'?'#f7ce6d':'#b5db67';
+    const clouds='<path d="M0 0a15 15 0 0 1 20-12 21 21 0 0 1 39 2Q73-14 80 0" fill="#fffef7"/>';
+    const distant='<path d="M0 87Q50 22 128 62Q190 0 277 72Q380 18 480 62V115H0" fill="#62b4a9"/><path d="M0 91Q94 33 210 93Q331 4 480 84V150H0" fill="#89c488"/>';
+    return svg('<defs><linearGradient id="mv-haze" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs>'+
+      '<rect width="480" height="126" fill="url(#mv-haze)"/>'+dot(388,35,22,'#fff3a9')+at(5,43,.9,clouds)+at(216,30,.73,clouds)+(has('雲')?at(120,36,1,clouds):'')+distant+
+      '<path d="M0 97Q136 73 245 96Q358 81 480 93V360H0" fill="'+land+'"/>'+
+      many(16,i=>at(i*32-1,99+Math.sin(i*4)*8,.7+(i%3)*.16,tree))+
+      '<path d="M-8 137H488M78 113V148M240 113V148M401 113V148" fill="none" stroke="#d8a35c" stroke-width="23"/><path d="M-8 137H488M78 113V148M240 113V148M401 113V148" fill="none" stroke="#ffe8a6" stroke-width="18"/>'+
+      (sea?coast():area===1?meadow():bazaar()),'mv-land mv-district');
+  }
+  function meadow(){
+    const crop=(x,y,c)=>at(x,y,1,'<path d="M0 1v-17M0-4l-9-8M0-7l10-9" fill="none" stroke="#3b8542" stroke-width="4"/>'+dot(1,-17,6,c));
+    const rows=[...'田畑麦米豆菜'].filter(has);
+    const colors=['#9fe061','#7bad38','#ffc03c','#fff49a','#50c25d','#ff903e'];
+    return '<path d="M0 164Q220 145 480 170V360H0" fill="#98cb60"/>'+
+      many(70,i=>at(i*83%480,167+i*47%185,1,'<path d="M0 0l4 5 3-7" stroke="#559952" stroke-width="2" fill="none"/>'+((i%4)?'':dot(10,3,3,'#ffec90'))))+
+      '<path d="M0 170H480M0 181H480" stroke="#975931" stroke-width="8"/><path d="M0 168H480M0 179H480" stroke="#ffe2a3" stroke-width="5"/>'+
+      many(13,i=>at(6+i*39,156,1,'<path d="M-5 32V2L0-2L5 2V32Z" fill="#fff2cc" stroke="#a5693a" stroke-width="2"/>'))+
+      many(rows.length,i=>at(15+i*42,300,1,'<rect width="38" height="53" rx="8" fill="#a96a3e" stroke="#e5ac5c" stroke-width="4"/>'+many(2,j=>crop(19,18+j*26,colors['田畑麦米豆菜'.indexOf(rows[i])]))))+
+      (has('虫')?many(3,i=>at(132+i*85,196+i%2*66,1,'<g class="mv-flit">'+dot(-5,0,6,'#ffa738')+dot(5,0,6,'#ff7262')+dot(0,1,3,'#513136')+'</g>')):'');
+  }
+  function coast(){
+    const waves='<path d="M0 0q8 7 16 0t16 0" fill="none" stroke="#c9ffff" stroke-width="3" stroke-linecap="round"/>';
+    return '<path fill="#ffdd8e" d="M0 147Q200 182 480 147V360H0"/><path fill="'+(has('海')?'#178fd6':'#39baca')+'" stroke="#e2ffff" stroke-width="6" d="M-10 186Q86 150 186 194T490 171V370H-10Z"/>'+
+      many(has('波')?24:10,i=>at((i*73)%465,213+i*19%144,.65+i%2*.35,waves))+
+      (has('貝')?many(5,i=>at(245+25*i,174+i%2*9,1,'<path d="M0 0q-15-12-3-12Q10-17 10-6L6 0Z" fill="#fff4cd" stroke="#e5967b" stroke-width="2"/>')):'')+
+      (has('岩')?'<path d="M0 350l9-35 23-7 18 42" fill="#827e83" stroke="#484961" stroke-width="3"/>':'')+
+      (has('島')?'<ellipse cx="426" cy="224" rx="54" ry="12" fill="#ffe09c"/><path d="M426 222q2-23 18-38" stroke="#925435" stroke-width="8"/><path d="M444 184q-25-22-41 0h32q-25 3-25 25l34-21q12 5 20 18l-8-21 22 8q-8-23-34-9" fill="#278958"/>':'')+
+      (has('港')?'<g stroke="#744331" stroke-width="3"><rect x="0" y="192" width="130" height="26" rx="4" fill="#e49850"/><path d="M17 189v43m92-43v43" stroke-width="10"/><path d="M15 189l5-53h24l6 53Z" fill="#fff9e8"/><path d="M19 151h26l1 16H17Z" fill="#ef533b"/><path d="M14 137v-16l18-14 17 14v16Z" fill="#ffeb83"/></g>':'');
+  }
+  function fish(i){
+    const col=['#ff7141','#f8bf36','#65e1ca','#ee6094','#86beff'][i%5];
+    return svg('<g stroke="#195872" stroke-width="2.5" fill="'+col+'"><path d="M16 14L2 5v19Z"/><ellipse cx="32" cy="15" rx="19" ry="12"/><path d="M29 6q-6 10 0 18" fill="none" stroke="#fff8dc" stroke-width="5"/></g>'+dot(41,12,3,'#143456'),'mv-fish','0 0 54 30');
+  }
+  function port(){
+    const body='<g stroke="#253957" stroke-width="3" stroke-linejoin="round"><path d="M40 44V14h20v30" fill="#f65239"/><path d="M35 18V9h30v9Z" fill="#343953"/><path d="M20 64V37h77v28" fill="#fffae5"/><path d="M14 38h89" stroke-width="6"/>'+
+      many(4,i=>dot(33+i*17,51,5,'#6dcbe2'))+'<path d="M4 63h132l-19 26H19Z" fill="#eb4936"/><path d="M13 72h115" stroke="#fff4d8" stroke-width="5"/><path d="M103 33V3l22 8-22 9" fill="#ffcc32"/></g>';
+    const raft=all('木川')?'<div class="mv-boat"><div>'+svg('<path d="M7 65H131L109 86H33Z" fill="#c3763b" stroke="#673e29" stroke-width="6"/><path d="M65 62V4" stroke="#673e29" stroke-width="6"/><path d="M70 7L124 54H70Z" fill="#ffed9d" stroke="#d49239" stroke-width="3"/>','mv-hull','0 0 140 94')+face('木')+'</div></div>':'';
+    const boat=has('船')?'<div class="mv-boat"><div>'+svg(body,'mv-hull','0 0 140 94')+(has('旅')?face('旅'):'')+(has('汽')?'<i></i>':'')+'</div></div>':raft;
+    return boat+many([...'魚泳海'].filter(has).length*(has('泳')?2:1),i=>'<div class="mv-shoal" style="--n:'+i+';bottom:'+(2+i%3*4.5)+'%;animation-delay:-'+(i*3.47+1)+'s">'+fish(i)+'</div>');
+  }
+  function bazaar(){
+    const awning=has('店'),colors=[has('赤')?'#ff5640':'#ee9953',has('青')?'#4686ee':'#46be94',has('白')?'#fff8cd':'#9671c3'];
+    return '<path d="M0 154H480V360H0Z" fill="#f5ca8c"/>'+many(8,i=>'<path d="M0 '+(181+26*i)+'h480" stroke="#f1ab72" stroke-width="2" stroke-dasharray="58 6"/>')+
+      (has('旗')?many(10,i=>at(i*49,150,1,'<path d="M0 0h44L22 21Z" fill="'+['#fd715b','#2ab59a','#ffdf4d'][i%3]+'"/>')):'')+
+      many(3,i=>at(20+154*i,178,1,'<ellipse cx="66" cy="105" rx="70" ry="9" fill="#b076493d"/><g stroke="#96522b" stroke-width="3"><path d="M12 105V18h106v87" fill="'+(awning?'#fff9d9':'#e5ac6f')+'"/><rect x="6" y="71" width="118" height="34" rx="4" fill="'+(awning?['#da583a','#268876','#4b79b1'][i]:'#b47848')+'"/><path d="M5 33L16 5h97l12 28Z" fill="#bb7246"/></g>'+
+        ((awning||i===0&&has('本'))?many(7,j=>'<path d="M'+(j*18)+' 32l'+(8-j*2)+'-27h16l'+(j*2-6)+' 27v4a9 9 0 0 1-18 0Z" fill="'+(j%2?'#fff9dc':colors[i])+'"/>'):'')+
+        (has('灯')?dot(8,53,10,'#ff4e34')+dot(8,52,5,'#ffde75'):'')+
+        (has('金')?many(3,j=>dot(91,97-j*5,5,'#ffd732')):'')+
+        (has('売')?'<path d="M25 89h36" stroke="#fff2c3" stroke-width="8" stroke-linecap="round"/>':'')));
+  }
+  function animal(c){
+    const wool=c==='羊',cow=c==='牛',horse=c==='馬',dog=c==='犬';
+    const color=cow||wool?'#fffef1':horse?'#c47942':'#ffc552',dark='#553a32';
+    const legs=[29,58].map(x=>'<path d="M'+x+' 52v15" stroke-width="9" stroke="'+dark+'"/>').join('');
+    const head=wool?'#805540':color;
+    const result='<ellipse cx="45" cy="70" rx="35" ry="5" fill="#3b6c4055"/><g stroke-linecap="round" stroke-linejoin="round" stroke="'+dark+'" stroke-width="3">'+legs+
+      '<path d="M17 38q-16 2-9 '+(dog?'-14':'18')+'" fill="none" stroke-width="6"/><rect x="14" y="27" width="58" height="34" rx="17" fill="'+color+'"/>'+
+      (wool?'<path d="M20 55Q3 52 15 39Q7 26 25 25Q30 11 42 22Q57 9 60 25Q81 23 70 43L60 56Q56 69 41 58Q28 71 20 55Z" fill="#fff9e8"/>':'')+
+      (cow?'<path d="M25 30q11 16 19 0q1 23-18 14Z" fill="#494046"/>'+dot(46,53,6,dark):'')+
+      (horse?'<path d="M50 38L61 9l14 5-7 33" fill="#ae6236" stroke-width="8"/>':'')+
+      (cow?'<path d="M57 22q-10 0-12-14l17 7m14 4L90 8q0 13-11 17" fill="#ffe187"/>':'')+
+      '<path d="'+(dog||horse?'M53 21V4l13 11M75 14L85 4v18':'M59 23q-16-11-18-1t14 10M79 21q14-8 16 0t-14 9')+'" fill="'+color+'"/>'+
+      '<rect x="51" y="13" width="36" height="37" rx="15" fill="'+head+'"/>'+
+      (wool?'<path d="M53 21Q46 4 61 9Q71-2 78 9Q90 7 85 21Z" fill="white"/>':'')+
+      (cow?'<ellipse cx="70" cy="43" rx="16" ry="9" fill="#ffb3ab"/>'+dot(64,43,1,dark)+dot(76,43,1,dark):'<path d="M67 38q3 4 6 0" fill="none" stroke="'+(wool?'white':dark)+'"/>')+
+      dot(61,29,2,wool?'white':dark)+dot(79,29,2,wool?'white':dark)+'</g>';
+    return svg(result,'mv-critter','0 0 100 78');
+  }
+  function ranch(){
+    const herd=[...'牛馬羊犬'].filter(has);
+    const field=herd.map((c,i)=>btn('pet:'+c,animal(c),'mv-pet','aria-label="「'+c+'」を なでる" style="left:'+(2+i*24)+'%;--lag:-'+(i*.57)+'s;--gather:'+(40-i*24+(i-(herd.length-1)/2)*19)+'cqw"')).join('');
+    const sprouts=[...'種芽花実'].map((c,i)=>{
+      if(!has(c))return '';
+      const green='<path d="M25 54V29Q10 37 5 17Q24 15 25 29Q35 8 46 17Q44 34 25 30" fill="#45aa5a" stroke="#16684c" stroke-width="3"/>';
+      const p=dot(25,52,9,'#9e623e')+(i?green:'')+
+        (i===2?many(5,j=>dot(25+11*Math.sin(j*1.257),19+11*Math.cos(j*1.257),8,'#ff6a79'))+dot(25,19,7,'#ffe570'):'')+
+        (i===3?dot(25,19,14,'#ed3b34')+dot(20,14,3,'#fff')+'<path d="M25 8Q25-4 39 3Z" fill="#19693f"/>':'');
+      return '<span class="mv-grow-step" style="--delay:'+i*.45+'s">'+svg(p,'mv-seed','0 0 50 62')+'</span>';
+    }).join('');
+    return field+'<div class="mv-garden">'+sprouts+'</div>';
+  }
+  function walkers(chars,cls){
+    return [...chars].filter(has).map((c,i)=>'<span class="'+cls+'" style="--n:'+i+'">'+face(c)+'</span>').join('');
+  }
+  function marketScene(){
+    const parcel=all('店買売')?'<span class="mv-parcel"></span>':'';
+    return parcel+walkers('人友家子買','mv-shopper')+walkers('本服食宝','mv-good')+
+      (has('店')?'<span class="mv-seller">'+face(has('売')?'売':'店')+'</span>':'')+
+      (all('店買売')?'<span class="mv-sale">まいどあり！</span>':'');
+  }
+  function accents(){
+    const confetti={春:'#ffa6ca',秋:'#d86125',冬:'#fff'}[season];
+    const wind=has('風')?' mv-wind':'';
+    const shower=confetti?'<span class="mv-petals'+wind+'">'+many(14,i=>'<i style="left:'+i*7+'%;background:'+confetti+';animation-delay:-'+i*.69+'s"></i>')+'</span>':'';
+    const nightSky=dark||has('月')||has('星');
+    const skyArt=(has('空')?'<span class="mv-kite"></span>':'')+(nightSky?many(has('星')?13:0,i=>'<b style="left:'+i*8+'%;top:'+i%3*3+'%">✦</b>'):'')+
+      (has('月')?'<i class="mv-moon"></i>':'')+(has('鳥')?'<span class="mv-bird">'+svg('<path d="M1 5q12-3 19 10Q28 2 39 4" stroke="#1b5761" stroke-width="4" fill="none"/>','mv-wing','0 0 40 18')+'</span>':'');
+    return '<div class="mv-heavens">'+(signed(area)?'<div class="mv-banner">★</div>':'')+skyArt+'</div>'+shower;
+  }
+  function centralLife(){
+    const swimmers=many([...'魚海泳'].filter(has).length,i=>'<div class="mv-riverfish" style="animation-delay:-'+(i*2.1+.8)+'s">'+fish(i)+'</div>');
+    return swimmers+walkers('人友家','mv-stroll');
+  }
+  function reveal(c){
+    if(!c)return;
+    const index=plots.indexOf(byChar.get(c).g);
+    // 最初の案内と鉄道はまちなか。それ以外は字に結び付いた場所で結果を見せる。
+    const special=route(c);
+    area=spot>=0?region(spot):'一木田花水車力林森音駅橋速電客光'.includes(c)?0:special>=0?special:region(index);
+    if(index>=0&&byChar.get(c).g==='school'&&special<0)area=region(index);
+  }
+  function areaMessage(c){
+    const specific={
+      牛:'牛が 草を たべに きたよ！',馬:'馬が 牧場に きたよ！',羊:'もこもこの 羊が きたよ！',犬:'犬が どうぶつを みまもるよ！',
+      川:has('木')?'みなとに 木のふねが できたよ！':'「木」で 小さな ふねを つくろう！',本:'いちばに 本やが できたよ！',船:'船が できたよ！ 出発しよう！',港:'船の つく みなとが できたよ！',旅:has('船')?'旅の お客さんが のったよ！':'「船」を よぶと 旅に 出るよ！',
+      店:'お店を ひらいてみよう！',買:'いちばに お客さんが きたよ！',売:'いちばで 品物を 売ろう！'
+    };
+    if(specific[c])return specific[c];
+    if('魚泳海'.includes(c))return '川と みなとに 魚が ふえたよ！';
+    if('種芽花実'.includes(c))return 'ぼくじょうの 畑を 見てみよう！';
+    if(seasons.includes(c))return seasonName[c]+'の 村に なったよ！';
+    if('人友家'.includes(c))return '村の 道を おさんぽ するよ！';
+    return '';
+  }
   function initialize(){
     const {jobs,target,items}=window.MuraWords;
     const letters=target.join('');
@@ -40,7 +293,7 @@
     dlg.id='muraTown';
     dlg.setAttribute('aria-label','かんじの村');
     dlg.innerHTML=`<header><strong>かんじの村</strong><span></span>${btn('close','もどる')}</header>
-      <div class="mv-map"></div><div class="mv-controls"></div><section class="mv-panel" tabindex="-1"></section>`;
+      <nav class="mv-areas" aria-label="村の 場所"></nav><div class="mv-map"></div><div class="mv-controls"></div><section class="mv-panel" tabindex="-1"></section>`;
     document.body.append(dlg);
     total=dlg.querySelector('header span');
     map=dlg.querySelector('.mv-map');
@@ -64,11 +317,13 @@
       used.add(g);return g;
     });
     for(const g of movable)if(residents(g).length&&!used.has(g))plots[plots.indexOf(null)]=g;
+    area=0;garden=0;season=seasons.includes(village.season)&&has(village.season)?village.season:'';
+    dlg.querySelector('.mv-areas').replaceChildren();
     group='';mode='ready';grade=0;active=moving='';spot=-1;dark=false;weather='';
     pending=snack=order=tab=lastSnack='';returnList=null;missed=[];
     closeInteriorCard();
     dlg.showModal();
-    if(!muraAccepted){request();return;}
+    if(!muraAccepted){map.removeAttribute('data-area');map.removeAttribute('data-season');request();return;}
     if(view==='shop'){shop();return;}
     overview();draw();
   }
@@ -76,12 +331,12 @@
     dlg.close();
     dlg.querySelector('.mv-map').replaceChildren();
   }
-  function store(next,layout,energy=power(),visible=shown()){
+  function store(next,layout,energy=power(),visible=shown(),award={}){
     const prev=village;
     for(const id of Object.keys(gifts)){
       if(!unlockedGift(id,people)&&unlockedGift(id,next))visible.add(id);
     }
-    village={...prev,joined:[...next].join(''),plots:layout,power:energy,shown:[...visible]};
+    village={...prev,...award,joined:[...next].join(''),plots:layout,season,power:energy,shown:[...visible]};
     if(save()){people=next;plots=layout;return true;}
     village=prev;
     moving='';spot=-1;draw();
@@ -147,7 +402,7 @@
   }
   function ruins(all){
     const remains=['school','park','market','farm','home','lab','hall'];
-    const ruins=sites.map(([x,y],i)=>{
+    const ruins=sites.slice(0,7).map(([x,y],i)=>{
       if(!all&&(plots[i]||plots.includes(remains[i])))return '';
       return `<span class="mv-ruin mv-old-${remains[i]}" style="left:${x}%;top:${y}%">${picture(remains[i])}<i></i></span>`;
     }).join('');
@@ -162,7 +417,7 @@
     return html;
   }
   function decorate(){
-    tab='decorate';
+    tab='decorate';area=0;
     spot=-1; moving=group=active='';
     draw();
     map.classList.add('mv-story-map');
@@ -174,7 +429,7 @@
       return `<div class="mv-item"><span>${g.name}<small>${ready?(legacy(id)&&!earned(id,people)?'もっている':'「'+[...g.letters].join('」「')+'」の 力'):'あと「'+missing.join('」「')+'」'}</small></span>
         ${ready?btn('toggle:'+id,visible.has(id)?'しまう':'かざる'):btn('pick:'+next,'「'+next+'」'+(owned(next)?'を よぶ':'は どこ？'),'on')}</div>`;
     }).join('');
-    page('<b>かんじの 力で かざろう！</b><p>なかまが そろうと 村に あらわれるよ。</p>'+rows+btn('home','村に もどる'));
+    page('<b>かんじの 力で かざろう！</b><p>なかまが そろうと 村に あらわれるよ。</p>'+climate()+rows+btn('home','村に もどる'));
   }
   function toggle(id){
     if(!Object.hasOwn(gifts,id)||!unlockedGift(id,people))return;
@@ -187,7 +442,7 @@
     return `<div class="mv-power">村の 力 <span aria-hidden="true">${'<i></i>'.repeat(power())}${'<i class="empty"></i>'.repeat(capacity-power())}</span> ${power()} / ${capacity}</div>`;
   }
   function shop(message=''){
-    tab='shop';order=snack=moving=active='';
+    tab='shop';area=0;order=snack=moving=active='';
     draw();
     map.classList.add('mv-story-map');
     const rows=Object.entries(foods).map(([id,f])=>{
@@ -277,6 +532,7 @@
     total.textContent='村人 '+people.size.toLocaleString('ja-JP')+' / 1,026';
     const restored=plots.filter(Boolean).length+Number(has('駅'));
     const layout=plots.map((g,i)=>{
+      if(region(i)!==area)return '';
       const [x,y]=sites[i], all=g?residents(g):[], select=!!moving;
       if(!g&&!select&&active)return '';
       const style=`style="left:${x}%;top:${y}%" aria-label="${g?places[g][1]:'あき地 '+(i+1)}"`;
@@ -289,19 +545,34 @@
     const rail=residents('rail');
     const last=active&&has(active)?active:[...people].at(-1);
     const out=last&&byChar.get(last).g, pos=out==='rail'?[41,80]:sites[plots.indexOf(out)];
-    const effect=last&&pos&&!(cart()&&last==='力')?`<span class="mv-worker" style="left:${pos[0]+10}%;top:${pos[1]-8}%">${face(last)}</span>`:'';
+    const effect=last&&pos&&region(plots.indexOf(out))===area&&!(cart()&&last==='力')?`<span class="mv-worker" style="left:${pos[0]+10}%;top:${pos[1]-8}%">${face(last)}</span>`:'';
     const station=btn(moving?'cancel':'group:rail', (has('駅')?picture('rail'):'')+`<small>${has('駅')?'駅':'駅のあと'} ${rail.length}</small>`,'mv-site mv-station'+(cart()?' mv-cart-stop':''));
     const trolley=cart()?`<div class="mv-cart" aria-label="トロッコ" style="--end:${has('橋')?655:476}%;--duration:${has('速')?3.5:6}s">${face('力')}<i></i></div>`:'';
     const hall=plots.indexOf('hall');
-    const notes=has('音')&&hall>=0?`<span aria-hidden="true" class="mv-notes" style="left:${sites[hall][0]-9}%;top:${sites[hall][1]-20}%">♪ ♫</span>`:'';
+    const notes=has('音')&&hall>=0&&region(hall)===area?`<span aria-hidden="true" class="mv-notes" style="left:${sites[hall][0]-9}%;top:${sites[hall][1]-20}%">♪ ♫</span>`:'';
     const cars=train()?`<div class="mv-train" style="--end:${has('橋')?390:277}%;--duration:${has('速')?3.5:7}s">${'<i></i>'.repeat(2)}</div>`:'';
     const crowd=has('客')?'<div class="mv-guests">'+face('客')+face('人')+'</div>':'';
     const crops=plots.includes('farm')?plots.indexOf('farm'):-1;
-    const field=crops<0?'':'<div class="mv-crops" style="left:'+(sites[crops][0]-11)+'%;top:'+(sites[crops][1]-3)+'%"></div>';
+    const field=crops<0||region(crops)!==area?'':'<div class="mv-crops" style="left:'+(sites[crops][0]-11)+'%;top:'+(sites[crops][1]-3)+'%"></div>';
     const fest=has('楽')||has('祭')?'<div class="mv-festival">'+('<i></i>'.repeat(10))+'</div>':'';
     const sky=weather?`<div class="mv-sky ${weather==='雨'?'rain':'snow'}">${Array.from({length:26},(_,i)=>`<i style="left:${(i*27)%100}%;animation-delay:-${i*.23}s"></i>`).join('')}</div>`:'';
     map.className='mv-map'+(dark?' night':!people.size?' mv-silent':restored<3?' mv-waking':'');
-    map.innerHTML=scene()+ruins(false)+field+layout+station+crowd+cars+trolley+notes+fest+ornaments()+effect+sky+(has('優')?'<span class="mv-heart">♥</span>':'');
+    const nav=dlg.querySelector('.mv-areas');
+    nav.innerHTML=districts.map((name,i)=>btn('area:'+i,name,i===area?'on':'','aria-pressed="'+(i===area)+'"')).join('');
+    map.dataset.area=area;map.dataset.season=season;
+    let scenery;
+    if(area){
+      scenery=landscape()+field+layout+notes+effect+(area===1?ranch():area===2?port():marketScene());
+    }else{
+      const colors=skyColors[season];
+      let town=scene();
+      if(colors)town=town.replace('#60cafa',colors[0]).replace('#66ad44',colors[1]).replace('#32815c',colors[2]).replace('#94cc50',colors[1]);
+      if(season==='冬')town=town.replace('#a7cf65','#addaf1').replace('#d4e987','#e8faff').replace('#8ec953','#cbebf5');
+      if(season==='秋')town=town.replace('#d4e987','#f6da83').replace('#8ec953','#ebb765');
+      scenery=town+ruins(false)+field+layout+station+crowd+cars+trolley+notes+fest+centralLife()+ornaments()+effect;
+    }
+    map.innerHTML=scenery+accents()+sky+(has('優')?'<span class="mv-heart">♥</span>':'');
+    if(moving)map.classList.add('mv-moving');
     const controls=dlg.querySelector('.mv-controls');
     controls.innerHTML=moving?'うつす 場所を おしてね '+btn('cancel','やめる'):
       btn('home','村の地図')+btn('browse','字をさがす')+btn('decorate','かざり')+btn('shop','ごはん '+power()+'/'+capacity,power()?'mv-food':'mv-hungry')+
@@ -338,6 +609,10 @@
       if(c==='一'&&plots.includes('school'))continue;
       return offer(c,text);
     }
+    for(const sets of discoveries)for(const [chars,name] of sets){
+      const c=[...chars].find(ready);
+      if(c)return offer(c,name);
+    }
     const all=[...byChar].filter(([c])=>ready(c));
     const choice=all.find(([,r])=>r.g!=='rail'&&!plots.includes(r.g))||
       all.find(([,r])=>[...r.team].some(has))||all[0];
@@ -351,9 +626,10 @@
     return people.size===1026?'みんなの こえが もどったよ！':'ぼうけんで なかまを ふやそう！';
   }
   function overview(){
-    tab='home';returnList=null;
+    area=0;tab='home';returnList=null;
     group=active=moving=''; grade=0;mode='ready';spot=-1;
     page(`<div class="mv-note"><img src="images/mura-npc-daiku.webp" alt=""><div>${people.size?'ことばを よんで なかまを よぼう！':'かんばんの 字を よんでみよう！'}<br>${goal()}</div></div>
+      ${people.size>=3?challenge():''}${tabletLink()}
       <div class="mv-list">${keys.map(g=>{
         const n=residents(g).length, ready=[...byChar].filter(([c,r])=>r.g===g&&owned(c)&&!has(c)).length;
         return btn('group:'+g,picture(g)+'<span>'+places[g][0]+'<small>'+(ready?ready+'字 よべる':n+'人')+'</small></span>','mv-place');
@@ -434,21 +710,23 @@
       sfxWrong();return;
     }
     if(snack){feed('apple');return;}
-    const repeat=has(c), layout=plots.slice(), first=!residents(r.g).length;
+    const beforeJoin=tabletProgress();const repeat=has(c), layout=plots.slice(), first=!residents(r.g).length;
     const ran=train(),rolling=cart();
     const gift=Object.values(gifts).find(g=>!repeat&&g.letters.includes(c)&&[...g.letters].every(x=>x===c||has(x)));
     if(!repeat){
       if(!owned(c)||!muraAccepted)return;
       if(first&&r.g!=='rail')layout[spot>=0&&!layout[spot]?spot:layout.indexOf(null)]=r.g;
       if(!power()){pending=c;shop();return;}
-      if(!store(new Set([...people,c]),layout,power()-1))return;
+      const oldSeason=season;
+      if(seasons.includes(c))season=c;
+      if(!store(new Set([...people,c]),layout,power()-1)){season=oldSeason;draw();return;}
     }
-    spot=-1;
+    reveal(c);spot=-1;
     if(c==='夜')dark=true;
     if('雪雨晴'.includes(c))weather=c==='晴'?'':c;
     group=r.g;
     draw();sfxCorrect();
-    if(r.g==='school'&&!repeat){
+    if(r.g==='school'&&!repeat&&region(plots.indexOf('school'))===area){
       const [x,h]=sites[plots.indexOf('school')];
       const voice=document.createElement('span');
       voice.className='mv-voice';
@@ -463,7 +741,8 @@
     const progress=team.length===count?'この しごとの '+r.grade+'年生が そろったよ！':('この しごと　'+r.grade+'年生 '+count+' / '+team.length+'人');
     const voices={school:'学校から 本を よむ こえが きこえる！',park:'公園に 子どもたちの わらいごえが もどったよ！',farm:'畑から「とれたよ！」と 元気な こえ！',home:'家の 中から「おかえり！」って きこえたよ。',market:'お店の 人の「いらっしゃい！」が きこえるよ！',lab:'研究所の きかいが 動きだしたよ！',hall:'広場に みんなが あつまってきたよ！'};
     const msg=people.size===1026&&!repeat?'おめでとう！ 1,026字 みんなの村が 完成！':repeat?'もう一度 よめたね！':train()&&!ran?'駅・電・車が そろった！ 出発しんこう！':
-      cart()&&!rolling?'「車」と「力」で トロッコが 走りだしたよ！':gift?.msg||change[c]||(first&&r.g!=='rail'?voices[r.g]:places[r.g][0]+'の なかまが ふえたよ！');
+      cart()&&!rolling?'「車」と「力」で トロッコが 走りだしたよ！':gift?.msg||areaMessage(c)||change[c]||(first&&r.g!=='rail'?voices[r.g]:places[r.g][0]+'の なかまが ふえたよ！');
+    const destination=area||Math.max(0,route(c));
     const next=suggest();
     const milestone=!repeat&&people.size===10?'もう 10人じゃ！ 村が にぎやかに なってきたのう。':
       !repeat&&first&&r.g==='school'?'ああ、この こえじゃ！<br>また きけた。ありがとう。':'';
@@ -474,7 +753,9 @@
       ${gift&&msg!==gift.msg?'<p>'+gift.msg+'</p>':''}
       <div class="mv-row mv-next">${returnList?btn('back','一覧へ'):btn('home','地図へ')}${forward}</div>
       ${!power()&&next?btn('shop','おなかが すいたよ。食堂へ ›','mv-link'):''}
+      ${(destination||seasons.includes(c))?btn('area:'+destination,districts[destination]+'で あそぶ ›','mv-trip'):''}
       <p class="mv-progress">${progress}</p>`);
+    if(!repeat)rewardNow(beforeJoin);
   }
   function act(action,value){
     if(!muraAccepted){
@@ -487,6 +768,27 @@
     if(!['night','sky','help','answer'].includes(action))snack='';
     if(!['night','sky','buy'].includes(action))order='';
     switch(action){
+      case 'plates':Kizuna.stones(area);break;
+      case 'delivery':delivery();break;
+      case 'nextParcel':if(errand)nextParcel();break;
+      case 'deliver':deliver(value);break;
+      case 'area':if(districts[+value])showArea(+value);break;
+      case 'play':playToy(value);break;
+      case 'pet':{
+        const pet=map.querySelector('[data-do="pet:'+value+'"]');
+        if(!pet||moving)break;
+        pet.classList.remove('petted');void pet.offsetWidth;pet.classList.add('petted');
+        const status=panel.querySelector('.mv-explore [role=status]');
+        if(status)status.textContent=value+'「'+({牛:'も〜',馬:'ヒヒーン',羊:'メェ〜',犬:'ワンワン'})[value]+'！」';
+        break;
+      }
+      case 'season':{
+        if(value&&(!seasons.includes(value)||!has(value)))break;
+        const old=season;season=value;
+        if(!store(people,plots)){season=old;draw();break;}
+        if(tab==='decorate')decorate();else showArea(area);
+        break;
+      }
       case 'shop':shop();break;
       case 'try':tryItem(value);break;
       case 'buy':feed(value);break;
@@ -495,10 +797,15 @@
       case 'toggle':toggle(value);break;
       case 'close':close();break;
       case 'home':overview();draw();break;
-      case 'empty':
-        spot=+value;active=group='';draw();
-        page('<p>ここに 何を つくる？</p><div class="mv-list">'+movable.filter(g=>!plots.includes(g)).map(g=>
-          btn('group:'+g,picture(g)+places[g][1],'mv-place')).join('')+'</div>');break;
+      case 'empty':{
+        spot=+value;active=group='';
+        const existing=movable.filter(g=>plots.includes(g)),free=movable.filter(g=>!plots.includes(g));
+        const building=(items,op)=>'<div class="mv-list">'+items.map(g=>btn(op+':'+g,picture(g)+places[g][1],'mv-place')).join('')+'</div>';
+        draw();
+        page((existing.length?'<p>ここに うつす たてものは？</p>'+building(existing,'bring'):'')+
+          (free.length?'<p>ここに あたらしく つくるなら？</p>'+building(free,'group'):'')+btn('area:'+area,'やめる'));
+        break;
+      }
       case 'browse':spot=-1;value=''; // 全施設を学年別に見る
       case 'group':
         group=value;grade=0;
@@ -526,17 +833,19 @@
         weather=choices[(choices.indexOf(weather)+1)%choices.length];draw();break;
       }
       case 'relocate':
-        moving=group;draw();
-        page('<p>'+places[group][1]+'を どこに うつす？</p><p>ほかの たてものを おすと 場所を こうたいするよ。</p>'+btn('cancel','やめる'));break;
+        moving=group;area=region(plots.indexOf(group));draw();
+        page('<p>'+places[group][1]+'を どこに うつす？</p><p>上の 場所を えらんで、空き地か たてものを おそう。たてもの どうしは こうたいだよ。</p>'+btn('cancel','やめる'));break;
+      case 'bring':moving=group=value;value=String(spot);spot=-1;
+      // 選んだ空き地へ移す。下の入れ替え処理を共用。
       case 'move':{
         const layout=plots.slice(),index=layout.indexOf(moving);
-        if(index<0)return;
+        if(index<0||!sites[+value])return;
         layout[index]=layout[+value];layout[+value]=moving;
         if(!store(people,layout))return;
-        list();draw();break;
+        moving='';list();draw();break;
       }
       case 'cancel':list();draw();break;
     }
   }
-  window.MuraTown={open};
+  window.MuraTown={open,progress:tabletProgress,owned,visit(i){if(i>=0&&i<4)showArea(i)}};
 })();

@@ -3997,14 +3997,19 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261213-village"></script>
+<script src="new-game-plus/core.js?v=20261221-tablet"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
 <script src="collection/collection.js?v=20261105-sync" defer></script>
-<link rel="stylesheet" href="village/town.css?v=20261213-village">
-<script src="village/words.js?v=20261213-village" defer></script>
-<script src="village/town.js?v=20261213-village" defer></script>
+<link rel="stylesheet" href="bond/art.css?v=20261221-tablet">
+<link rel="stylesheet" href="bond/skills.css?v=20261221-friends">
+<script src="bond/art.js?v=20261221-four"></script>
+<script src="bond/skills.js?v=20261221-tablet"></script>
+<script src="bond/book.js?v=20261221-four"></script>
+<link rel="stylesheet" href="village/town.css?v=20261221-bond">
+<script src="village/words.js?v=20261221-bond" defer></script>
+<script src="village/town.js?v=20261221-bond" defer></script>
 </head>
 <body>
 <div id="rotateNotice" role="alert" aria-live="polite"><div class="rn-phone" aria-hidden="true"></div><div class="rn-text rn-ja">たてむきに してね</div><div class="rn-text rn-en">Please turn your phone upright</div></div>
@@ -4119,6 +4124,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
       <button class="btn btn-ghost" onclick="showScreen('screen-title')">〈<span class="lbl-modoru"> もどる</span></button>
       <h2>ずかん</h2>
     </div>
+    <button id="kbLibrary" type="button" onclick="Kizuna.book()">✦ 合体わざ・ふくしゅう</button>
     <div class="zk-tabs">
       <button class="zk-tab" id="ztabKanji" onclick="setZukanTab('kanji')">かんじ（<span id="zKanjiTotal"></span>）</button>
       <button class="zk-tab" id="ztabJukugo" onclick="setZukanTab('jukugo')">じゅくご（<span id="zJukugoTotal"></span>）</button>
@@ -9286,7 +9292,7 @@ const JUKUGO=[
 {w:'大勢',y:'おおぜい',mean:'数が 多いこと'},
 {w:'国境',y:'こっきょう',mean:'国と 国との境'},
 {w:'貿易',y:'ぼうえき',mean:'品物を 売り買いすること'},
-{w:'雪像',y:'ゆきぞう',mean:'雪で 作った像'},
+{w:'雪像',y:'せつぞう',mean:'雪で 作った像'},
 {w:'規則',y:'きそく',mean:'決まり'},
 {w:'牛舎',y:'ぎゅうしゃ',mean:'牛を 養う小屋'},
 {w:'製粉',y:'せいふん',mean:'粉に すること'},
@@ -9530,7 +9536,7 @@ const JUKUGO=[
 {w:'米俵',y:'こめだわら',mean:'米を 入れる 藁俵'},
 {w:'内臓',y:'ないぞう',mean:'体の 中の 臓器'},
 {w:'通訳',y:'つうやく',mean:'言葉を 訳して 伝えること'},
-{w:'策略',y:'さりゃく',mean:'事を うまく 運ぶ 計画'},
+{w:'策略',y:'さくりゃく',mean:'事を うまく 運ぶ 計画'},
 {w:'山頂',y:'さんちょう',mean:'山の 頂'},
 {w:'温泉',y:'おんせん',mean:'温かい 湯の 湧く所'},
 {w:'神話',y:'しんわ',mean:'神々の 物語'},
@@ -12494,7 +12500,7 @@ const YOJI_BOSS={
   75:{first:'意気',second:'投合',fy:'いき',sy:'とうごう',y:'いきとうごう'},
   76:{first:'一路',second:'平安',fy:'いちろ',sy:'へいあん',y:'いちろへいあん'},
   77:{first:'文明',second:'開化',fy:'ぶんめい',sy:'かいか',y:'ぶんめいかいか'},
-  78:{first:'十人',second:'十色',fy:'じゅうにん',sy:'とおいろ',y:'じゅうにんといろ'},
+  78:{first:'十人',second:'十色',fy:'じゅうにん',sy:'といろ',y:'じゅうにんといろ'},
   79:{first:'品行',second:'方正',fy:'ひんこう',sy:'ほうせい',y:'ひんこうほうせい'},
   80:{first:'牛飲',second:'馬食',fy:'ぎゅういん',sy:'ばしょく',y:'ぎゅういんばしょく'},
   81:{first:'晴耕',second:'雨読',fy:'せいこう',sy:'うどく',y:'せいこううどく'},
@@ -12651,6 +12657,7 @@ let party=[];           // てもち（Kインデックス配列・最大4）
 let soundOn=true;       // 効果音ON/OFF
 let partyTutorialDone=false;
 // 第3弾セーブ項目（後方互換：旧セーブは全て初期値で壊れない）
+let bondTablet=false,bondGauge=0,bondLearned=new Set(),bondReview=new Set();
 let jukugo=new Set();   // 発見済み熟語（熟語文字列のセット）
 let shiny=new Set();    // オンヨミフォーム取得済み Kインデックス
 // 弾3-8§1-2：発見済み四字熟語（辞書エントリ・文字列のセット。今回は'一心同体'の1件のみ）
@@ -12940,7 +12947,7 @@ function soulWhereHint(idx){
   const home=(CHAR_STAGE[K[idx].c]??(curStage-1))+1;
   if(home===1 && !cleared.has(1) && newGamePlus.cycle===0) return 'でも たましいは フィールドの どこかを さまよっている…';
   // 第5.1弾：1年生の ゾーン2〜8で、このあと オートたんけんの とちゅうで たましいが出る ときは、にほんばしと同じ言葉にする
-  if(battleSource==='field' && fieldZone===home && autoTamaZoneOpen(home)) return 'でも たましいは フィールドの どこかを さまよっている…';
+  if(battleSource==='field' && fieldZone===home && (tabletLesson(home)?tabletLesson(home).includes(K[idx].c):autoTamaZoneOpen(home))) return 'でも たましいは フィールドの どこかを さまよっている…';
   const here=(battleSource==='field'&&fieldZone===home)||(battleSource!=='field'&&curStage===home);
   const where=here?'この ちいきの':'「'+(STAGE_DEFS[home-1]?.name||'')+'」の';
   return 'たましいは '+where+' くさむらに かくれているよ。'+(freeZones.has(home)||cleared.has(home)?'くさむらを あるいて さがそう！':'ボスを たおしたら さがしに いこう！');
@@ -12954,6 +12961,7 @@ function getSaveData(){
   return {
       caught:[...caught],bodies:[...bodies],unlocked:unlocked,cleared:[...cleared],
       levels:levels,party:party,sound:soundOn,tut:partyTutorialDone,
+      bondTablet,bondGauge,bondLearned:[...bondLearned],bondReview:[...bondReview],
       jukugo:[...jukugo],shiny:[...shiny],difficulty:normalizeDifficulty(difficulty),difficultyVersion:2,
       writingState:writingState,
       autoPick:autoPick,
@@ -13075,6 +13083,10 @@ function load(){
     soundOn = (typeof d.sound==='boolean') ? d.sound : true;        // 旧セーブは ON 初期値
     partyTutorialDone = (d.tut===true);                             // 旧セーブは 未受講
     // 第3弾項目（旧セーブは初期値）
+    bondTablet=d.bondTablet===true;
+    bondGauge=Number.isInteger(d.bondGauge)?Math.max(0,Math.min(3,d.bondGauge)):0;
+    bondLearned=new Set((Array.isArray(d.bondLearned)?d.bondLearned:[]).filter(w=>typeof w==='string'&&(Object.hasOwn(JUKUGO_BY_KEY,w)||Object.hasOwn(YOJIJUKUGO_BY_KEY,w))));
+    bondReview=new Set((Array.isArray(d.bondReview)?d.bondReview:[]).filter(c=>typeof c==='string'&&Object.hasOwn(IDX,c)));
     jukugo=new Set(); if(Array.isArray(d.jukugo)) d.jukugo.forEach(w=>{ if(JUKUGO_BY_KEY[w]!==undefined) jukugo.add(w); });
     shiny=new Set();  if(Array.isArray(d.shiny))  d.shiny.forEach(i=>{ if(Number.isInteger(i)&&i>=0&&i<K.length) shiny.add(i); });
     // 弾3-8§1-2：発見済み四字熟語（旧セーブは空Set扱い＝既存jukugoと同じ流儀）
@@ -13332,6 +13344,19 @@ function load(){
       autoPick=false; autoPickExplained=true;
     }else{
       autoPick=true; autoPickExplained=false;
+    }
+    // Backfill a missed receipt without writing a partially loaded save.
+    // Old pre-lab saves and grade starts can lack the lab flag entirely.
+    if(d.jukugoFuseUnlocked===undefined && cleared.has(24) && unlocked>24){
+      jukugoFuseUnlocked=true; jukugoLoreSeen=true;
+    }
+    restoreTabletFriends();
+    if(!bondTablet){
+      if(jukugoFuseUnlocked || newGamePlus.cycle>0) bondTablet=true;
+      else if(gradeCeremonySeen[1] || unlocked>9 || zoneVisited.includes(9) ||
+              (unlocked===9 && (d.bondTablet===undefined || fieldPos?.zone===9))){
+        bondTablet=true; bondGauge=Math.max(2,bondGauge);
+      }
     }
     autoPartySwapSeen=(d.autoPartySwapSeen===true);   // 弾AP-1：旧セーブは未説明あつかい
     autoPickNudged=Array.isArray(d.autoPickNudged)?d.autoPickNudged.filter(x=>typeof x==='number'):[];
@@ -14400,6 +14425,7 @@ function heroWearAssets(){
 ================================ */
 const $=id=>document.getElementById(id);
 function showScreen(id){
+  if(id!=='screen-battle')window.Kizuna?.clear();
   if(id!=='screen-battle')window.KanjimonStoryBattle?.cancel();
   sceneImages.cancel();
   if(id!=='screen-title'){window.openingMovieDismissed=true;window.OpeningMovie?.cancel();}
@@ -15243,6 +15269,7 @@ function jukugoBossBuildOptions(){
 }
 function jukugoBossOnAnswer(btn,text){
   if(answering||evoLock) return;
+  window.Kizuna?.standDown();
   answering=true; disableOptions();
   hideBattleHakase();
   if(curCorrectSet.has(text)) jukugoBossOnCorrect(btn);
@@ -15275,6 +15302,7 @@ function jukugoBossOnCorrect(btn){
   btn.classList.add('correct');
   // 弾3-11§4-1改：ヘトヘトの子の正解＝こうげきが出ない（ダメージ0・げんき消費なし・combo増加なし・突進なし）
   if(genkiOf(att)<=GENKI_TIRED){ genkiTiredNoAttack(seq); return; }
+  window.Kizuna?.correct();
   combo++;
   let comboBonus=0, critical=false;
   if(combo>=3){ comboBonus=1; critical=true; combo=0; }
@@ -15357,6 +15385,7 @@ function jukugoBossDefeated(att){
   setTimeout(()=>{
     if(seq!==spawnSeq) return;
     triggerHeroVictoryPose();   // 弾R-2：勝利メッセージが出るこの瞬間に後ろ姿→勝利ポーズへ
+    window.Kizuna?.award(seq);
     const coinHtml=awardCoinsHtml(battleYen(true));   // ボスの基本額へ敵レベルと難易度の倍率を適用。
     setMsg('『'+(jw?jw.w:'')+'』を たおした！<span class="meaning">『'+K[att].c+'』が つよくなった！</span>'+coinHtml);
     snd('get');
@@ -15531,6 +15560,7 @@ function twinBossBuildOptions(){
 }
 function twinBossOnAnswer(btn,text){
   if(answering||evoLock) return;
+  window.Kizuna?.standDown();
   answering=true; disableOptions();
   hideBattleHakase();
   if(curCorrectSet.has(text)) twinBossOnCorrect(btn);
@@ -15544,6 +15574,7 @@ function twinBossOnCorrect(btn){
   btn.classList.add('correct');
   // 弾3-11§4-1改：ヘトヘトの子の正解＝こうげきが出ない（ダメージ0・げんき消費なし・combo増加なし・突進なし・ターンも進めない）
   if(genkiOf(att)<=GENKI_TIRED){ genkiTiredNoAttack(seq); return; }
+  window.Kizuna?.correct();
   combo++;
   let comboBonus=0, critical=false;
   if(combo>=3){ comboBonus=1; critical=true; combo=0; }
@@ -15660,6 +15691,7 @@ function twinBossDefeatedBoth(att){
       if(b!==undefined)jukugo.add(JUKUGO[b].w);
       eventBossDone.add(102); save();
     }
+    window.Kizuna?.award(seq);
     const coinHtml=awardCoinsHtml(battleYen(true));   // 双子ボスも敵レベルと難易度で報酬を決める。
     setMsg('『'+yj.first+'』『'+yj.second+'』を たおした！<span class="meaning">『'+K[att].c+'』が つよくなった！</span>'+coinHtml);
     snd('get');
@@ -15807,7 +15839,7 @@ function startStage(sn){
   $('affHelp').style.display = battleMode==='party'?'':'none';
   spawnEnemy();
 }
-function exitBattle(){ if(evoLock||window.KanjimonStoryOutcome?.locked||window.KanjimonStoryBattle?.session?.committed) return;
+function exitBattle(){ if(window.Kizuna?.busy()||evoLock||window.KanjimonStoryOutcome?.locked||window.KanjimonStoryBattle?.session?.committed) return;
   if(difficulty==='writing'&&battleSource==='quick'){writingState.quick=null;save();}
   window.KanjimonStoryBattle?.cancel();
   if(window.AmamiLate?.battle){AmamiLate.abort();return;}
@@ -15921,6 +15953,7 @@ function renderEnemyHp(){
   $('eHp').innerHTML=s;
 }
 function renderParty(){
+  window.Kizuna?.refreshSoon();
   const row=$('partyRow');
   if(battleMode!=='party'){ row.innerHTML=''; row.style.display='none'; return; }
   row.style.display='';
@@ -16053,7 +16086,7 @@ function playHeroVictoryVoice(){
    既にDOM上にhero-back要素があれば即座に画像差し替え＋軽いポップ（renderParty()の再構築を待たない） */
 function triggerHeroVictoryPose(){
   if(heroVictoryPose) return;         // 多重発火防止（同じ勝利の中で何度も呼ばれても1回だけ）
-  playHeroVictoryVoice();   // 発注_勝利演出3件 作業2：ボス戦・じゅくご戦・通常戦いずれもこの共通口を通るので一律で発火
+  if(!window.Kizuna?.cheer()) playHeroVictoryVoice();   // 発注_勝利演出3件 作業2：ボス戦・じゅくご戦・通常戦いずれもこの共通口を通るので一律で発火
   const hbChar=(heroChar==='girl')?'girl':'boy';
   if(!heroVictoryOK.has(hbChar)) return;
   heroVictoryPose=true;
@@ -16492,6 +16525,7 @@ function onPartyTap(idx){
 
 function onAnswer(btn,text){
   if(answering||evoLock) return;
+  window.Kizuna?.standDown();
   answering=true; disableOptions();
   hideBattleHakase();   // 手直し 会話テンプレート統一：回答した瞬間に博士カードを消す（正解/不正解どちらの演出でも古いヒントを残さない）
   if(curCorrectSet.has(text)){
@@ -16580,6 +16614,7 @@ function onCorrectSimple(btn){
   },520);
 }
 function onWrongSimple(btn){
+  window.Kizuna?.miss();
   const seq=spawnSeq;   // 手直し(2026-07-04・積み残し解消①)
   const idx=enemyIdx, k=K[idx];
   btn.classList.add('wrong'); sfxWrong();
@@ -16846,7 +16881,15 @@ function apBenchScore(i,enemyIdx,isBoss){
 }
 /* バトルに入るとき、必要なら1体だけ入れかえる。AUTOえらびがオンのときだけ働く。
    戻り値＝{out,in} 入れかえたとき／null 何もしなかったとき */
+// Keep the chosen trio together for the first stone lesson in Kawagoe.
+function firstTabletParty(){
+  return curStage===9 && battleSource==='field' && bondTablet && !jukugoFuseUnlocked &&
+    !newGamePlus.cycle && difficulty!=='writing' && !enemyIsBoss && !isIntruder && !isReviewIntruder &&
+    !bondLearned.has('花火') && !bondLearned.has('火山') &&
+    [...'花火山'].every(c=>party.includes(IDX[c])&&caught.has(IDX[c]));
+}
 function autoPartyFix(){
+  if(firstTabletParty() && [...'花火山'].some(c=>genkiOf(IDX[c])>GENKI_TIRED))return null;
   if(!autoPick || battleMode!=='party' || enemyIdx==null) return null;
   if(isJukugoBoss || isTwinBoss) return null;          // ボス専用フローは対象外（既存の作法に合わせる）
   if(party.length<4) return null;                       // 空きがあるときは autoJoinParty の役目
@@ -16869,7 +16912,11 @@ function autoPartyFix(){
   return {out,in:inn};
 }
 function autoPickBestIdx(){
-  const usable=party.filter(i=>genkiOf(i)>GENKI_TIRED);
+  let usable=party.filter(i=>genkiOf(i)>GENKI_TIRED);
+  if(firstTabletParty()&&bondGauge>=2){
+    const partners=usable.filter(i=>'花火山'.includes(K[i].c));
+    if(partners.length)usable=partners;
+  }
   if(usable.length===0) return null;
   let best=null, bestHits=Infinity, bestLv=-1;
   usable.forEach(i=>{
@@ -17126,6 +17173,7 @@ function onCorrectParty(btn){
   // 弾3-11§4-1改：ヘトヘトの子の正解＝こうげきが出ない（ダメージ0・げんき消費なし・combo増加なし・突進なし）
   if(genkiOf(att)<=GENKI_TIRED){ genkiTiredNoAttack(seq); return; }
   if(enemyIsBoss) bossQStep++;   // 第5弾 Q2：こうげきが通ったら、ボスの つぎの聞き方へ
+  window.Kizuna?.correct();
   combo++;
   let comboBonus=0, critical=false;
   if(combo>=3){ comboBonus=1; critical=true; combo=0; }
@@ -17416,6 +17464,7 @@ function onEnemyDefeated(att){
 /* とどめを刺した漢字もんのレベルアップ／しんか判定→次の敵 or ステージクリア（従来のonEnemyDefeated末尾を切り出し）。
    第13弾：つかまえの成否に関わらず、ここから先は従来どおり進む（§2：捕獲失敗でも経験値・クリア進行は変わらない） */
 function afterEnemyDefeatedProgress(att, seq){
+  window.Kizuna?.award(seq);
   // 弾B2-1§6：経験値の難度連動。とどめを刺した時点のenemyMaxHp（9マス表の必要正解数）でレベルアップ回数を決める
   //   ＝HP1〜3=+1（従来どおり）／4〜6=+2／9=+3。planLevelUpの流儀（Lv9頭打ちガード・進化先てもち在籍ガード等）は
   //   1勝の進化は最大1回。残りのレベルは育て、次の進化は次の勝利まで待つ。
@@ -17679,11 +17728,39 @@ function tutorialTamashiiCandidate(){
    ・周回（2周目）でも出す：caught・bodies は引き継がれるので、候補は 1周目に起こせなかった からだ か 2周目で取った からだ だけ。
      ゾーンを また オートで歩くので、1ゾーン1回の印（autoTamaZones）は 周回で初期化する（new-game-plus/core.js の RESET）。
    ・むずかしい（かきとり）は からだを作らず すぐ なかまになるので、候補が無く 自然に出ない。 */
+const TABLET_FRIENDS={2:'花',4:'山火'};
+function tabletLesson(zone){
+  return newGamePlus.cycle===0 && TABLET_FRIENDS[zone] && !cleared.has(zone) && !freeZones.has(zone) && isFieldAutoZone(zone)
+    ? TABLET_FRIENDS[zone] : '';
+}
+function nextTabletFriend(zone){
+  for(const c of tabletLesson(zone)){
+    const i=IDX[c];
+    if(bodies.has(i)&&!caught.has(i)&&!separated.has(i))return i;
+  }
+  return null;
+}
+// Legacy saves and alternate clear routes may have passed a den before the lesson existed.
+// No party changes, shiny forms, duplicate levels, or automatic soul reunions here.
+function restoreTabletFriends(){
+  if(newGamePlus.cycle!==0)return;
+  for(const [z,chars] of Object.entries(TABLET_FRIENDS)){
+    if(!(cleared.has(+z)||unlocked>+z))continue;
+    for(const ch of chars){
+      const i=IDX[ch];
+      if(caught.has(i)||separated.has(i))continue;
+      prepareNewCompanion(i);
+      addCaughtExclusive(i);
+    }
+  }
+}
 function autoTamaZoneOpen(zone){
   return zone>=2 && zone<=AUTO_SWAP_MAX_ZONE && !autoTamaZones.has(zone) && !cleared.has(zone) && !freeZones.has(zone) && isFieldAutoZone(zone);
 }
 function zoneAutoTamashiiCandidate(){
   const zone=fieldZone;
+  // Reserve Ueno and Takao for these souls. An interrupted quiz stays pending.
+  if(tabletLesson(zone))return nextTabletFriend(zone);
   if(!autoTamaZoneOpen(zone)) return null;
   const inds=STAGE_DEFS[zone-1]?.indices||[];
   const ok=i=>bodies.has(i) && !caught.has(i) && !separated.has(i) && i!==PARTNER_IDX && inds.includes(i);
@@ -17692,19 +17769,20 @@ function zoneAutoTamashiiCandidate(){
 }
 function maybeStartTutorialTamashii(atTarget){
   const zoneTama=(fieldZone!==1);
-  if(tutTamaSteps<TUT_TAMA_AFTER_STEPS && !(zoneTama && atTarget && tutTamaSteps>0)) return false;
+  const lesson=!!tabletLesson(fieldZone);
+  if(tutTamaSteps<TUT_TAMA_AFTER_STEPS && !(zoneTama && atTarget && (tutTamaSteps>0||lesson))) return false;
   const idx=zoneTama?zoneAutoTamashiiCandidate():tutorialTamashiiCandidate();
   if(idx===null) return false;
   stopAutoExplore(); heroLock=true; forceTamashiiNext=false; tutTamaSteps=0;
   const seq=fieldSeq, zone=fieldZone;
-  if(zoneTama){ autoTamaZones.add(zone); save(); }   // 第5.1弾：出した時点で覚える（とちゅうで やめても 2回目は出さない）
+  if(zoneTama&&!lesson){ autoTamaZones.add(zone); save(); }   // 第5.1弾：出した時点で覚える（とちゅうで やめても 2回目は出さない）
   const line=zoneTama?(idx===lastBodyIdx?'あっ！ さっきの かんじの たましいが でてきた！':'あっ！ たましいが でてきた！')
     :(tutTamaCount===0?'あっ！ さっきの かんじの たましいが でてきた！':'あっ！ また たましいだ！');
   if(!window.KanjimonGameI18n?.active) showFieldBanner(talkUi(line));
   setTimeout(()=>{
     if(seq!==fieldSeq || fieldZone!==zone || !$('screen-field').classList.contains('active')){ return; }
     if(!zoneTama) tutTamaActive=true;
-    startTamashiiBattle(zone, idx);
+    startTamashiiBattle(zone, idx, lesson);
   },1500);
   return true;
 }
@@ -17922,6 +18000,7 @@ function fieldBossDown(zone){
   const justOpenedLab=(!wasCleared && zone===2 && !labSeen);   // stageClear()のjustOpenedLabと同じ判定をフィールド側にも適用
   if(!wasCleared){
     cleared.add(zone);
+    if(TABLET_FRIENDS[zone])restoreTabletFriends();
     freeZones.add(zone);                     // 自由移動解禁
     if(zone!==83 && unlocked<=zone && zone<STAGE_COUNT) unlocked=zone+1;
     save();
@@ -17973,6 +18052,7 @@ function tamashiiGuideDue(zone){
   return zone>=2 && zone<=STAGE_COUNT && !isTownLike(zone) && freeZones.has(zone) && !tamashiiGuideZones.has(zone) && wanderingSoulsOf(zone).length>0;
 }
 function showFreeTamaGuide(zone){
+  window.Kizuna?.showNewWord(zone);
   const box=$('freeTamaGuide'); if(!box) return;
   box.hidden=true;
   if(!tamashiiGuideDue(zone)) return;
@@ -18182,6 +18262,7 @@ function fieldResetToStart(){
   showFieldBanner(talkUi('ちからつきた… スタートに もどった！'));
 }
 function onWrongParty(btn){
+  window.Kizuna?.miss();
   const seq=spawnSeq;   // 手直し(2026-07-04・積み残し解消①)：バトル系の残タイマー無効化のガード（正解演出と同じ流儀）
   const k=K[enemyIdx];
   const att=selectedAttacker;
@@ -18227,8 +18308,8 @@ function faint(){
    - 通常バトルの画面(screen-battle)・演出資材(enemyWrap/evoOverlay)・音(encounter/evoend/correct)を流用
    - spawnSeq世代ガードを他のバトル演出と同じ流儀で全タイマーに適用（「おわる」・ワープでも固まらない）
 ================================ */
-function startTamashiiBattle(zone, kanjiIdx){
-  if(sceneImages.gate(zone,()=>startTamashiiBattle(zone,kanjiIdx)))return;
+function startTamashiiBattle(zone, kanjiIdx, lesson=false){
+  if(sceneImages.gate(zone,()=>startTamashiiBattle(zone,kanjiIdx,lesson)))return;
   isTamashii=true; tamashiiIdx=kanjiIdx;
   curStage=zone;
   battleSource='field';
@@ -18239,10 +18320,13 @@ function startTamashiiBattle(zone, kanjiIdx){
   $('bProgress').textContent='';         // たましいは「たいめ」の概念が無いので非表示
   $('bHp').innerHTML='';                 // HPバーも無し（バトルではないため）
   $('affHelp').style.display='none';
-  spawnTamashii();
+  spawnTamashii(lesson);
 }
-function spawnTamashii(){
+let tabletSoulSeq=-1;
+function spawnTamashii(lesson=false){
   const seq=++spawnSeq;
+  tamashiiQuizMiss=0;
+  tabletSoulSeq=lesson&&nextTabletFriend(curStage)===tamashiiIdx?seq:-1;
   playEncounterSe(seq);                                        // 第15弾：登場音（既存のencounterと共通）
   if(BGM_BATTLE_MODE==='continue') bgmPlay(fieldSongFor(fieldZone));  // ボスではないのでフィールド曲を継続
   else bgmPlay('battle');
@@ -18421,6 +18505,10 @@ function onTamashiiCorrect(btn, idx, seq, onDone){
       }else{
         setMsg('たましいが からだに もどった！ 『<span class="yomi">'+k.c+'</span>』が めを さました！ なかまに なった！<br>（'+readings+'）<span class="meaning">'+renderOkuri(k, zoneGrade(fieldZone))+'</span>');
       }
+      if(seq===tabletSoulSeq&&!window.KanjimonGameI18n?.active){
+        const tip=idx===IDX['花']?'はなびらが きらっと ひかった！':idx===IDX['山']?'山の おくで ちいさな 火が ゆれた！':'花や 山と ちからを あわせられそう！';
+        setMsg('「<span class="yomi">'+k.c+'</span>」（'+k.y.split('／')[0]+'）が なかまに なった！<br><span class="meaning">'+tip+'</span>');
+      }
       if(window.KanjimonGameI18n?.active)setMsg(KanjimonGameI18n.battleMessage(wasSeparated?'restored':'friend',k));
       snd('get');
       tamashiiQuizIdx=null; tamashiiQuizMiss=0;
@@ -18438,7 +18526,9 @@ function onTamashiiWrong(btn, correctIdx, seq, onDone){
   btn.classList.add('wrong');
   sfxWrong();
   tamashiiQuizMiss++;
-  if(tamashiiQuizMiss>=2){
+  // The first-journey helpers wait for the child to choose the remaining kanji.
+  const guide=seq===tabletSoulSeq&&correctIdx===tamashiiIdx;
+  if(tamashiiQuizMiss>=2&&!guide){
     // §7-2：最初のたましいで失敗したときは はかせのセリフを添える
     const hakaseFleeMsg = tamashiiFirstAttempt ? 'だいじょうぶ。たましいは また あらわれるわ' : null;
     tamashiiFirstAttempt=false;
@@ -18448,7 +18538,9 @@ function onTamashiiWrong(btn, correctIdx, seq, onDone){
     battleResultAdvance(onDone,TAMASHII_FLEE_MS,seq);
     return;
   }
-  setMsg('おしい！ もう いちど！');
+  setMsg(guide&&tamashiiQuizMiss>=2&&!window.KanjimonGameI18n?.active
+    ? '「'+K[correctIdx].y.split('／')[0]+'」は「'+K[correctIdx].c+'」だよ。<br>のこった 字を おしてみよう！'
+    : 'おしい！ もう いちど！');
   setTimeout(()=>{
     if(seq!==spawnSeq) return;
     btn.classList.add('gone');   // 選んだハズレを消す（DOMには残し、position:を保ったまま見えなくする＝正解の位置は変えない）
@@ -18461,6 +18553,7 @@ function stageClear(writingLabOpened=false){
   resetHeroVictoryPose();   // 弾R-2：バトル画面を離れたら勝利ポーズ状態を持ち越さない
   const justOpenedLab = (curStage===2 && !labSeen && (!cleared.has(2)||writingLabOpened));  // このクリアでけんきゅうじょが開放
   cleared.add(curStage);
+  if(TABLET_FRIENDS[curStage])restoreTabletFriends();
   let nextMsg='';
   if(curStage<STAGE_COUNT){
     if(unlocked<=curStage){ unlocked=curStage+1; nextMsg='ステージ'+(curStage+1)+'「'+stageName(curStage+1)+'」が ひらけた！'; }
@@ -18498,6 +18591,7 @@ function showLabOpenOverlay(){
    ずかん
 ================================ */
 function renderZukan(){
+  window.Kizuna?.libraryLabel();
   $('zKanjiTotal').textContent=K.length;
   // 第18弾：じゅくごタブの件数表示は静的に「59」と書かれていたが、302語（既存59＋新規243）になったため動的化した
   $('zJukugoTotal').textContent=JUKUGO.length;
@@ -18775,6 +18869,7 @@ let labSlots={A:null,B:null};   // スロットに入ってる Kインデック�
 let labBusy=false;              // 合体演出中（操作ロック）
 
 function renderLab(){
+  window.Kizuna?.labGuide();
   const sign=$('labSignImg');   // 手直し(けんきゅうじょ画像組み込み)§2：画面上部の看板（プリロード判定→無ければ非表示）
   if(sign){ if(labImgOK){ sign.src='images/lab.webp'; sign.style.display='block'; } else sign.style.display='none'; }
   $('labCount').textContent=jukugo.size+'／'+JUKUGO.length;   // 第18弾：59固定だったのをJUKUGO.length（302）に動的化
@@ -18919,7 +19014,7 @@ function renderYojiCard(){
   /* fuse型の四字熟語で、前後半の2字が両方じゅくごずかんに発見済みのものを1枚ずつ描く */
   const ready=YOJIJUKUGO.filter(j=>{
     const yb=yojiFuseDefOf(j.w);   // 102後半を含むfuse型か
-    return yb && yb.fuse && j.parts.every(p=>jukugo.has(p));
+    return jukugoFuseUnlocked && (j.w==='電光石火'||(yb && yb.fuse)) && j.parts.every(p=>jukugo.has(p));
   });
   if(ready.length===0){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='';
@@ -18939,7 +19034,7 @@ function renderYojiCard(){
 }
 /* 合体演出：既存labFuseの「左右から中央へ→ぶつかる→閃光→結果」の流れを踏襲（専用のyoji-*アニメで完全に独立） */
 function yojiFuse(word){
-  if(yojiBusy) return;
+  if(!jukugoFuseUnlocked||yojiBusy) return;
   const ji=YOJIJUKUGO_BY_KEY[word]; if(ji===undefined) return;
   const j=YOJIJUKUGO[ji];
   if(!j.parts.every(p=>jukugo.has(p))) return;
@@ -18959,6 +19054,7 @@ function yojiFuse(word){
   },450);
 }
 function yojiReveal(arena, word){
+  if(!jukugoFuseUnlocked){yojiBusy=false;return;}
   const j=YOJIJUKUGO[YOJIJUKUGO_BY_KEY[word]];
   const isNew=!yoji.has(j.w);
   const flash=$('evoFlash'); flash.classList.add('on'); snd('evo');     // 白い閃光（既存evoFlash流用）
@@ -30016,6 +30112,10 @@ function enterNextZoneAfterCeremony(){
 
 /* バナー（各ゾーン初訪問） */
 function ensureFieldIntro(){
+  // A save can resume in Kanto after leaving the certificate or changing routes.
+  if(fieldZone>=9 && fieldZone<=24 && !bondTablet && !jukugoFuseUnlocked && !newGamePlus.cycle){
+    bondTablet=true;bondGauge=Math.max(2,bondGauge);save();
+  }
   if(fieldZone===1&&!introSeen)return;
   if(ice83NeedsEnding(fieldZone)){maybeStartZoneEvent(fieldZone);return;}
   if(settleZone102FinalVictory())return;
@@ -38300,7 +38400,8 @@ function startGradeCeremonyBody(grade, onClose){
   $('sjOverlay').classList.toggle('grade1-readable',grade===1);
   sjActive=true;
   sjMusicToken=bgmSceneBegin('grade-achievement','hero');
-  sjCloseCallback=onClose;
+  sjCloseCallback=grade===1 && !bondTablet && !jukugoFuseUnlocked && !newGamePlus.cycle && window.Kizuna?.presentTablet
+    ? ()=>Kizuna.presentTablet(onClose) : onClose;
   // 初めて受け取った日を確定（2回目以降に開いても同じ日付。gradeCeremonySeenへは今ここで1回だけ保存）
   let dateStr=gradeCeremonySeen[grade];
   if(!dateStr){ dateStr=ktTodayStr(); gradeCeremonySeen[grade]=dateStr; save(); }
