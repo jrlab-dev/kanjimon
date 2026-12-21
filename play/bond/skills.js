@@ -113,10 +113,43 @@ function cheer(){
  if(!bonus||bonus.seq!==spawnSeq||!soundOn)return false;
  speak(heroChar==='girl'?'girl':'boy');return true
 }
-function hush(){if(speaker){speaker.pause();speaker=null}}
+// VOICEVOX:満別花丸 / VOICEVOX:白上虎太郎 / VOICEVOX:猫使アル / VOICEVOX:青山龍星 / VOICEVOX:春歌ナナ
+// Fixed word order in the recordings is independent of the game's dictionary order.
+const calls=new Map('花火火花火山水玉白玉目玉玉子先生学生学校見学学力文字王子女王男子女子男女大人子犬手足足音早口人口出口入口青空大空空気天気人気気力水力火力夕日正月一年休日土日大雨小雨森林竹林草花花見月見大木水田水車川上川下年上年下上下左右大小十円百円千円兄弟姉妹親友母子父子友人内外教室算数国語理科数字字数図工校長通学科学毛糸岩石大地地下地図毛虫里山山里岩山高校高原丸太毛玉牛肉鳥肉白米新米茶色麦茶羽毛馬車竹馬木馬小鳥白鳥野鳥公園花園今日今年今月明日新年新聞校門正門古本中古社会会社当日本当時間半分午前午後毎週毎日毎年毎月前後前半後半週間半年何時何分曜日先週来週今週毎回正午白黒黒目白目黄色黄金図形人形点数点線直線太字細字絵画絵本原色顔色海外海水金魚人魚川魚汽車汽船帰国外国外野外出近道遠足回数回答電池外食電気電車電話工作工場大工人工計算計画時計天才作文作家生活東西南北方角道場歩道通話通知交通来年来月北国家来方言大雪雪山雪国晴天星空火星水星金星星形夜空夜中昼間昼食今夜春雨小雪歌声校歌歌手音楽大声音声会話読書音読日記中心強弱強力弱火強火引力切手大切親切小刀木刀弓矢弓道直角正直中止弱虫売店出店市場会場広場多数少数小数万国番組一番交番少年少女年少合図場合元気元日長女長男長話朝日朝食早朝毎朝今朝風車風船台風強風何人何日何本何回何色何年自分手首足首体力人体大体立体気体先頭食後食前夕食用紙手紙白紙名字名人人名大名本名本気見本台本和式対決湖岸世界落葉作業商品王者登場表面着荷実写研究旅路急行味見医院宿場乗船一部始終一体全体一方通行一本調子山川草木四角四面自身四方八方春夏秋冬二度手間年中行事言葉三日天下一発全国幸福祭日全力全部反対決心転校港町中央予感感想緑色太陽石橋落下美人陽気銀色手帳文章道具名曲全員学級家族主人代表体重集合苦手消火運動中身相談予想全身勝負方向農家大豆出発植物道路平等感動自動安心鉄道学習童話委員野球洋服部分平和病気台所終点駅前一心同体名産積雪民宿景色街道折紙化石隊列果実連山初雪結実城主建物香水加工夕飯労働天守改札完全無欠電光石火不老不死有名無実博学多才古今花鳥風月種類産地栄養満点希望自然冷静面積目標投票命令季節食器楽器木材材料位置老人子孫連続国民市民風景陸地分類書類関係北極南極観察案内以上以下機械国旗感覚発芽試合児童残念失敗失礼未来無理無事記念選挙挙手配達生徒徒歩健康努力伝説単語欠席欠点結果勝敗天候気候四季加熱熱心成功成長完成交差好物愛犬競走共通協力花束約束包帯最初順番祝日昨日参加散歩合唱最高最低給食信号自信重要必要大臣兵隊作戦戦国戦争漁業漁船清流選手目的電灯灯台天井井戸勇気勇者工芸反省出席説明小説仲間日付血管海底辞典追加害虫公害観光観客参観会議印刷焼肉苦労入浴利用便利勝利料理無料記録予約節約実験特急特別道徳区別変化変身大変方法不安不満不便衣服衣類英語縄文卒業辞書東京茨城栃木群馬埼玉千葉三重滋賀京都大阪兵庫奈良徳島香川愛媛高知新潟富山石川福井山梨長野岐阜静岡愛知文武両道独立独歩因果応報授業教師意志正義修学清潔枝豆接続原因述語知識能力才能再会再生逆転永久非常経営財産消費損得利益往復航海絶対大仏食堂日常個人快晴酸素水素内容感謝農耕肥料貯金増加増減豊富成績仮名火災防災夫妻現在防犯習慣破損特技平均主張確率順序態度気圧手術美術芸術職人職業検査正確性格質問観測救助救急指導準備回復復習衛星報告燃料復興応答反応混雑複雑招待永遠寄付通過境界限界事故感情友情判断油断横断輸入輸出金額建築停電容易製造想像銅像賞状迷子基準条件政治税金定規法則許可禁止弁当飼育炭酸校舎責任証明基本可能移動運河花粉夢中夫婦事件調査消毒女性男性賛成指示山脈資料解決正解理解液体血液現象気象印象伝統暴風留学任務武士医師営業絶景満開豊作仮面演技金属予報大勢国境貿易雪像規則牛舎製粉保護流氷精神統一青森岩手宮城秋田山形福島大器晩成難題単純明快創意工夫質疑砂場砂糖階段値段手段延長発展観覧否定宗教聖火善悪誤解保存故郷子供強敵討論誕生相棒鉄棒興奮大将将来引退観衆劇場演劇冷蔵絹糸養蚕革命改革服装変装切株縮小短縮縦横針金秒針方針潮風上映収納演奏合奏巻物姿勢貴重貴族至急冬至朗読明朗憲法法律規律人権権利宣伝加盟同盟確認秘密垂直地層寸法呼吸吸収困難難問価値盛大並木収入勤労賃金運賃旅券結論著者優勝優先女優俳優雑誌歌詞疑問立派遺産地域穀物土俵縮尺時刻班長推理興亡胃腸頭脳心臓筋肉骨折腹痛空腹満腹頭痛郵便銭湯片道簡単経済専門専用拡大拡張故障障子内閣金閣銀閣対策役割割合忠告幕府開幕字幕負担担当候補臨時水源電源資源感激警察警報牛乳乳歯登頂頂上熟語視力無視幼虫幼児食欲蒸気蒸発看板看護産卵洗面訪問俳句預金皇居天皇皇后尊敬尊重樹木若者若葉陛下国宝宝物宝石裁判危険危機除雪梅干自宅帰宅住宅県庁混乱翌日宇宙注射反射発揮指揮磁石模型模様操作体操操縦星座座席窓口温暖暖流恩人恩師敬語敬老臨海磁力誤字孝行誠実紅白紅茶自己背中参拝退治染色満潮宣言探検大盛合格米俵内臓通訳策略山頂温泉神話灰色発射常夏大願成就鳥取島根岡山広島山口福岡佐賀長崎熊本大分宮崎沖縄豊年問答無用自由自在実行人命意気投合一路平安文明開化品行方正一望千里家内安全大敵一品共存共栄基地古代無病息災一国広大天地創造一件落着意識実績慣例重複責務逆風簡潔暴力'.match(/../gu).map((word,i)=>[word,i]));
+let bank,cry;
+function loadCall(w){
+ const i=calls.get(w);
+ if(!soundOn||document.hidden||i===undefined||(jukugoFuseUnlocked&&special[w]))return null;
+ const id=Math.floor(i/16);
+ if(bank?.id===id)return bank.ready;
+ try{
+  ensureAudio();if(!audioCtx)return null;
+  const ready=fetch('bond/sound/j'+String(id).padStart(2,'0')+'.mp3')
+   .then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
+   .then(b=>audioCtx.decodeAudioData(b)).catch(()=>{if(bank?.ready===ready)bank=null;return null});
+  bank={id,ready};return ready
+ }catch{return null}
+}
+function callName(w){
+ const ready=loadCall(w);if(!ready)return;
+ const key=cry={},at=performance.now()+795;
+ ready.then(buffer=>{
+  if(!buffer||cry!==key||!soundOn||document.hidden||performance.now()>at+600)return;
+  const src=audioCtx.createBufferSource();
+  key.src=src;src.buffer=buffer;src.connect(audioCtx.destination);
+  src.onended=()=>{src.disconnect();if(cry===key)cry=null};
+  src.start(audioCtx.currentTime+Math.max(0,(at-performance.now())/1000),(calls.get(w)%16)*1.28,1.28)
+ }).catch(()=>{if(cry===key)cry=null})
+}
+function stopCall(){
+ const src=cry?.src;cry=null;
+ if(src){try{src.stop()}catch{}src.disconnect()}
+}
+
+function hush(){stopCall();if(speaker){speaker.pause();speaker=null}}
 function speak(key){
  hush();if(!soundOn||document.hidden)return;
- try{speaker=new Audio('bond/sound/'+key+'.mp3');speaker.volume=.87;speaker.play().catch(()=>{})}catch{}
+ try{speaker=new Audio('bond/sound/'+key+'.mp3');speaker.volume=/^(m[0-9]+|phoenix)$/.test(key)?.61:.87;speaker.play().catch(()=>{})}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 function ensure(){
@@ -205,6 +238,7 @@ function menu(){
  choices(jukugoFuseUnlocked?'どの 合体わざを つかう？':'どの ふたりわざに する？',list.map(({a,v})=>[a.w+'<span class="fee">'+v.label+'　絆'+v.fee+'</span>',()=>ask(a)]))
 }
 function prepare(w){
+ if(w.length===2)return loadCall(w)||Promise.resolve();
  const id=fourData[w]?.id;
  if(!id||drawers[id])return Promise.resolve();
  if(!scripts.has(id)){
@@ -287,8 +321,81 @@ function resolve(a,y,b){
  })
 }
 // A single cancellable presentation. Only its owner can settle the turn.
+// Draw just before the hands, so their outline remains visible at contact.
+function rays(c,u,x,y,tones,kind){
+ const hands=kind==='hands',pair=kind==='pair';
+ if(u<-.12||u>.7||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const {sin,cos,PI,exp}=Math,clip=n=>Math.min(1,Math.max(0,n)),ease=n=>clip(n)**2*(3-2*clip(n));
+ const pick=i=>{const n=sin(i*1324.31+123.42)*47633;return n-Math.floor(n)};
+ c.save();c.translate(x,y);
+ const scale=pair?.26:hands?.76:.79;c.scale(scale,scale);
+ c.globalCompositeOperation='lighter';c.lineCap='round';
+ function segment(ax,ay,bx,by,col,width,a){
+  c.globalAlpha=clip(a);c.strokeStyle=col;c.lineWidth=width;
+  c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke()
+ }
+ if(u<0){
+  const k=ease(1+u/.12);
+  for(let i=0;i<18;i++){
+   const a=2*PI*pick(i),r=15+(1-k)*(110+124*pick(i+301));
+   segment(r*cos(a),r*sin(a),(r+16)*cos(a),(r+16)*sin(a),tones[2],1.7,k)
+  }
+  c.restore();return
+ }
+ const t=u*(hands?1.09:1),fade=1-ease((t-.08)/.48);
+ const drift=ease((t-.026)/.16),inner=drift*(hands?154:104);
+ function ray(a,r,R,w,color,alpha,peak=.73){
+  if(alpha<=0||R<=r+1)return;
+  const d=r+(R-r)*peak;
+  c.save();c.rotate(a);c.globalAlpha=clip(alpha);
+  const g=c.createLinearGradient(r,0,R,0);
+  g.addColorStop(0,color+'00');g.addColorStop(.14,color+'ee');
+  g.addColorStop(.63,color+'b8');g.addColorStop(1,color+'00');
+  c.fillStyle=g;c.beginPath();c.moveTo(r,0);c.lineTo(d,-w);c.lineTo(R,0);c.lineTo(d,w);c.closePath();c.fill();
+  c.restore()
+ }
+ const count=hands?46:pair?20:36,stretch=1-(1-clip((t+.019)/.196))**3;
+ const side=hands||kind==='lead';
+ for(let i=0;i<count&&fade>0;i++){
+  const a=2*PI*(i+.35*pick(31+i))/count-.24+.021*sin(i*17)*drift;
+  const color=side?(cos(a)<0?tones[0]:tones[1]):tones[i%4];
+  const r=inner*(.88+.68*pick(i+81))+Math.max(0,t-.16)**2*1820;
+  const reach=stretch*(365+410*pick(i+43))*(i%3===0?1.11:.86);
+  const width=(i%4===0?56:19)*(pick(i+13)+.45)*(1-.48*drift);
+  const intensity=(.77+.23*sin(i*3+23*t))*fade;
+  ray(a,r*.85,reach,width,color,.51*intensity);
+  ray(a,r,reach*.96,width*.3,color,.82*intensity);
+  ray(a,r*.89,reach*.92,1.2+width*.063,'#fffdeb',intensity,.47);
+  ray(a+.022,r*1.16,reach*.92,1.4,tones[2],.84*intensity,.33)
+ }
+ const wall=32+535*(1-exp(-4.7*t));
+ for(let j=0;j<2&&t<.39;j++){
+  c.globalAlpha=(1-ease((t-.045)/.34))*(j?.62:.9);
+  c.beginPath();c.arc(0,0,wall*(j?.9:1),0,2*PI);
+  c.lineWidth=j?1:2.5+4*exp(-20*t);c.strokeStyle=j?tones[1]:'#fff5ce';c.stroke()
+ }
+ for(let i=0;i<(pair?28:82);i++){
+  const a=pick(i+1001)*2*PI,dt=t-pick(i+53)*.094;if(dt<0)continue;
+  const life=clip(dt/(.36+.36*pick(i+48))),r=(270+pick(520+i)*440)*(1-exp(-3.7*dt));
+  const px=cos(a)*r,py=sin(a)*r+48*dt*dt,len=(14+pick(i)*53)*(1-life);
+  segment(px,py,px-len*cos(a),py-len*sin(a),tones[i%4],1.1+pick(i+8)*2,1-ease(life))
+ }
+ const g=c.createRadialGradient(0,0,0,0,0,201);
+ g.addColorStop(0,'#fff');g.addColorStop(.23,'#fffee7');g.addColorStop(.48,tones[0]+'90');g.addColorStop(1,tones[0]+'00');
+ c.fillStyle=g;c.globalAlpha=exp(-14*t);c.fillRect(-201,-201,402,402);
+ c.restore()
+}
+function palette(w,fx,four,dual){
+ if(w==='花火')return ['#ff5cad','#ff996a','#ffe9a1','#fa89fa'];
+ if(w==='火花')return ['#ff4820','#ffad16','#fff068','#ff6b17'];
+ if(w==='電光石火')return ['#ffd01f','#ff5915','#fff4ae','#ff9c21'];
+ const [left,right]=four?.colors||dual||[fx.col,fx.accent];
+ return [left,right,'#fff6c9',left]
+}
+
 function play(s,a,rank,point,lead,done){
  const four=fourData[a.w],dual=special[a.w],fx=Fusion.resolve(art,a.w);
+ const tones=palette(a.w,fx,four,dual);
  const isBattle=!!lead,root=s.root,c=s.ctx;
  const early=!jukugoFuseUnlocked;
  // The practice board uses illuminated letters. No unowned character joins the battle.
@@ -313,7 +420,7 @@ function play(s,a,rank,point,lead,done){
  const end=four?7.68:dual?4.82:fx.rare?5.42:4.22;
  const begin=()=>{
   if(!running||ready)return;ready=true;
-  if(four&&drawers[four.id])cut=mount(root,four);
+  if(four&&drawers[four.id])cut=mount(root,four,(ctx,t)=>rays(ctx,t-3.245,195,406,tones,'hands'));
   else if(four){
    const note=document.createElement('span');note.className='kb-caption';note.textContent='通信できないため 短い演出で あそぶよ';root.append(note)
   }
@@ -325,7 +432,9 @@ function play(s,a,rank,point,lead,done){
    joined.innerHTML='<span class="fc">'+[...a.w].map((ch,i)=>'<span style="color:'+(dual?.[i]||fx.col)+'">'+ch+'</span>').join('')+'</span>';
    joined.append(face);root.append(joined)
   }
-  if(early)snd('affinity');else speak(four?'f'+four.id:fx.rare?'phoenix':dual?'d'+(Object.keys(special).indexOf(a.w)+1):'m'+fx.sfx);
+  if(early){hush();snd('affinity')}else speak(four?'f'+four.id:fx.rare?'phoenix':dual?'d'+(Object.keys(special).indexOf(a.w)+1):'m'+fx.sfx);
+  // The four special pairs already say their own names in the fused soundtracks.
+  if(!four&&(early||!dual))callName(a.w);
   start=performance.now();frame=requestAnimationFrame(draw)
  };
  const halo=(x,y,r,col,alpha)=>{
@@ -391,6 +500,11 @@ function play(s,a,rank,point,lead,done){
      joined.style.opacity=r*(1-fade);joined.style.transform='translate(-50%,-50%) rotate('+(-u*.13)+'rad) scale('+((.25+r*.75+.22*Math.sin(r*Math.PI))*(1-u*.39))+')'
     }
    }
+   if(early){
+    const cy=lead?(root.kbY||320)+59:400;
+    rays(c,t-.8,90,cy,tones,'pair');
+    rays(c,t-.8,300,cy,tones,'pair')
+   }else if(!four||t<1.03)rays(c,t-.8,195,315,tones,four?'lead':'fusion');
    if(rank%2&&t>1){
     c.save();c.strokeStyle='#ffe377';c.lineWidth=3;c.shadowColor='#ffb300';c.shadowBlur=10;
     c.strokeRect(5,6,380,831);
@@ -418,6 +532,10 @@ function replay(a,rank,closed){
 }
 return {word,group,known,stoneWords,showNewWord,drawers,prepare,replay,shuffle,rewards,fourById,miss,correct,standDown,clear,refreshSoon,award,cheer,
  busy:()=>mode==='fx'||mode==='impact',
- libraryLabel(){const b=el('kbLibrary');if(b)b.textContent=(!jukugoFuseUnlocked&&hasTablet()?'✦ 石板のわざ '+stoneWords().length:'✦ 合体わざ '+bondLearned.size)+'　／　ふくしゅう '+bondReview.size+'字'}
+ libraryLabel(){
+  const b=el('kbLibrary');if(!b)return;
+  const title=!jukugoFuseUnlocked&&hasTablet()?'石板のわざ '+stoneWords().length:'合体わざ図鑑';
+  b.textContent='✦ '+title+' / ふくしゅう '+bondReview.size+'字'
+ }
 };
 })();
