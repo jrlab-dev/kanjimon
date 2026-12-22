@@ -418,6 +418,7 @@ function play(s,a,rank,point,lead,done){
  skip.onclick=()=>finish(true);
  if(fx){fx.partner=true;fx.rare=rank===1&&a.w==='花火'}
  const musical=four&&KizunaArt.chorus.has(four.id);
+ let syncUntil=0;
  const end=musical?KizunaArt.chorus.end:four?7.68:dual?4.82:fx.rare?5.42:4.22;
  const begin=()=>{
   if(!running||ready)return;ready=true;
@@ -436,7 +437,9 @@ function play(s,a,rank,point,lead,done){
   if(early){hush();snd('affinity')}else speak(four?'f'+four.id:fx.rare?'phoenix':dual?'d'+(Object.keys(special).indexOf(a.w)+1):'m'+fx.sfx);
   // The four special pairs already say their own names in the fused soundtracks.
   if(!four&&(early||!dual))callName(a.w);
-  start=performance.now();frame=requestAnimationFrame(draw)
+  start=performance.now();
+  if(musical&&speaker&&Number.isFinite(speaker.currentTime))syncUntil=start+850;
+  frame=requestAnimationFrame(draw)
  };
  const halo=(x,y,r,col,alpha)=>{
   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffefa');g.addColorStop(.36,col);g.addColorStop(1,col+'00');
@@ -473,6 +476,15 @@ function play(s,a,rank,point,lead,done){
  }
  function draw(now){
   if(!running)return;
+  // Align the first beat on a cold audio load. Never block a muted or stalled battle.
+  if(syncUntil){
+   if(!speaker||speaker.paused||speaker.error)syncUntil=0;
+   else{
+    const played=speaker.currentTime*1000;
+    start=Math.max(start,Math.min(syncUntil,now-played));
+    if(played>=75||now>=syncUntil)syncUntil=0
+   }
+  }
   const t=(now-start)/1000;
   if(t>=(four&&!cut?2.7:end)){finish(true);return}
   if(!soundOn)hush();
