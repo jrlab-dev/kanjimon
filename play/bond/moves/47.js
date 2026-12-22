@@ -25,11 +25,8 @@ Kizuna.drawers["47"]=function jointCut(root,mons,fx,hand){
   oval(-.52,-.49,.19,.082,W,null,1,-.55)})}
  function burst(x,y,u,k,R=280,light=1){
   if(u<=0||u>=1)return;
-  let e=ease(u);fade((1-u)**1.3,()=>{
-   for(let n=0;n<52;n++){let b=n*2.4,h=e*R*(.46+.72*rnd(n)),l=h*(.61+.28*rnd(-n));
-    ray(x+C(b)*l,y+S(b)*l,x+C(b)*h,y+S(b)*h,n%3?k:W,.7+2*rnd(n+8));if(n%3===0)glint(x+C(b)*h,y+S(b)*h,3+7*rnd(n),W,b)}
-   oval(x,y,e*R*.62,e*R*.62,null,W,1+4*(1-e))
-  });glow(x,y,246,14,k,light*(1-sm(u,.1,.36)));glow(x,y,99,99,W,light*(1-sm(u,0,.39)))
+  glow(x,y,Math.min(R,145),74,k,light*(1-u)*.64);
+  shower(x,y,u*.72,21,R>180?36:12,R*.91,.81,R>180?1:.62)
  }
  function skyfield(t){
   box(grad(0,844,ink,sky,ink));glow(40,238,310,420,A,.32);glow(355,528,310,430,B,.32);
@@ -59,20 +56,6 @@ Kizuna.drawers["47"]=function jointCut(root,mons,fx,hand){
     shape('M-24 -91 Q0 -121 24 -91 Q0 -83 -24 -91',k+'38',W+'ad',.95);
     glint(0,-97,i%3?3:6,W);oval(0,-86,1.7,1.7,G)
    })
-  })
- }
- function wings(x,y,z,t){
-  each((sg,k)=>at(x,y,sg*.07*S(t*6),sg*z,()=>{
-   for(let n=0;n<4;n++)at(0,0,n*.305-.29,1-.116*n,()=>{
-    shape('M6 3 C36 -61 93 -8 157 -62 Q142 6 45 8 Q23 17 6 3',grad(-46,12,W,k,W),G,2.1);
-    shape('M20 2 Q63 -18 126 -33 Q100 -4 20 2',W+'cf')
-   })
-  },z))
- }
- function gem(x,y,r,t){
-  at(x,y,0,r/45,()=>{
-   for(let j=0;j<2;j++)at(0,0,0,1.24-j*.12,()=>heart(0,0,45,j?W:G));
-   heart(0,0,45,grad(-36,41,W,A,edge,B));glint(2,0,17+3*C(8*t),W);glint(34,-32,10,G,.1)
   })
  }
  function title(y,a){
@@ -149,53 +132,103 @@ Kizuna.drawers["47"]=function jointCut(root,mons,fx,hand){
   fade(light,()=>{glow(X,y,110,107,G,.43);burst(X,y,(u-2.24)/.91,'#b8ffee',380,.65)})
  }
 
- function draw(raw){
-  const t=raw-.075,f=t-3.19;
+ const chorus=KizunaArt.chorus,id="47",quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function shower(x,y,u,n,count,reach,duration,r=1,wide=1){
+  chorus.spray(c,id,x,y,u,n,count,reach,duration,r,wide)
+ }
+ // The five staff lines curve from one singer to the other. Notes ride the lines.
+ function phrase(y,t,sg,k,amount,bend){
+  if(quiet||amount<=0)return;
+  const point=(v,j)=>[X+sg*(v-.5)*485,y+40*S(v*T+t*2.4)+bend*(v-.5)+j*6];
+  fade(amount,()=>{
+   for(let j=-2;j<=2;j++){
+    const p=new Path2D();
+    for(let n=0;n<=40;n++)p.lineTo(...point(n/40,j));
+    fill(p,null,j===0?W+'aa':k+'94',j===0?1.6:1)
+   }
+   for(let j=0;j<10;j++){
+    const u=(j*.1+t*.34)%1,[px,py]=point(u,((j*3)%5)-2);
+    chorus.draw(c,id,sg>0?j+12:j+45,px,py,9+5*rnd(j),.23*S(8*u+t),.94)
+   }
+  })
+ }
+ function wave(x,y,t,k,r){
+  if(t<=0||t>=.66)return;
+  const v=ease(t/.66);
+  glow(x,y,145,106,k,.83*(1-v));
+  fade(.68*(1-v),()=>{oval(x,y,18+v*r,18+v*r,null,W,1+5*(1-v));oval(x,y,18+v*r*.83,18+v*r*.83,null,k,2)})
+ }
+ function draw(t){
+  const f=t-4.04,world=t-5.84;
   c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,390,844);c.lineCap='round';c.lineJoin='round';
   skyfield(t);
-  if(t<2.65){
-   const away=sm(t,2.38,.27);
+  if(t<3.42){
+   const away=sm(t,3.12,.3);
    fade(1-away,()=>{
     each((sg,k,i)=>{
-     const v=sm(t,1.74,.32),y=409+sg*174,x=X+sg*(12+S(t*4)*9),b=i?v:1-v;
-     glow(x,y,222,215,k,.46+.26*b);seal(x,y,131+26*b,t*-sg,k);
-     actor(i,x,y,1.44+.48*b,sg*.069,1-away);burst(x,y,(t-1.19-.77*i)/.75,k,212,.5)
+     const v=sm(t,2.14,.29),b=i?v:1-v,u=t-1.27-1.06*i;
+     const y=410+sg*178+S(t*5+i)*6,x=X+sg*(5+S(t*3)*9);
+     const bounce=quiet?0:.26*sm(u,-.045,.12)*(1-sm(u,.08,.25));
+     glow(x,y,212,204,k,.45+.24*b);
+     seal(x,y,113+23*b,t*-sg,k);
+     phrase(y+sg*105,t+i,sg,k,.68,sg*83);
+     wave(x,y,u,k,180);
+     shower(x,y,u,7+i,48,199,1.25,1.06,1.06);
+     shower(x,y,u-.36,11+i,23,173,.93,1.04);
+     if(u<0)chorus.aura(c,id,x,y,86,t,i,.86);
+     actor(i,x,y,1.35+.43*b+bounce,.057*sg+.028*S(7*t+i),1-away)
     });
-    at(195,410,-.18,1,()=>{ray(-240,0,240,0,W,4);ray(-240,0,240,0,G,1.5);gem(0,0,19,t)})
+    at(195,410,-.16,1,()=>{ray(-240,0,240,0,W,3);ray(-240,0,240,0,G,1.5)})
    })
   }
-  if(t>=2.65&&t<=3.61)mons.forEach(m=>m.style.opacity=0);
-  const pull=sm(t,3.61,.48),rise=sm(t,4.58,.62),y=406-79*pull+264*rise;
-  if(t>2.38&&t<4.95){
-   const near=sm(t,2.4,.48)*.59+.41*sm(t,2.98,.21),a=sm(t,2.38,.21),size=3.58;
-   fade(a*(1-sm(t,4.54,.41)),()=>{
-    each((sg,k)=>ribbon(t,sg,k,1,850,-10,15,1.34));
-    seal(X,405,144+54*sm(f,0,.59),t,A);
-    if(f>0){let lift=sm(f,.03,.48),gy=406-165*lift;
-     glow(X,gy,221,191,G,.56);wings(X,gy,lift,t);gem(X,gy,49*lift,t);
-     if(lift>0)sun(X,gy,18*lift,t);
-     for(let i=0;i<21;i++){
-      const v=cap(f*.9-rnd(i)*.56),b=2.4*i+.68*v,d=74+v*183;
-      if(v>0)glint(X+C(b)*d,gy+S(b)*d,(6+4*rnd(i))*S(P*v),i%2?G:W,t+i)
-     }
-     burst(X,406,f/.89,G,356)
+  const pull=sm(t,4.45,.55),rise=sm(t,5.79,.67),y=406-89*pull+274*rise;
+  if(t>=3.42&&pull===0)mons.forEach(m=>m.style.opacity=0);
+  if(t>3.12&&world<.36){
+   const near=sm(t,3.14,.47)*.58+.42*sm(t,3.79,.25),a=sm(t,3.12,.22),size=3.58;
+   fade(a*(1-sm(t,5.74,.45)),()=>{
+    seal(X,405,139+59*sm(f,0,.53),t,B);
+    each((sg,k,i)=>{
+     ribbon(t,sg,k,1,850,-10,13,1.21);
+     phrase(406+sg*(108+32*C(t*4)),t,sg,k,.71,sg*127);
+     const x=X+sg*(size*9+171*(1-near)),yy=406+sg*(5+91*(1-near));
+     if(f<0)chorus.aura(c,id,x,yy,68,t,i,1)
+    });
+    if(f>=0){
+     wave(X,406,f,G,281);
+     glow(X,406,212,128,G,.62*(1-sm(f,0,.47)));
+     shower(X,406,f,16,98,335,1.61,1.33,.85);
+     shower(X,406,f-.196,17,50,277,1.41,1.18,.96);
     }
    });
    if(pull<1)fade(a*(1-sm(pull,.4,.6)),()=>{
     each((sg,k,i)=>{
      const x=X+sg*(size*9+171*(1-near)),yy=406+sg*(5+91*(1-near));
      for(let [col,w]of [[ink,64],[G,55],[k,47],[W,16]])ray(X+sg*295,508,x,yy,col,w);
-     glow(x,yy,122,108,k,.5);hand(i,x,yy,sg*(.09+.47*(1-near)),near,size,c);
+     glow(x,yy,102,94,k,.42);hand(i,x,yy,sg*(.09+.47*(1-near)),near,size,c)
     })
-   });
+   })
   }
-  if(t>=4.58){
-   const u=t-4.58;
+  if(world>=0){
+   // Ease into the closing tableau while the last notes are still in flight.
+   let u=world<2.35?world:2.35+.265*(1-M.exp(-(world-2.35)/.265));
    fade(sm(u,0,.33),()=>scene(u,t))
   }
-  if(pull>0)fade(sm(pull,0,.52),()=>joined(t,y,1.04-.11*rise,99+144*(1-pull),sm(pull,0,.62)));
-  if(t>=4.03&&t<5.11)title(565,sm(t,4.03,.14)*(1-sm(t,4.57,.39)));
-  if(t>=5.05)fade(sm(t,5.05,.21),()=>{
+  if(pull>0){
+   const d=99+144*(1-pull);
+   fade(sm(pull,0,.52),()=>{
+    each((sg,k,i)=>{
+     let px=X+sg*d,py=y+30;
+     for(const [beat,n,r] of [[5.07,29,179],[6.72+.44*i,18,128],[8.14,33,196]]){
+      wave(px,py,t-beat,k,r*.76);
+      shower(px,py,t-beat,i+Math.round(beat*10),n,r,1.05,.96)
+     }
+    });
+    joined(t,y,1.04-.11*rise, d,sm(pull,0,.62))
+   })
+  }
+  if(t>=5.09&&t<6.22)title(551,sm(t,5.09,.13)*(1-sm(t,5.75,.42)));
+  if(t>=6.22)fade(sm(t,6.22,.24),()=>{
+   box(grad(668,755,ink+'00',ink+'c9',ink),0,668,390,176);
    c.textAlign='center';c.textBaseline='middle';c.fillStyle=W;
    c.font='800 16px "Hiragino Sans",sans-serif';c.fillText([...fx.read].join(' '),X,737,310);
    c.font='900 38px "Hiragino Sans",sans-serif';c.fillStyle=G;c.fillText(fx.word,X,780)

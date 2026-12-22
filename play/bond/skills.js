@@ -149,7 +149,7 @@ function stopCall(){
 function hush(){stopCall();if(speaker){speaker.pause();speaker=null}}
 function speak(key){
  hush();if(!soundOn||document.hidden)return;
- try{speaker=new Audio('bond/sound/'+key+'.mp3');speaker.volume=/^(m[0-9]+|phoenix)$/.test(key)?.61:.87;speaker.play().catch(()=>{})}catch{}
+ try{speaker=new Audio('bond/sound/'+key+'.mp3'+(key[0]==='f'&&KizunaArt.chorus.has(key.slice(1))?'?v=20261222-notes':''));speaker.volume=/^(m[0-9]+|phoenix)$/.test(key)?.61:.87;speaker.play().catch(()=>{})}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 function ensure(){
@@ -243,7 +243,7 @@ function prepare(w){
  if(!id||drawers[id])return Promise.resolve();
  if(!scripts.has(id)){
   const request=new Promise(done=>{
-   const tag=document.createElement('script');tag.src='bond/moves/'+id+'.js?v=20261221';
+   const tag=document.createElement('script');tag.src='bond/moves/'+id+'.js?v='+(KizunaArt.chorus.has(id)?'20261222-notes':'20261221');
    tag.onload=()=>{if(!drawers[id])scripts.delete(id);done()};tag.onerror=()=>{scripts.delete(id);done()};document.head.append(tag)
   });
   scripts.set(id,request)
@@ -417,10 +417,11 @@ function play(s,a,rank,point,lead,done){
  film={battle:isBattle,abort:()=>finish(false),end:()=>finish(true)};
  skip.onclick=()=>finish(true);
  if(fx){fx.partner=true;fx.rare=rank===1&&a.w==='花火'}
- const end=four?7.68:dual?4.82:fx.rare?5.42:4.22;
+ const musical=four&&KizunaArt.chorus.has(four.id);
+ const end=musical?KizunaArt.chorus.end:four?7.68:dual?4.82:fx.rare?5.42:4.22;
  const begin=()=>{
   if(!running||ready)return;ready=true;
-  if(four&&drawers[four.id])cut=mount(root,four,(ctx,t)=>rays(ctx,t-3.245,195,406,tones,'hands'));
+  if(four&&drawers[four.id])cut=mount(root,four,musical?null:(ctx,t)=>rays(ctx,t-3.245,195,406,tones,'hands'));
   else if(four){
    const note=document.createElement('span');note.className='kb-caption';note.textContent='通信できないため 短い演出で あそぶよ';root.append(note)
   }
@@ -481,7 +482,7 @@ function play(s,a,rank,point,lead,done){
    if(!early&&lead&&t>=1.12&&!actorGone){actorGone=true;lead.stop()}
    if(!early&&t<1.5){c.save();halo(195,315,172,'#ffc048',Math.exp(-(((t-.87)*6)**2)));c.restore()}
    if(four){
-    if(t>1.02&&cut)cut.draw(Math.min(7.15,Math.max(1.45,t+.075)));
+    if(t>1.02&&cut)cut.draw(musical?t:Math.min(7.15,Math.max(1.45,t+.075)));
     if((!cut&&t>1.02)||(!lead&&t<=1.02)){
      c.fillStyle='#ffef9d';c.font='bold 50px sans-serif';c.textAlign='center';c.fillText(four.pair.join(' ＋ '),195,325);
      c.fillStyle='white';c.font='bold 24px sans-serif';c.fillText(a.y,195,377);
@@ -504,6 +505,8 @@ function play(s,a,rank,point,lead,done){
     const cy=lead?(root.kbY||320)+59:400;
     rays(c,t-.8,90,cy,tones,'pair');
     rays(c,t-.8,300,cy,tones,'pair')
+   }else if(musical){
+    if(t<1.04)KizunaArt.chorus.spray(c,four.id,195,315,t-.695,3,52,193,.72,1.1)
    }else if(!four||t<1.03)rays(c,t-.8,195,315,tones,four?'lead':'fusion');
    if(rank%2&&t>1){
     c.save();c.strokeStyle='#ffe377';c.lineWidth=3;c.shadowColor='#ffb300';c.shadowBlur=10;
