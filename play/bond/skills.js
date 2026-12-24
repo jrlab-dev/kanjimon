@@ -243,7 +243,7 @@ function prepare(w){
  if(!id||drawers[id])return Promise.resolve();
  if(!scripts.has(id)){
   const request=new Promise(done=>{
-   const tag=document.createElement('script');tag.src='bond/moves/'+id+'.js?v='+(KizunaArt.chorus.has(id)?'20261222-notes':'20261221');
+   const tag=document.createElement('script');tag.src='bond/moves/'+id+'.js?v='+(KizunaArt.chorus.has(id)?'20261224-lift':'20261221');
    tag.onload=()=>{if(!drawers[id])scripts.delete(id);done()};tag.onerror=()=>{scripts.delete(id);done()};document.head.append(tag)
   });
   scripts.set(id,request)

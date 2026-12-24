@@ -73,16 +73,64 @@ Kizuna.drawers["33"]=function jointCut(root,mons,fx,hand){
  }
  mons.forEach((m,i)=>{m.style.zIndex=501;m.style.color=i?voiceR:voiceL;m.style.setProperty('--shine',i?B:A)});
  function actor(i,x,y,s,r,a=1){let m=mons[i].style;m.left=x+'px';m.top=y+'px';m.opacity=cap(a);m.transform='translate(-50%,-50%) rotate('+r+'rad) scale('+s+')'}
- function joined(t,y,sz,d,a){
-  each((sg,k,i)=>{
-   let xx=X+sg*d,yy=y+30+S(5*t+i)*3;
-   for(let [col,w] of [[ink,18],[G,14],[k,10],[W,4]]){
-    c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(X+sg*43,y+48,X+sg*8,y);c.lineWidth=w;c.strokeStyle=col;c.stroke()
+ // 4.04秒で低く握り、二人で一度沈み込んでから、読み声に合わせて掲げる。
+ function duet(t){
+  const f=t-4.04,enter=sm(t,3.23,.32),reach=sm(t,3.43,.61);
+  const dip=sm(f,.02,.21),lift=sm(f,.23,.80),settle=sm(f,1.03,.24),end=sm(t,5.79,.67);
+  const d=125-39*lift+13*end,body=371+18*dip-50*lift+8*settle+274*end;
+  const h=481+35*reach+14*dip-310*lift+13*settle+358*end;
+  const size=1.68+.23*dip-.42*lift-.49*end;
+  const gap=76*(1-reach),spread=9*size+gap;
+  const theta=.44*(1-lift)-.48*lift+.56*end;
+  const pulse=quiet?0:sm(f,0,.09)*(1-sm(f,.09,.16));
+  if(t<6.20)fade(enter*(1-sm(t,5.74,.45)),()=>{
+   seal(X,403-85*lift,147+49*lift,t,B);
+   each((sg,k,i)=>{
+    ribbon(t,sg,k,1,850,-10,13,1.21);
+    phrase(406+sg*(140+32*C(t*4)),t,sg,k,.71,sg*127);
+    if(f<0)chorus.aura(c,id,X+sg*spread,h,50,t,i,.85)
+   });
+   wave(X,516,f,G,194);
+   shower(X,516,f,16,52,233,1.22,1.07,1);
+   if(!quiet&&lift>0&&settle<1){
+    for(let i=1;i<=10;i++){
+     const v=sm(f-i*.027,.23,.80);
+     if(v<=0)continue;
+     const y=530-310*v;
+     each((sg,k)=>glow(X+sg*(14+11*S(9*v)),y,32,39,k,.26*(1-i/11)*(1-settle)))
+    }
    }
-   actor(i,xx,yy,sz,.04*sg,a)
+   wave(X,220,f-1.03,G,283);
+   shower(X,220,f-1.03,17,96,301,1.45,1.28,.93)
   });
-  each((sg,k,i)=>hand(i,X+sg*9,y+sg*1.6,.08*sg,1,1,c));
-  glow(X,y,42,33,G,.78)
+  fade(enter,()=>{
+   each((sg,k,i)=>{
+    const x=X+sg*d,y=body+3*S(5*t+i);
+    for(const [beat,n,r] of [[5.07,29,179],[6.72+.44*i,18,128],[8.14,33,196]]){
+     wave(x,y,t-beat,k,r*.76);
+     shower(x,y,t-beat,i+Math.round(beat*10),n,r,1.05,.96)
+    }
+    const wrist=X+sg*(spread+13*size*C(theta)),wy=h-13*size*S(theta);
+    const elbow=X+sg*(d*.54+gap*.46+13*(1-lift));
+    for(const [col,w]of [[ink,19],[G,15],[k,11],[W,4]]){
+     c.beginPath();c.moveTo(x,y+10);c.quadraticCurveTo(elbow,(y+wy)/2+34-12*end,wrist,wy);
+     c.lineWidth=w;c.strokeStyle=col;c.stroke()
+    }
+    actor(i,x,y,.89+.13*lift-.09*end,-sg*(.105*(1-lift)-.04*lift),enter)
+   });
+   glow(X,h,74+46*pulse,60+28*pulse,G,.55+.33*pulse);
+   each((sg,k,i)=>hand(i,X+sg*spread,h+sg*1.6*size,-sg*theta,reach,size,c));
+   // 左の親指が相手の手に重なり、反対の指が下から回り込む。
+   const lock=sm(f,-.055,.135);
+   fade(lock,()=>at(X,h,-.13+.17*lift,size,()=>{
+    const glove=grad(-12,9,W,'#fff7de','#e2c5d7'),outline='#392043';
+    at(-9,-4,-.52*(1-lock),1,()=>{
+     shape('M-3 -1 Q1 -9 8 -8 L14 -6 Q19 -3 15 0 Q13 2 8 0 L5 2',glove,outline,1.8)
+    });
+    shape('M-9 9 Q-11 4 -7 4 Q-6 2 -3 4 L1 8 Q3 11 0 12 Q-1 14 -5 12 Z',glove,outline,1.55);
+    ray(-6,5,-3,8,'#b18489',1)
+   }))
+  })
  }
   function charm(x,y,r){
   at(x,y,0,r/25,()=>{
@@ -171,11 +219,11 @@ Kizuna.drawers["33"]=function jointCut(root,mons,fx,hand){
   fade(.68*(1-v),()=>{oval(x,y,18+v*r,18+v*r,null,W,1+5*(1-v));oval(x,y,18+v*r*.83,18+v*r*.83,null,k,2)})
  }
  function draw(t){
-  const f=t-4.04,world=t-5.84;
+  const world=t-5.84;
   c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,390,844);c.lineCap='round';c.lineJoin='round';
   skyfield(t);
-  if(t<3.42){
-   const away=sm(t,3.12,.3);
+  if(t<3.23){
+   const away=sm(t,3.04,.19);
    fade(1-away,()=>{
     each((sg,k,i)=>{
      const v=sm(t,2.14,.29),b=i?v:1-v,u=t-1.27-1.06*i;
@@ -193,51 +241,12 @@ Kizuna.drawers["33"]=function jointCut(root,mons,fx,hand){
     at(195,410,-.16,1,()=>{ray(-240,0,240,0,W,3);ray(-240,0,240,0,G,1.5)})
    })
   }
-  const pull=sm(t,4.45,.55),rise=sm(t,5.79,.67),y=406-89*pull+274*rise;
-  if(t>=3.42&&pull===0)mons.forEach(m=>m.style.opacity=0);
-  if(t>3.12&&world<.36){
-   const near=sm(t,3.14,.47)*.58+.42*sm(t,3.79,.25),a=sm(t,3.12,.22),size=3.58;
-   fade(a*(1-sm(t,5.74,.45)),()=>{
-    seal(X,405,139+59*sm(f,0,.53),t,B);
-    each((sg,k,i)=>{
-     ribbon(t,sg,k,1,850,-10,13,1.21);
-     phrase(406+sg*(108+32*C(t*4)),t,sg,k,.71,sg*127);
-     const x=X+sg*(size*9+171*(1-near)),yy=406+sg*(5+91*(1-near));
-     if(f<0)chorus.aura(c,id,x,yy,68,t,i,1)
-    });
-    if(f>=0){
-     wave(X,406,f,G,281);
-     glow(X,406,212,128,G,.62*(1-sm(f,0,.47)));
-     shower(X,406,f,16,98,335,1.61,1.33,.85);
-     shower(X,406,f-.196,17,50,277,1.41,1.18,.96);
-    }
-   });
-   if(pull<1)fade(a*(1-sm(pull,.4,.6)),()=>{
-    each((sg,k,i)=>{
-     const x=X+sg*(size*9+171*(1-near)),yy=406+sg*(5+91*(1-near));
-     for(let [col,w]of [[ink,64],[G,55],[k,47],[W,16]])ray(X+sg*295,508,x,yy,col,w);
-     glow(x,yy,102,94,k,.42);hand(i,x,yy,sg*(.09+.47*(1-near)),near,size,c)
-    })
-   })
-  }
   if(world>=0){
    // Ease into the closing tableau while the last notes are still in flight.
    let u=world<2.35?world:2.35+.265*(1-M.exp(-(world-2.35)/.265));
    fade(sm(u,0,.33),()=>scene(u,t))
   }
-  if(pull>0){
-   const d=99+144*(1-pull);
-   fade(sm(pull,0,.52),()=>{
-    each((sg,k,i)=>{
-     let px=X+sg*d,py=y+30;
-     for(const [beat,n,r] of [[5.07,29,179],[6.72+.44*i,18,128],[8.14,33,196]]){
-      wave(px,py,t-beat,k,r*.76);
-      shower(px,py,t-beat,i+Math.round(beat*10),n,r,1.05,.96)
-     }
-    });
-    joined(t,y,1.04-.11*rise, d,sm(pull,0,.62))
-   })
-  }
+  if(t>=3.23)duet(t);
   if(t>=5.09&&t<6.22)title(551,sm(t,5.09,.13)*(1-sm(t,5.75,.42)));
   if(t>=6.22)fade(sm(t,6.22,.24),()=>{
    box(grad(668,755,ink+'00',ink+'c9',ink),0,668,390,176);
