@@ -235,6 +235,7 @@
     box-shadow:0 8px 24px rgba(32,107,160,.3);margin-bottom:20px;
     display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
   .title-art{flex:none;width:100%;aspect-ratio:3/2;margin-top:10px;
+    max-height:max(120px,calc(100dvh - 430px));   /* 低い画面では絵を縮めて、下のはじめるボタンまで見せる */
     background:center/cover no-repeat}   /* 2026-12-05：絵は pickRandomTitleHero が入れる（ここに既定の絵を書くと、使わない絵まで読んでいた） */
   .title-hero h1{font-size:2.35rem;font-weight:900;line-height:1.05;letter-spacing:1px}
   .title-hero h1 .c1{color:#ff7a7a}
@@ -257,6 +258,7 @@
   .get-count .big{font-size:1.6rem;color:var(--red)}
   .title-btns{display:flex;flex-direction:column;gap:14px}
   .title-btns .btn{font-size:1.25rem;padding:18px}
+  .title-start{margin-bottom:20px}   /* はじめるボタンは絵のすぐ下。低い画面でも最初から見える位置に置く */
 
   /* ===== ステージ選択 ===== */
   .screen-h{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -4025,6 +4027,10 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
       <div class="title-art" aria-hidden="true"></div>
       <div class="sub">よんで、かいて。かんじもんを なかまに しよう！</div>
     </div>
+    <div class="title-btns title-start">
+      <button id="fieldStartBtn" class="btn btn-primary" style="font-size:1.45rem;padding:22px;line-height:1.25" onclick="goField()">フィールドで あそぶ</button>
+      <button class="btn btn-primary" id="amamiContinueBtn" style="display:none;background:linear-gradient(135deg,#0ea5e9,#0369a1)" onclick="startAmamiContinuation()">アマミの つづき</button>
+    </div>
     <div class="get-count" id="titleCount"></div>
     <div class="ngplus-title">
       <p id="ngplusCycle" aria-live="polite"></p>
@@ -4043,9 +4049,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 
     <button class="hero-change-btn" id="heroChangeBtn" onclick="openHeroSelectFromTitle()" style="display:none">しゅじんこうを かえる</button>
     <div class="title-btns">
-      <button class="btn btn-primary" id="amamiContinueBtn" style="display:none;background:linear-gradient(135deg,#0ea5e9,#0369a1)" onclick="startAmamiContinuation()">アマミの つづき</button>
       <button class="btn btn-primary" id="amamiEndingReviewBtn" style="display:none;background:linear-gradient(135deg,#d97706,#9a3412)" onclick="reviewAmamiEnding()">あたらしい けつまつを みる</button>
-      <button class="btn btn-primary" style="font-size:1.45rem;padding:22px;line-height:1.25" onclick="goField()">フィールドで あそぶ</button>
       <button class="btn btn-yellow" onclick="goStages()">クイックバトル</button>
       <button class="btn btn-ghost" onclick="goZukan()">ずかん</button>
       <button class="btn btn-ghost" onclick="openPartyEdit()">てもち</button>
@@ -14594,6 +14598,8 @@ function updateTitle(){
   // 第5.5弾：しゅじんこう切替ボタンは女の子画像があるときだけ（§2/§4）
   const hcb=$('heroChangeBtn');
   if(hcb) hcb.style.display = heroSelectAvailable() ? '' : 'none';
+  // 英語版は訳した文字（Explore）のまま使う
+  if(!window.KanjimonGameI18n?.active) $('fieldStartBtn').textContent=needsInitialOpening()?'フィールドで あそぶ':'つづきから あそぶ';
   const acb=$('amamiContinueBtn');
   if(acb){
     const canContinue=amamiArrivalSeen&&(!amamiFinal.episode12.done||amamiFinal.story?.phase!=='done');
