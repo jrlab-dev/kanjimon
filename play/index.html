@@ -3716,6 +3716,11 @@
   #evText{color:#fff;font-size:19px;line-height:1.65;font-weight:700;letter-spacing:.01em}
   /* イージーが喋るときだけ文字色を変える */
   #evText.ev-easy{color:#ffcf9a}
+  #evDialogueSkip{position:absolute;right:9px;top:2px;z-index:5;pointer-events:auto;
+    font:700 13px/1.2 sans-serif;color:white;background:#12354aeb;border:1px solid #ffffff94;
+    border-radius:18px;padding:6px 13px;min-height:32px;cursor:pointer;touch-action:manipulation}
+  #evOverlay #evDialogueSkip{top:-42px;right:0}
+  #evDialogueSkip[hidden]{display:none}
   #evNext{position:absolute;right:14px;bottom:8px;color:#fff;opacity:.75;font-size:13px;
     animation:evBob 1s ease-in-out infinite}
   @keyframes evBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
@@ -3999,7 +4004,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261221-tablet"></script>
+<script src="new-game-plus/core.js?v=20261226-sen"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
@@ -4914,7 +4919,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   <div id="evVeil"></div>
   <img id="evLeft" class="ev-chara hide" alt="">
   <img id="evRight" class="ev-chara hide" alt="">
-  <div id="evBox"><div id="evText"></div><div id="evNext">▼</div></div>
+  <div id="evBox"><div id="evText"></div><div id="evNext">▼</div><button id="evDialogueSkip" type="button" hidden onclick="event.stopPropagation();skipEasyDialogue()">▶ とばす</button></div>
 </div>
 
 <!-- 弾NM-1：なまえと せいべつを きめる（オープニングのあと・セーブが無い初回だけ1回出す）。
@@ -12656,6 +12661,19 @@ let coins=200;                     // コイン（整数0以上・上限なし�
 let items={genkidama:0,fue:0};     // どうぐ所持数（整数0以上・旧セーブ0）
 let unlocked=1;         // 開放済みの最大ステージ番号
 let cleared=new Set();  // クリア済みステージ（順番シャッフル判定用）
+let partnerReachedSen=false;
+const partnerForms=[PARTNER_IDX,IDX['十'],IDX['百']];
+function retiredPartnerForm(i){
+  return partnerReachedSen && partnerForms.includes(i);
+}
+function restorePartnerProgress(d){
+  if(typeof d.partnerReachedSen==='boolean') return d.partnerReachedSen;
+  // 旧記録では千の捕獲だけで判定せず、進化前後の育成履歴も照合する。
+  return partnerForms.every(i=>{
+    const {lv,to}=EVO[i];
+    return levelOf(i)>=lv && levelOf(to)>=lv;
+  });
+}
 let levels={};          // インデックス→レベル(1-9)
 let party=[];           // てもち（Kインデックス配列・最大4）
 let soundOn=true;       // 効果音ON/OFF
@@ -12964,7 +12982,7 @@ function prepareNewCompanion(idx){
 function getSaveData(){
   return {
       caught:[...caught],bodies:[...bodies],unlocked:unlocked,cleared:[...cleared],
-      levels:levels,party:party,sound:soundOn,tut:partyTutorialDone,
+      partnerReachedSen,levels:levels,party:party,sound:soundOn,tut:partyTutorialDone,
       bondTablet,bondGauge,bondLearned:[...bondLearned],bondReview:[...bondReview],
       jukugo:[...jukugo],shiny:[...shiny],difficulty:normalizeDifficulty(difficulty),difficultyVersion:2,
       writingState:writingState,
@@ -13081,6 +13099,7 @@ function load(){
         if(lv>=1&&lv<=cap) levels[k]=lv;
       }
     }
+    partnerReachedSen=restorePartnerProgress(d);
     // てもち
     party=[];
     if(Array.isArray(d.party)) party=d.party.filter(i=>Number.isInteger(i)&&i>=0&&i<K.length&&caught.has(i)).slice(0,4);
@@ -16899,7 +16918,7 @@ function autoPartyFix(){
   if(!autoPick || battleMode!=='party' || enemyIdx==null) return null;
   if(isJukugoBoss || isTwinBoss) return null;          // ボス専用フローは対象外（既存の作法に合わせる）
   if(party.length<4) return null;                       // 空きがあるときは autoJoinParty の役目
-  const cand=[...caught].filter(i=>!party.includes(i) && genkiOf(i)>GENKI_TIRED);
+  const cand=[...caught].filter(i=>!retiredPartnerForm(i) && !party.includes(i) && genkiOf(i)>GENKI_TIRED);
   if(!cand.length) return null;
   /* いま外したい子（＝いちばんスコアが大きい） */
   let out=null, outScore=-Infinity;
@@ -17598,6 +17617,7 @@ function lvCapNoticeFor(att){
   return '『<span class="yomi">'+K[att].c+'</span>』は Lv'+cap+'で いっぱい！<br><span class="meaning">'+g+'ねんせいの ちいきでは Lv'+cap+' まで。'+(g+1)+'ねんせいの ちいきで もっと つよく なれるよ</span>';
 }
 function planLevelUp(att,opts){
+  const e=retiredPartnerForm(att) ? null : EVO[att];
   const oldLv=levelOf(att);
   const cap=trainingCapOfZone(curStage);   // ★弾LV-1：いまのゾーンの学年上限
   if(oldLv>=cap){
@@ -17606,9 +17626,9 @@ function planLevelUp(att,opts){
     // 手直し(7/18)§3・案A：上限でも進化条件を満たしていれば進化のみ行う（Lvはcapのまま）
     // 手直し(7/18朝)：進化先がすでにてもちにいる場合は発火しない（party[pi]=toで同じ字が
     // てもちに2体並ぶ破綻と、進化演出の繰り返し再生を防ぐガード。下の通常進化にも同じガード）
-    const e=EVO[att];
     if(opts?.deferEvolution || !(e && e.lv<=cap) || party.includes(e.to)) return null;   // 進化なし＝従来どおり何も起きない
     const to=e.to;
+    if(to===IDX['千']) partnerReachedSen=true;
     levels[to]=Math.max(levelOf(to), oldLv);      // §2の下げ防止を適用
     genki[to]=genkiMaxOf(to); delete genki[att];
     const pi=party.indexOf(att);
@@ -17620,9 +17640,9 @@ function planLevelUp(att,opts){
   }
   const newLv=oldLv+1;
   levels[att]=newLv;
-  const e=EVO[att];
   if(!opts?.deferEvolution && e && newLv>=e.lv && !party.includes(e.to)){
     const to=e.to;
+    if(to===IDX['千']) partnerReachedSen=true;
     levels[to]=Math.max(levelOf(to), newLv);   // Lv引き継ぎ（ただし育成済みの進化先は下げない・手直し7/18§2）
     genki[to]=genkiMaxOf(to); delete genki[att];   // 弾3-11§9：しんか時はげんき満タンで新しい字に引き継ぐ
     const pi=party.indexOf(att);
@@ -33981,9 +34001,24 @@ window.addEventListener('resize',layoutHakata91);
 function layoutDazaifu92(){if($('evOverlay').classList.contains('dazaifu92'))$('evOverlay').style.setProperty('--dz-box',$('evBox').getBoundingClientRect().height+'px');}
 window.addEventListener('resize',layoutDazaifu92);
 
+function skipEasyDialogue(){
+  if(!evActive || evSeq!==fieldSeq || $('evDialogueSkip').hidden ||
+     window.UdonStory?.busy() || window.GradeFourStory?.busy() || window.IzumoLearning?.busy()) return;
+  $('evDialogueSkip').hidden=true;
+  // 会話だけを送る。学習・移動・カットシーンは通常の入口から開始する。
+  window.KanjimonGameI18n?.clearStory($('evBox'));
+  stopBattleHakaseVoice();
+  while(evStep+1<evScript.length){
+    const line=evScript[evStep+1];
+    if(line.camera || line.scene || !line.who)break;
+    evStep++;
+  }
+  evAdvance();
+}
 function evAdvance(){
   if(!evActive || window.UdonStory?.busy() || window.GradeFourStory?.busy() || window.IzumoLearning?.busy()) return;
   if(window.KanjimonGameI18n?.advanceStory($('evBox')))return;
+  $('evDialogueSkip').hidden=true;
   evStep++;
   if(evStep>=evScript.length){ evFinish(); return; }
   const s=evScript[evStep];
@@ -34063,6 +34098,9 @@ function evAdvance(){
      　★イベントシーン（格上・全画面）ではなく、立ち絵の後ろに絵と人を出す使い方。 */
   if(s.near)    EvCutScene.near(s.near);
   if(s.kidsRun) EvCutScene.nearKids(s.near || null);
+  const skipButton=$('evDialogueSkip');
+  skipButton.hidden=!evScript.some(line=>line.who==='easy');
+  skipButton.textContent=window.KanjimonGameI18n?.active?'▶ Skip':'▶ とばす';
   $('evText').innerHTML=talkText(s.text,evZone);
   window.GradeOneStory?.eventLine(evStep,s);
   window.UtsunomiyaStory?.eventLine(evStep,s);
