@@ -1275,8 +1275,10 @@
      空・遠くの島・海・中間の島・近くの島を別々の絵にして、**動く速さを変える**（奥ほど遅い）。
      各層は画面（#fieldWrap）に対する割合で位置と高さを決め、横は repeat-x で無限に続く。
      動かすのは transform だけ（レイアウトを触らないので軽い）。定義＝ZONE_PARALLAX_LAYERS。 */
+  /* 2026-11-10：z-index:0 を明示。無いと、will-change 付きの層（近くの島など）が、後ろにあるはずなのに
+     グリッド内の部品（しまなみの吊り橋ケーブル z1）より手前に描かれることがあった（実画面で島がケーブルを隠した）。 */
   .field-parallax-layers{display:none;position:absolute;left:0;top:0;width:100%;height:100%;
-    overflow:hidden;pointer-events:none}
+    overflow:hidden;pointer-events:none;z-index:0}
   .field-parallax-layers.show{display:block}
   .field-parallax-layer{position:absolute;left:0;width:100%;pointer-events:none;
     background-repeat:repeat-x;background-position:0 0;will-change:transform}
@@ -1296,6 +1298,17 @@
        画面の外を切るのは親の .field-parallax-layers の役目。 */
   .field-parallax-boat{position:absolute;left:0;width:100%;pointer-events:none;
     will-change:transform}
+  /* 2026-11-10：物語で「船が 出たよ」と言うまでは船を出さない（ZONE_BOAT_AFTER_OUT）。 */
+  .field-parallax-boat.boat-wait{display:none}
+  /* 2026-11-10：地面に生えている層（すみだがわの手前の桜）。
+     画面ではなく **グリッド（マス目）の中** に置く＝土手と同じ物差し。
+     主人公が上下に歩いても、はじまりの引きの場面でも、画面の形が変わっても、根元が土手から離れない。
+     土手(.bridge-road z5)のすぐ奥(z4)。定義＝ZONE_GROUND_LAYERS。 */
+  .ground-layer{position:absolute;left:0;top:calc(var(--gt)*var(--tile));
+    width:100%;height:calc(var(--gh)*var(--tile));
+    background-repeat:repeat-x;background-size:auto 100%;background-position:0 0;
+    pointer-events:none;z-index:4;
+    transition:background-position-x var(--step-ms,140ms) linear}
   /* ⚠️2026-08-16：はじめ width:72% にしたら、船の右はしが垂直にスパッと切れた（作者の実機指摘）。
        原因＝箱の形（1.76:1）と絵の形（4.63:1）が違うのに overflow:hidden で切っていたこと。
        → 箱の形を絵の形に合わせる（aspect-ratio）。高さが決まれば幅は自動で決まる。
@@ -1654,6 +1667,11 @@
     padding:10px 18px 10px 10px;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;
     box-sizing:border-box;
     animation:hakaseTalkIn .22s ease forwards}
+  /* 声が終わって静かになっても待たせないよう、押せば次へ進めることを見せる。
+     場面つきの会話（#fieldWrap の直下でない枠）は自分の「つづく」を持っているので、ここでは出さない。英語版は Next ボタンがある。 */
+  html:not(.game-english) #fieldWrap>.hakase-talk{padding-bottom:30px}
+  html:not(.game-english) #fieldWrap>.hakase-talk::after{content:'▼ つぎへ';position:absolute;right:14px;bottom:6px;
+    color:#ffe1a2;font-size:.9rem;font-weight:900;line-height:1.2;animation:evBob 1s ease-in-out infinite}
   @keyframes hakaseTalkIn{0%{opacity:0;transform:translateY(8px) scale(.94)}
     100%{opacity:1;transform:translateY(0) scale(1)}}
   /* 手直し はかせ顔クロノトリガー化：顔はウィンドウ幅基準のclamp()で決める固定サイズ（align-self:stretch等でウィンドウの実高さに追従させない＝
@@ -3949,7 +3967,7 @@ body:has(#screen-battle.active.battle-responsive) #app{height:100dvh;overflow-y:
 #screen-battle.tate.battle-responsive[id="screen-battle"]:has(.hero-back.victory-pop) .pbtn.pfield .pfuda{padding-left:var(--battle-label-padding,3px);padding-right:var(--battle-label-padding,3px)}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .hero-back{left:-15px;bottom:auto;top:var(--battle-hero-top,0px);pointer-events:none}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .hero-back img{height:var(--battle-hero-height,288px);transform-origin:bottom left}
-#screen-battle.tate.battle-responsive[id="screen-battle"] .genki-item-btn{position:absolute;left:8px;bottom:0;min-width:44px;min-height:44px}
+#screen-battle.tate.battle-responsive[id="screen-battle"] .genki-item-btn{position:absolute;left:var(--battle-item-left,8px);padding-left:var(--battle-item-pad,10px);padding-right:var(--battle-item-pad,10px);bottom:var(--battle-item-bottom,0px);min-width:44px;min-height:44px}
 #screen-battle.battle-responsive .ink-run{padding:2px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #screen-battle.battle-responsive #bMsg .ink-run{background:rgba(255,255,255,.8833333333333333);border-radius:4px}
 #screen-battle.battle-responsive #bOptions .ink-run{display:inline-block;box-sizing:border-box;max-width:100%;text-align:center;background:white;border-radius:4px;margin:0}
@@ -26602,7 +26620,7 @@ const ZONE_FINE_PASS={
     "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
   ]},
 };
-const ZONE_FULLART=["zone1-v2.webp", "zone2-v2.webp", "zone3-bank-v2.webp", "zone4-v2.webp", "zone5-v2.webp", "zone6-v2.webp", "zone7-v2.webp", "zone8-v2.webp", "zone9.webp", "zone10.webp", "zone11.webp", "zone12.webp", "zone13.webp", "zone14.webp", "zone15.webp", "zone16.webp", "zone17.webp", "zone18.webp", "zone19.webp", "zone20.webp", "zone21.webp", "zone22.webp", "zone23.webp", "zone24.webp", "zone25.webp", "zone26-v2.webp", "zone27-v2.webp", "zone28-v2.webp", "zone29-v2.webp", "zone30-v2.webp", "zone31-v2.webp", "zone32-v2.webp", "zone33-v2.webp", "zone34-v2.webp", "zone35-v2.webp", "zone36-v2.webp", "zone37-v2.webp", "zone38-v2.webp", "zone39-v2.webp", "zone40-v2.webp", "zone41-road.webp", "zone42-field-20260922.webp", "zone43-field-20260922.webp", "zone44-field-20260922.webp", "zone45-field-20260922.webp", "zone46-field-20260922.webp", "zone47-field-20260922.webp", "zone48-field-20260922.webp", "zone49-field-20260922.webp", "zone50-field-20260922.webp", "zone51-field-20260922.webp", "zone52-fuji-v4.png", "zone53-field-20260922.webp", "zone54-field-20260922.webp", "zone55-field-20260922.webp", "zone56-field-20260922.webp", "zone57-field-20260922.webp", "zone58-field-20260922.webp", "zone59-field-20260922.webp", "zone60-field-20260922.webp", "zone61-field-20260922.webp", "zone62-field-20260922.webp", "zone63-nagoya-v4.png", "zone64-field-20260922.webp", "zone65-field-20260922.webp", "zone66-field-20260922.webp", "zone67-field-20260922.webp", "zone68-field-20260922.webp", "zone69-field-20260922.webp", "zone70-field-20260922.webp", "zone71-field-20260922.webp", "zone72-field-20260922.webp", "zone73-field-20260922.webp", "zone74-field-20260922.webp", "zone75-field-20260922.webp", "zone76-tsugaru-harbor-v2.webp", "zone77-field-20260922.webp", "zone78-field-20260922.webp", "zone79-field-20260922.webp", "zone80-field-20260922.webp", "zone81-field-20260922.webp", "zone82-field-20260922.webp", "zone83.webp", "zone84-field-20260922.webp", "zone85-shrine-20260919.webp", "zone86-v3.webp", "zone87-v3.webp", "zone88-v3.webp", "zone89-v3.webp", "zone90-v3.webp", "zone91-river-v2.webp", "zone92-v3.webp", "zone93-v3.webp", "zone94-clinic-stone-v2.webp", "zone95-v3.webp", "zone96-v3.webp", "zone97-v3.webp", "zone98-v3.webp", "zone99-v3.webp", "zone100-v3.webp", "zone101-field-20260922.webp", "zone102-field-20260922.webp"];
+const ZONE_FULLART=["zone1-v2.webp", "zone2-v2.webp", "zone3-bank-v3.webp", "zone4-v2.webp", "zone5-v2.webp", "zone6-v2.webp", "zone7-v2.webp", "zone8-v2.webp", "zone9.webp", "zone10.webp", "zone11.webp", "zone12.webp", "zone13.webp", "zone14.webp", "zone15.webp", "zone16.webp", "zone17.webp", "zone18.webp", "zone19.webp", "zone20.webp", "zone21.webp", "zone22.webp", "zone23.webp", "zone24.webp", "zone25.webp", "zone26-v2.webp", "zone27-v2.webp", "zone28-v2.webp", "zone29-v2.webp", "zone30-v2.webp", "zone31-v2.webp", "zone32-v2.webp", "zone33-v2.webp", "zone34-v2.webp", "zone35-v2.webp", "zone36-v2.webp", "zone37-v2.webp", "zone38-v2.webp", "zone39-v2.webp", "zone40-v2.webp", "zone41-road.webp", "zone42-field-20260922.webp", "zone43-field-20260922.webp", "zone44-field-20260922.webp", "zone45-field-20260922.webp", "zone46-field-20260922.webp", "zone47-field-20260922.webp", "zone48-field-20260922.webp", "zone49-field-20260922.webp", "zone50-field-20260922.webp", "zone51-field-20260922.webp", "zone52-fuji-v4.png", "zone53-field-20260922.webp", "zone54-field-20260922.webp", "zone55-field-20260922.webp", "zone56-field-20260922.webp", "zone57-field-20260922.webp", "zone58-field-20260922.webp", "zone59-field-20260922.webp", "zone60-field-20260922.webp", "zone61-field-20260922.webp", "zone62-field-20260922.webp", "zone63-nagoya-v4.png", "zone64-field-20260922.webp", "zone65-field-20260922.webp", "zone66-field-20260922.webp", "zone67-field-20260922.webp", "zone68-field-20260922.webp", "zone69-field-20260922.webp", "zone70-field-20260922.webp", "zone71-field-20260922.webp", "zone72-field-20260922.webp", "zone73-field-20260922.webp", "zone74-field-20260922.webp", "zone75-field-20260922.webp", "zone76-tsugaru-harbor-v2.webp", "zone77-field-20260922.webp", "zone78-field-20260922.webp", "zone79-field-20260922.webp", "zone80-field-20260922.webp", "zone81-field-20260922.webp", "zone82-field-20260922.webp", "zone83.webp", "zone84-field-20260922.webp", "zone85-shrine-20260919.webp", "zone86-v3.webp", "zone87-v3.webp", "zone88-v3.webp", "zone89-v3.webp", "zone90-v3.webp", "zone91-river-v2.webp", "zone92-v3.webp", "zone93-v3.webp", "zone94-clinic-stone-v2.webp", "zone95-v3.webp", "zone96-v3.webp", "zone97-v3.webp", "zone98-v3.webp", "zone99-v3.webp", "zone100-v3.webp", "zone101-field-20260922.webp", "zone102-field-20260922.webp"];
 /* 弾3-7：パララックス背景を使うゾーンの対応表。ゾーン41以外は未登録＝通常表示のまま */
 const ZONE_PARALLAX_BG={41:'zone41-bg-tile.webp',52:'zone52-panorama.webp'};
 /* 発注_しまなみ海道リアル化(2026-07-21)作業2：0.3→0.18に変更。実測では0.3自体は正確に機能していた
@@ -26652,6 +26670,22 @@ const ZONE_PARALLAX_LAYERS={3:[
   {img:'zone41-mid-islands.webp', top:0.325, h:0.10,  speed:0.21},
   {img:'zone41-near-island.webp', top:0.44,  h:0.16,  speed:0.55},
 ]};
+/* 2026-11-10：手前の桜が、引きの場面では川に浮き、歩く場面では埋まっていた。根元だけが隠れる形にする。
+   手前の桜は画面の割合(top/h)で置いていたが、土手はマス目で置いてあり主人公の上下で動く。
+   物差しが違うので、歩く行・引きの場面・画面の形で 浮いたり埋まったりしていた。
+   → ここに書いた絵は、上の層の表の top/h を使わず、**土手(BRIDGE_ROAD)の上端にくっつけて** 置く。
+     h   ＝絵の高さ（マス）。配置ツールの基準画面(390×728)での 0.29 と同じ大きさ＝4.87マス
+     base＝絵の中で幹の下端がある高さ（zone3-sakura.webp は 724px 中 590px）
+     sink＝幹の下端を土手の上端より何マス下げるか（＝根元だけ隠す量）
+   ★流れる速さ(speed)は上の表の値をそのまま使う（配置ツールで決めた値）。 */
+const ZONE_GROUND_LAYERS={3:{img:'zone3-sakura.webp', h:4.87, base:590/724, sink:0.12,
+  /* 川の絵の下から土手までのすき間をうめる色（＝護岸の石の色）。引きの場面と、いちばん上の行を歩くとき、
+     川の絵が土手まで届かず 下地の白が帯になって見えていた。川の絵(fillUnder)の下端から画面の下まで塗る。 */
+  fillUnder:'zone3-river.webp', fill:'linear-gradient(180deg,#42483c 0,#6f7268 10px,#7d8076 100%)'}};
+/* 2026-11-10：物語と絵を合わせる。すみだがわは「今日は 船が 出ないの」で始まり、
+   クリア後の「……船が 出たよ。」(zt03o2) で終わる。その行が出るまでは川に船を流さない。
+   一度その話を見たあと(outSeen)は、いつ来ても船が流れている。 */
+const ZONE_BOAT_AFTER_OUT={3:'zt03o2'};
 /* 橋の主塔。町の建物と同じ「10＋行番号」の物差しで前後を決める（z）。
    奥の塔=行11（主人公より奥）／手前の塔=行14（主人公より手前＝柱かくれ）。
    dcol/top はマス単位。1枚の絵から切り出した2部品なので、この相対位置を崩さないこと。 */
@@ -26713,7 +26747,7 @@ const BRIDGE_CABLE={41:{dcol:3.55, top:-0.26, h:9.6, sag:0.7, hangers:16, mainW:
      → 上の列も下の列も主人公も、全員が路面の上に立つ。
    ⚠️もとの絵（zone41-road.webp）は消していない。数字を作り直したいときは上の道具を走らせる。 */
 const BRIDGE_ROAD={41:{img:'zone41-road-wide.webp', w:9.49, h:11.6833, top:3.95},
-                    3:{img:'zone3-bank-v2.webp', w:12.75, h:8.5, top:14.0}};   /* ★2026-09-21：刷新後の3:2画像へ縦横比を合わせた */
+                    3:{img:'zone3-bank-v3.webp', w:12.75, h:8.5, top:14.0}};   /* ★2026-09-21：刷新後の3:2画像へ縦横比を合わせた／2026-11-10：v3＝v2の左右端の明るさをそろえて継ぎ目を消した版（大きさ・絵柄は同じ） */
 /* ★2026-08-19（作者のご案）：手前の柵だけを最前面に出す部品。
    　＝かんじモンや主人公が「柵の後ろに立っている」ように見せるため（CSSの .bridge-rail に理由を書いた）。
    ★絵は道路の絵から切り出しただけ（道具＝_一時\_しまなみ調査_20260819\柵を切り出す.py）。
@@ -27880,6 +27914,10 @@ function normalFieldCamera(){
   else if(ZONE_CAM_Y[fieldZone]!==undefined){
     /* しまなみ橋など、主人公を下寄りへ置く既存ゾーンの計算は従来どおり。 */
     y=Math.round(vh*ZONE_CAM_Y[fieldZone]-(view.y+0.5)*tile);
+    /* 2026-11-10：地面の帯（BRIDGE_ROAD）の下端より下は絵が無い。いちばん下の行を歩くと、
+       すみだがわで草の下に帯（下地の色）が見えていた。帯の下端が画面の下端より上に来ないよう止める。 */
+    const camRoad=BRIDGE_ROAD[fieldZone];
+    if(camRoad) y=Math.max(y, Math.round(vh-(camRoad.top+camRoad.h)*tile));
   }else{ y=Math.round(vh/2-(view.y+0.5)*tile); y=Math.max(vh-mapH,Math.min(0,y)); }
   return {x,y,FW,FH,tile,vw,vh,mapW,mapH};
 }
@@ -27891,6 +27929,7 @@ function applyFieldCamera(camX,camY,instant,stepMs){
   grid.style.setProperty('--step-ms', instant?0:(stepMs||((isFieldAutoZone(fieldZone)?AUTO_STEP_MS:FIELD_STEP_MS))));
   grid.style.setProperty('--cam-x',camX+'px');
   grid.style.setProperty('--cam-y',camY+'px');
+  syncGroundLayers(grid,camX);
   const pbg=$('fieldParallaxBg');
   if(pbg && pbg.classList.contains('show')){
     if(pbg.classList.contains('fuji-panorama')){
@@ -27926,6 +27965,15 @@ function applyFieldCamera(camX,camY,instant,stepMs){
       el.style.transform='translateX('+Math.round(camX*sp)+'px)';
     });
   }
+}
+/* 2026-11-10：地面に生えている層の横の流れ。層はグリッドと一緒に動く（速さ1）ので、
+   決めてある速さ(speed)との差のぶんだけ、絵の位置を逆へ戻す。speed=1 なら何もしない。 */
+function syncGroundLayers(grid,camX){
+  if(!grid) return;
+  grid.querySelectorAll('.ground-layer').forEach(el=>{
+    const sp=parseFloat(el.dataset.speed); if(!(sp>=0)) return;
+    el.style.backgroundPositionX=Math.round(-camX*(1-sp))+'px';
+  });
 }
 /* カメラ位置（--cam-x/--cam-y）を更新。instant=true は transition 無し（初回描画・リサイズ） */
 function updateCamera(instant,stepMs){
@@ -28438,6 +28486,8 @@ function renderField(){
     if(useLayers){
       pbg.classList.remove('show');            // 層を使うときは旧1枚ものを止める
       layerDefs.forEach(L=>{
+        /* 2026-11-10：地面に生えている層は、あとで土手と同じグリッドの中に作る（ここでは作らない） */
+        if(L.img && ZONE_GROUND_LAYERS[fieldZone] && ZONE_GROUND_LAYERS[fieldZone].img===L.img && BRIDGE_ROAD[fieldZone]) return;
         const el=document.createElement('div');
         el.style.top=(L.top*100)+'%';
         el.style.height=(L.h*100)+'%';
@@ -28449,6 +28499,7 @@ function renderField(){
           el.className='field-parallax-boat';
           el.dataset.speed=L.speed;
           if(L.dur) el.style.setProperty('--boat-dur',L.dur+'s');
+          if(ZONE_BOAT_AFTER_OUT[fieldZone] && !outSeen[fieldZone]) el.classList.add('boat-wait');
           const inner=document.createElement('i');
           inner.style.backgroundImage="url('images/fullart/"+L.boat+"')";
           el.appendChild(inner);
@@ -28459,6 +28510,14 @@ function renderField(){
           el.dataset.speed=L.speed;
         }
         players.appendChild(el);
+        const GF=ZONE_GROUND_LAYERS[fieldZone];
+        if(GF && GF.fillUnder && GF.fillUnder===L.img){
+          const fl=document.createElement('div');
+          fl.style.cssText='position:absolute;left:0;width:100%;bottom:0;pointer-events:none';
+          fl.style.top='calc('+((L.top+L.h)*100)+'% - 1px)';
+          fl.style.background=GF.fill;
+          players.appendChild(fl);
+        }
       });
     }
   }
@@ -28679,6 +28738,19 @@ function renderField(){
     el.style.backgroundImage="url('images/fullart/"+R.img+"')";
     el.style.backgroundSize=(R.w*tilePx)+'px '+(R.h*tilePx)+'px';
     grid.appendChild(el);
+    /* 2026-11-10：地面に生えている層（手前の桜）を、土手の上端にくっつけて置く */
+    const G=ZONE_GROUND_LAYERS[fieldZone];
+    if(G){
+      const def=(ZONE_PARALLAX_LAYERS[fieldZone]||[]).find(L=>L.img===G.img);
+      const gl=document.createElement('div');
+      gl.className='ground-layer';
+      gl.dataset.speed=def?def.speed:1;
+      gl.style.setProperty('--gt',(R.top+G.sink-G.base*G.h).toFixed(4));
+      gl.style.setProperty('--gh',G.h);
+      gl.style.backgroundImage="url('images/fullart/"+G.img+"')";
+      grid.appendChild(gl);
+      syncGroundLayers(grid,parseFloat(grid.style.getPropertyValue('--cam-x'))||0);
+    }
   }
   /* ★2026-08-19（作者のご案）：手前の柵を最前面の部品として重ねる。
      道路とまったく同じ作り方（横に repeat-x）で、置く高さと z-index だけが違う。 */
@@ -32614,6 +32686,8 @@ function startZoneTalk(lines, onDone){
     const theme=bgmThemeForTalk(fieldZone,lines,i);
     if(theme){musicToken=bgmSceneBegin('zone-talk',theme);ztMusicToken=musicToken;}
     const ln=lines[i++];
+    /* 2026-11-10：「……船が 出たよ。」の行で、川に船を流し始める */
+    if(ln.snd && ZONE_BOAT_AFTER_OUT[fieldZone]===ln.snd) document.querySelectorAll('.field-parallax-boat.boat-wait').forEach(e=>e.classList.remove('boat-wait'));
     if(nokogiriCut?.playLine?.(i-1,ln,step)) return;
     hakaseTalkOnce(ln.text, step, ln.snd||undefined);
     nihonbashiCut?.line(i-1);
@@ -45878,8 +45952,13 @@ var YojiFieldScene = (function(){
    const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
    const height=Math.min(320,w*320/390)*.9;px('--battle-hero-height',height);
    const normalAnchor=8+3.4*rootFont+scenePadding+10+glyphBottom;
-   const anchor=Math.min(normalAnchor,Math.max(8+3.4*rootFont+8,mr.top-sr.top-height*.35));
+   let anchor=Math.min(normalAnchor,Math.max(8+3.4*rootFont+8,mr.top-sr.top-height*.35));
    const image=row.querySelector('.hero-back img');
+   // 🍙ボタンを主人公の頭に重ねない。首より下（いつもの場所）に入らない低い画面では、頭の上に置く。
+   const itemH=Math.max(44,row.querySelector('.genki-item-btn')?.offsetHeight||0),rowBottom=mr.top-sr.top-8;
+   const itemAbove=!!image&&rowBottom-itemH<anchor+height*.28;
+   if(itemAbove){const help=screen.querySelector('.aff-help');anchor=Math.max(anchor,(help?.offsetWidth?help.getBoundingClientRect().bottom-sr.top:0)+itemH+8);}
+   px('--battle-item-bottom',itemAbove?rowBottom-anchor+4:0);px('--battle-item-left',itemAbove?1:8);px('--battle-item-pad',itemAbove?3:10);
    if(image){const name=image.getAttribute('src').split('/').pop().split('?')[0],ink=heroInk[name];
     const inkTop=ink?ink.top/ink.height:0;
     px('--battle-hero-top',anchor-(row.getBoundingClientRect().top-sr.top)-height*inkTop);
