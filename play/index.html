@@ -637,6 +637,19 @@
 
   /* ===== 弾3-11：げんき（1本方式＋魂分離） ===== */
   .pbtn.tired{filter:grayscale(.75);opacity:.62}
+  #partyRow .rice-choosing.sel .sel-ring{display:none}
+  #partyRow .rice-choosing.sel:not(.rice-pick) .pfuda{box-shadow:0 2px 5px #0003}
+  #partyRow .rice-choosing:not(.rice-pick) .qpower{visibility:hidden}
+  .pbtn.pfield.rice-hint{filter:none;opacity:1}
+  .pbtn.pfield.rice-hint.tired .fc{filter:grayscale(.6)}
+  .pbtn.pfield.rice-hint .pc:after{content:"";position:absolute;pointer-events:none;z-index:2;left:50%;bottom:-2px;transform:translateX(-50%);width:92%;height:13%;border-radius:50%;border:2px solid #fffec0;background:#ffde4f85;box-shadow:0 0 3px 2px #ff9e0b,0 -4px 13px 5px #ffe351;animation:riceGlow 1.35s ease-in-out infinite alternate}
+  .pbtn.pfield.rice-hint .pfuda{box-shadow:0 0 0 2px #ffa111,0 0 9px #ffe534}
+  .pbtn.pfield.rice-pick .pfuda{background:#fff6bc}
+  .pbtn.pfield.rice-pick .pc:before{content:'▼';position:absolute;left:50%;bottom:100%;z-index:3;font:900 17px/1 sans-serif;color:#ff9b00;text-shadow:0 1px 2px #8b3900,0 0 4px white;transform:translateX(-50%)}
+  .pbtn.pfield.rice-pick .qpower{visibility:hidden}
+  .genki-item-btn.rice-needed{box-shadow:0 0 0 2px #fff5a1,0 0 12px 4px #ffb300}
+  @keyframes riceGlow{from{opacity:.68;transform:translateX(-50%) scale(.87)}to{opacity:1;transform:translateX(-50%) scale(1.04)}}
+  @media(prefers-reduced-motion:reduce){.pbtn.pfield.rice-hint .pc:after{animation:none}}
   .pbtn.reject{animation:peReject .3s}   /* てもち編成のpeRejectキーフレームを流用（新規CSS最小限） */
   .pbtn .genki-bar{position:absolute;left:8px;right:8px;bottom:3px;height:4px;border-radius:2px;
     background:rgba(0,0,0,.15);overflow:hidden}
@@ -3959,14 +3972,36 @@ body:has(#screen-battle.active.battle-responsive) #app{height:100dvh;overflow-y:
 #screen-battle.tate.battle-responsive[id="screen-battle"] .opt.wrong{background:rgba(254,242,242,.40)}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .msg{bottom:var(--battle-message-bottom,188px);min-height:78px;background:rgba(255,255,255,.40)}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .battle-hakase{bottom:var(--battle-message-bottom,188px);background:rgba(0,0,0,.20)}
-#screen-battle.tate.battle-responsive[id="screen-battle"] .party-row{bottom:var(--battle-party-bottom,274px);padding-left:var(--battle-party-left,142px);padding-right:var(--battle-party-right,14px);gap:var(--battle-party-gap,14px);margin:0;transform:none}
+#screen-battle.tate.battle-responsive[id="screen-battle"] .party-row{bottom:var(--battle-party-bottom,274px);padding-left:var(--battle-party-left,142px);padding-right:var(--battle-party-right,14px);gap:var(--battle-party-gap,14px);justify-content:center;margin:0;transform:none}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield{flex:0 0 var(--battle-card-width,48px);min-width:var(--battle-card-width,48px);min-height:44px}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pc{font-size:var(--battle-party-font,42.24px)}
-#screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda{padding-left:3px;padding-right:3px}
+#screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda{padding-left:var(--battle-label-padding,3px);padding-right:var(--battle-label-padding,3px)}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda.pfuda-wide{padding-left:var(--battle-label-padding,3px);padding-right:var(--battle-label-padding,3px)}
 #screen-battle.tate.battle-responsive[id="screen-battle"]:has(.hero-back.victory-pop) .pbtn.pfield .pfuda{padding-left:var(--battle-label-padding,3px);padding-right:var(--battle-label-padding,3px)}
-#screen-battle.tate.battle-responsive[id="screen-battle"] .hero-back{left:-15px;bottom:auto;top:var(--battle-hero-top,0px);pointer-events:none}
-#screen-battle.tate.battle-responsive[id="screen-battle"] .hero-back img{height:var(--battle-hero-height,288px);transform-origin:bottom left}
+/* 短い画面でも、攻撃力と敵の間に空きを残す。 */
+@media(max-height:680px){
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield.sel{transform:translateY(-5px) scale(1.06)}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield.sel:active{transform:translateY(-3px) scale(1.03)}
+}
+@media(max-height:570px){
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .options{gap:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .opt{min-height:44px}
+}
+@media(max-width:370px){
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .genki-item-btn{font-size:15px;padding-left:4px;padding-right:4px}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda{max-width:100%;box-sizing:border-box}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda-lv,#screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda-genki{font-size:12px;transform:scaleX(.86)}
+}
+@media(max-width:390px){
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .battle-top{gap:4px}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .battle-top .stage-label{padding:2px 4px;line-height:1.18}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] #bStageName{font-size:15px}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] #bProgress{font-size:13px;white-space:nowrap}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] #bHp{font-size:17px;letter-spacing:0;padding-inline:5px}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .battle-coins{font-size:13px;padding-inline:5px}
+}
+#screen-battle.tate.battle-responsive[id="screen-battle"] #partyRow .hero-back{left:clamp(-48px,-9vw,-28px);bottom:auto;top:var(--battle-hero-top,0px);pointer-events:none}
+#screen-battle.tate.battle-responsive[id="screen-battle"] #partyRow .hero-back img{height:var(--battle-hero-height,320px);transform:none;transform-origin:bottom left}
 #screen-battle.tate.battle-responsive[id="screen-battle"] .genki-item-btn{position:absolute;left:var(--battle-item-left,8px);padding-left:var(--battle-item-pad,10px);padding-right:var(--battle-item-pad,10px);bottom:var(--battle-item-bottom,0px);min-width:44px;min-height:44px}
 #screen-battle.battle-responsive .ink-run{padding:2px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #screen-battle.battle-responsive #bMsg .ink-run{background:rgba(255,255,255,.8833333333333333);border-radius:4px}
@@ -4001,7 +4036,7 @@ body:has(#screen-battle.active.battle-responsive) #app{height:100dvh;overflow-y:
  #screen-battle.tate.battle-responsive[id="screen-battle"]:has(.enemy-wrap.twin) .battle-top-right{flex-direction:column;gap:4px}
  #screen-battle.tate.battle-responsive[id="screen-battle"]:has(.enemy-wrap.twin) .stage-label{min-width:96px;padding:2px 4px;font-size:.82rem;line-height:1.2}
  #screen-battle.tate.battle-responsive[id="screen-battle"]:has(.enemy-wrap.twin) .hp{font-size:1.05rem}
- #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda{padding-left:3px;padding-right:3px}
+ #screen-battle.tate.battle-responsive[id="screen-battle"] .pbtn.pfield .pfuda{padding-left:var(--battle-label-padding,3px);padding-right:var(--battle-label-padding,3px);transform:scaleX(.91)}
 }
 /* 序盤改善 第2弾 E4：スマホを横にしたら「たてむきに してね」。指で操作する背の低い横画面だけ（タブレット・パソコンには出さない） */
 #rotateNotice{display:none;position:fixed;inset:0;z-index:2147483000;background:#174f4c;color:#fff;
@@ -4022,7 +4057,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 /* しゅじんこうを かえる：すぐ下に大きなボタンがあるので、範囲を広げる代わりに上下の余白をボタンの中へ入れて44px以上にする */
 .hero-change-btn{margin-top:2px;padding:12px 10px;min-height:44px}
 </style>
-<script src="new-game-plus/core.js?v=20261226-sen"></script>
+<script src="new-game-plus/core.js?v=20261227-quick"></script>
 <link rel="stylesheet" href="new-game-plus/ui.css?v=20261105-sync">
 <script src="pwa/game-bridge.js?v=20261105-sync" defer></script>
 <link rel="stylesheet" href="collection/collection.css?v=20261105-sync">
@@ -4030,13 +4065,76 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <link rel="stylesheet" href="bond/art.css?v=20261221-tablet">
 <link rel="stylesheet" href="bond/skills.css?v=20261221-library">
 <script src="bond/art.js?v=20261222-notes"></script>
-<script src="bond/skills.js?v=20261224-lift"></script>
-<script src="bond/book.js?v=20261221-four"></script>
+<script src="bond/skills.js?v=20261227-quick"></script>
+<script src="bond/book.js?v=20261227-quick"></script>
 <link rel="stylesheet" href="village/town.css?v=20261221-bond">
 <script src="village/words.js?v=20261221-bond" defer></script>
 <script src="village/town.js?v=20261221-bond" defer></script>
-</head>
-<body>
+<style>#qPanel{border:0;border-radius:25px;color:#394561;background:#fff8e6;margin:auto;width:min(94vw,430px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 50px #10203670;text-align:center;padding:16px;font-family:inherit;touch-action:pan-y}
+#qPanel[open]{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#qPanel::backdrop{background:#142842ad}
+#qPanel>*{flex:none}
+#qPanel h2{font-size:clamp(18px,5.6vw,25px);line-height:1.3}
+#qPanel p,#qPanel label{font-weight:900;font-size:16px}
+#qPanel button,.qr button,#qRest{font:inherit;font-weight:900;min-height:48px;padding:10px 5px;line-height:1.35;touch-action:manipulation}
+#qPanel .btn-primary{font-size:19px}
+#qPanel input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#qName{font-size:21px;border-radius:12px;padding:12px}
+.qr,.qbook{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#qPlay{background:linear-gradient(#ff8953,#ed4837);box-shadow:0 5px #b63836;font-size:1.38rem;padding:13px 2px}
+#qPlay small{display:block;font-size:.88rem;letter-spacing:.04em}
+#screen-title .title-hero{margin-bottom:12px}
+#screen-title .title-start{gap:12px;margin-bottom:12px}
+#screen-title .title-art{max-height:min(32dvh,270px)}
+#screen-title .qr button{font-size:clamp(14px,3.9vw,18px);padding:10px 3px}
+.qhead{color:#da4b27;font-size:23px;font-weight:900;text-shadow:1px 2px #ffdc79}
+#qPanel .qbook button{border:0;padding:0;border-radius:14px;overflow:hidden}
+.qtile{height:min(14dvh,112px);background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:white;text-shadow:0 2px 4px #161931;font-size:15px;border-radius:14px}
+.qtile b{font-size:32px}.qtile.locked{background:#eee6d7;color:#837866;text-shadow:none}
+.qpic{position:relative;height:min(40dvh,350px);overflow:hidden;border-radius:16px;background-color:#86bfd3;background-size:cover;background-position:center 43%;isolation:isolate;box-shadow:0 0 0 3px white,0 3px 8px #16344138}
+.qpic strong,.qseal{position:absolute;z-index:4;left:10px;top:10px;color:#c13822;background:#fff9e8;border:3px double #d05331;transform:rotate(-6deg);font:900 38px/1.2 serif;padding:4px 9px;box-shadow:0 2px 8px #412d2244}
+.qseal{right:8px;bottom:9px;top:auto;left:auto;font:900 15px/1.3 inherit;font-size:15px;transform:rotate(3deg)}
+@media(max-height:630px){#qPanel[open]{gap:6px;padding:11px}.qpic{height:32dvh}#screen-title .title-art{max-height:21dvh}.qhead{font-size:19px}}
+.qpic svg{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 3px 2px #281a2544)}
+.qpic svg g[class]{transform-box:fill-box;transform-origin:center;animation-fill-mode:both;animation-timing-function:ease-out}
+.qpop{animation-name:qpop}.qroll{animation-name:qroll}.qshine{animation-name:qshine}.qfall{animation-name:qfall}.qglow{animation-name:qglow}.qwave{animation-name:qwave}.qclimb{animation-name:qclimb}.qcoin{animation-name:qcoin}.qstar{animation-name:qstar}.qleft{animation-name:qleft}.qright{animation-name:qright}.qdoorL{animation-name:qdoorL}.qdoorR{animation-name:qdoorR}
+@keyframes qpop{0%{transform:scale(.05);opacity:0}68%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes qroll{from{transform:translateX(-380px)}75%{transform:translateX(9px)}100%{transform:none}}
+@keyframes qshine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes qfall{from{transform:translateY(-160px)}90%{opacity:1}to{opacity:0}}
+@keyframes qwave{from{transform:scale(.01)}to{opacity:0;transform:scale(1.15)}}
+@keyframes qglow{from{opacity:0;filter:brightness(2.6)}to{opacity:1;filter:brightness(1)}}
+@keyframes qclimb{from{transform:translate(-137px,62px)}45%{transform:translate(-92px,41px)}60%{transform:translate(-98px,44px)}to{transform:none}}
+@keyframes qcoin{from{opacity:0;transform:translate(95px,-45px)}70%{transform:translateY(-23px)}to{transform:none}}
+@keyframes qstar{0%,100%{opacity:0;transform:scale(.01)}45%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+@keyframes qleft{from{transform:translate(90px,170px) rotate(23deg)}50%{transform:translate(-18px,22px) rotate(-11deg)}}
+@keyframes qright{from{transform:translate(-80px,170px) rotate(-23deg)}50%{transform:translate(13px,-12px) rotate(10deg)}}
+@keyframes qdoorL{to{transform:translateX(-110%)}}@keyframes qdoorR{to{transform:translateX(110%)}}
+.qpic.still svg g[class]{animation-duration:.01ms!important;animation-delay:-1s!important}
+#qConflict{margin:auto;border:none;padding:24px;border-radius:20px;font:inherit}
+#qConflict::backdrop{background:#162543bb}
+#qConflict button{margin-top:12px}
+#screen-title .title-hero .sub{font-size:.8rem}
+.qpic.qp1{background-position:center 20%}
+.qpic.qp6,.qpic.qp8{background-position:center 12%}
+.qpic .qseal{font-weight:900}
+.qpic.qp5{outline:3px solid #ffbd49}
+#qPanel button:focus-visible,#screen-title button:focus-visible{outline:3px solid #1476cd}
+.qpic strong{font-size:clamp(21px,6.8vw,30px);padding:2px 6px;left:6px;top:6px}
+.qpic .qseal{font-size:13px;right:5px;bottom:6px;padding:2px 6px}
+.qpic svg text{font-weight:700}
+#imageLoading.qwait{background-size:cover!important;background-position:center!important;opacity:0}
+#imageLoading.qwait.show{opacity:1}
+.qwait>div{background:#10283fc9;border-radius:24px;padding:22px}
+.qwait i{display:block;margin:auto;width:82px;height:82px;background-size:300% 200%;opacity:0;animation:qwalk .6s steps(3) 1s infinite}
+@keyframes qwalk{from{opacity:1;background-position:0 0}to{opacity:1;background-position:150% 0}}
+#qPanel .qglyph{position:relative;display:inline-block;margin:14px auto;font-size:78px;line-height:1.25;font-weight:900;text-shadow:0 2px 0 white}
+#qPanel .qanswers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#qPanel .qanswers button{font-size:19px;padding:16px 3px;min-width:0}
+#qPanel .qduo{background-size:cover;background-position:center;border-radius:18px;display:flex;justify-content:space-evenly}
+#qPanel .qduo b{background:#fffbedee;border-radius:18px}
+</style></head>
+<body><dialog id="qPanel" aria-label="たびの メニュー"></dialog>
 <div id="rotateNotice" role="alert" aria-live="polite"><div class="rn-phone" aria-hidden="true"></div><div class="rn-text rn-ja">たてむきに してね</div><div class="rn-text rn-en">Please turn your phone upright</div></div>
 <!-- 弾TB-1：タブレットでバトルの絵を画面いっぱいに敷くための層。#app の外（下）に置く。
      スマホ（480px以下）では CSS で display:none のまま＝存在しないのと同じ -->
@@ -4051,7 +4149,9 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
       <div class="sub">よんで、かいて。かんじもんを なかまに しよう！</div>
     </div>
     <div class="title-btns title-start">
-      <button id="fieldStartBtn" class="btn btn-primary" style="font-size:1.45rem;padding:22px;line-height:1.25" onclick="goField()">フィールドで あそぶ</button>
+      <button class="btn btn-primary" id="qPlay" onclick="Q.play()">あそぶ</button>
+      <div class="qr"><button class="btn btn-yellow" id="qAlbum" onclick="Q.book()">たびの え</button>
+      <button id="fieldStartBtn" class="btn btn-primary" onclick="Q.story()">ぼうけん</button></div><button class="btn btn-ghost" id="qRest" onclick="Q.pause()">メニュー・ひとやすみ</button>
       <button class="btn btn-primary" id="amamiContinueBtn" style="display:none;background:linear-gradient(135deg,#0ea5e9,#0369a1)" onclick="startAmamiContinuation()">アマミの つづき</button>
     </div>
     <div class="get-count" id="titleCount"></div>
@@ -4076,7 +4176,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
       <button class="btn btn-yellow" onclick="goStages()">クイックバトル</button>
       <button class="btn btn-ghost" onclick="goZukan()">ずかん</button>
       <button class="btn btn-ghost" onclick="openPartyEdit()">てもち</button>
-      <button class="btn btn-ghost lab-btn" id="labBtn" onclick="goLab()" style="display:none">けんきゅうじょ<span class="new-badge">NEW!</span></button>
+      <button class="btn btn-ghost lab-btn" id="labBtn" onclick="Q.enterLab()" style="display:none">けんきゅうじょ<span class="new-badge">NEW!</span></button>
     </div>
     <div class="diff-toggle">
       <span class="diff-label">あそびかた</span>
@@ -4179,7 +4279,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
       <div class="lab-arena" id="labArena"></div>
       <button class="btn btn-primary lab-go" id="labGo" onclick="labFuse()">がったい！</button>
     </div>
-    <div class="lab-grid-h">ゲットした かんじ（タップで スロットへ）<br><span style="color:var(--orange)">じゆうに あるける フィールドで ✨いろちがいを さがそう</span></div>
+    <div class="lab-grid-h">ゲットした かんじ（タップで スロットへ）<br><span style="color:var(--orange)">✨の 字は べつの よみを つかうよ</span></div>
     <div class="lab-grid" id="labGrid"></div>
   </section>
 
@@ -4828,7 +4928,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <script src="writing/questions-all.js?v=20261105-sync" defer></script>
 <script src="writing/story-transaction.js?v=20261105-sync" defer></script>
 <script src="writing/story-questions.js?v=20261105-sync" defer></script>
-<script src="writing/story-outcome.js?v=20261205-dai5" defer></script>
+<script src="writing/story-outcome.js?v=20261227-quick" defer></script>
 <script src="writing/story-battle.js?v=20261205-dai5" defer></script>
 <link rel="stylesheet" href="writing/prototype.css?v=20261105-sync">
 <link rel="stylesheet" href="writing/story.css?v=20261105-sync">
@@ -12665,6 +12765,488 @@ function fieldSelfTest(){
 /* ==============================
    セーブ（localStorage・第1弾セーブと互換）
 ================================ */
+const quickJa=!window.KanjimonGameI18n?.active;
+const Q=(()=>{
+ const fresh=()=>({version:2,recent:[],weak:{},seen:{},asked:{},streak:0,done:[],pics:[],limit:1,stage:1,runs:{},short:false,training:true,joined:0});
+ let d=fresh(),retrySave=null;
+ const q={batch:false,busy:false}, panel=()=>$('qPanel');
+ const has=n=>cleared.has(n)||d.done.includes(n),limit=()=>Math.max(unlocked,d.limit);
+ const album=()=>Array.from({length:8},(_,k)=>k+1).filter(n=>has(n)||d.pics.includes(n));
+ const main=()=>{let sn=d.stage;return d.runs[sn]?sn:(!has(sn)&&sn<=limit()?sn:Array.from({length:limit()},(_,k)=>k+1).find(n=>!has(n))||0)};
+ const dest=()=>d.result?.sn||main();
+ function close(){const p=panel();if(p.open)p.close();p.replaceChildren()}
+ function display(html,escape=close){
+   const p=panel();p.innerHTML=html;p.oncancel=e=>{e.preventDefault();escape()};if(!p.open)p.showModal();p.scrollTop=0;
+ }
+ function btn(text,action,primary=false){return '<button class="btn '+(primary?'btn-primary':'btn-ghost')+'" onclick="'+action+'">'+text+'</button>'}
+ function write(then){
+   if(save()){retrySave=null;delete document.body.dataset.qSave;then?.();return true}
+   if($('qConflict'))return false;
+   retrySave=then||(()=>{});display('<h2>ほぞんできなかったよ</h2><p>このまま もういちど ためしてね。</p>'+btn('ほぞんを やりなおす','Q.again()',true),()=>{});return false;
+ }
+ q.again=()=>{let f=retrySave;close();retrySave=null;write(f)};
+ q.snapshot=()=>({...d,pics:album()});
+ q.load=()=>{
+  let raw;try{raw=gameStorage.getItem(SAVE_KEY)}catch(e){return}
+  if(!raw)return;
+  let v;try{v=JSON.parse(raw);if(v.quickV1)KanjimonNewGamePlus.validateQuick(v.quickV1)}catch(e){return}
+  if(v.quickV1&&v.quickV1.version===2){d={...fresh(),...v.quickV1};}
+  else{d.training=false;d.stage=unlocked;d.pics=album()}
+ };
+ function title(){
+   if(!quickJa){
+    for(const id of ['qPlay','qAlbum','qRest'])$(id).style.display='none';
+    const f=$('fieldStartBtn');f.parentNode.style.display='block';f.onclick=goField;f.textContent='Explore';
+    $('labBtn').onclick=goLab;
+    return
+   }
+   setTimeout(()=>q.warm(main()),0);const sn=dest(), r=d.runs[sn];
+   $('qPlay').innerHTML=(!sn?'たびの きろく':d.result?'クリアの つづき':r?'バトルの つづき':'あそぶ　すぐに バトル')+
+   (sn?'<small>'+stageName(sn)+(r?'　'+Math.min(r.pos+1,r.queue.length)+' / '+r.queue.length:'')+'</small>':'');
+   $('qAlbum').textContent='たびの え　'+album().length+'/8';
+   $('fieldStartBtn').textContent=introSeen?'ぼうけんの つづき':'ぼうけん';
+ }
+ function play(sn){
+  if(q.busy||retrySave)return;
+  ensureAudio();close();
+  if(writingState.receipt){window.KanjimonStoryOutcome?.resume();return}
+  if(!sn&&d.result){result(d.result.sn);return}
+  if(!sn)sn=main();
+  if(!sn){book();return}
+  if(sn>limit()||sn<1)return;
+  if(d.result)d.result=null;
+  if(d.runs[sn]?.bonus&&!wild(d.runs[sn].bonus)&&difficulty!=='writing'){q.ask(d.runs[sn].bonus,()=>play(sn),sn);return}
+  if(!has(sn))d.stage=sn;
+  if(!party.length&&sn>=3){
+   const team=Array.from(caught).filter(i=>genkiOf(i)>GENKI_TIRED&&!retiredPartnerForm(i)).slice(0,4);
+   display('<h2>なかまを えらぼう</h2><p>'+team.map(i=>K[i].c).join('　')+'</p>'+(team.length?btn('おすすめで すすむ','Q.team('+sn+',['+team+'])',true):btn('なかまを さがす','Q.play(1)',true))+btn('もどる','Q.home()'));return
+  }
+  if(difficulty==='writing'&&writingState.quick?.stage===sn){window.KanjimonStoryOutcome.resume();return}
+  tryStartStage(sn)
+ }
+ q.team=(n,a)=>{party=a;partyTutorialDone=true;play(n)};
+ function setup(sn){
+  const r=d.runs[sn];
+  if(r){
+    if(difficulty==='writing')delete r.bonus;
+    queue=[...r.queue];enemyPos=r.pos;intrudeCount=r.count;hp=r.hp||3;combo=r.combo||0;return r.intruder;
+  }else{
+    queue=stageKanji(sn);
+    if(has(sn)){for(let i=queue.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}}
+    else if(sn===1&&!d.training&&difficulty==='easy'&&queue[0]===PARTNER_IDX)enemyPos=1;
+  }
+ }
+ function record(pos){
+  return {...d.runs[curStage],intruder:null,queue:[...queue],pos,hp,combo,count:intrudeCount,diff:difficulty,joined:d.runs[curStage]?.joined||0};
+ }
+ q.rememberIntruder=idx=>{
+   if(battleSource!=='quick'||difficulty==='writing')return;
+   d.runs[curStage]={...record(enemyPos),intruder:idx};write()
+ };
+ q.checkpoint=()=>{
+   if(difficulty==='writing'&&writingState.quick?.stage!==curStage)writingState.quick=null;
+   const last=d.runs[curStage];if(!enemyPos)q.warm(curStage+1);
+   d.runs[curStage]=record(enemyPos);q.busy=false;write();
+   if(curStage<=8&&!d.short&&!has(curStage)&&enemyPos===Math.ceil(queue.length/2)&&!isIntruder&&last?.hinted!==true){
+    const hints=['はしに あかりが ともった！','はっぱの おくに みみが みえた！','かわに しずくが おちた！','いしが うごいた！','ちょうちんが ゆれた！','れっしゃの あかりだ！','かぜが ふいてきた！','おしろの もんに ひかりが！'];
+    showToast(hints[curStage-1]);d.runs[curStage].hinted=true;
+   }
+   if(curStage<=8&&enemyPos===0){const img=new Image();img.fetchPriority='low';img.src=art(curStage)}
+ };
+ q.early=()=>quickJa&&battleSource==='quick'&&curStage===1&&!isIntruder&&difficulty==='easy'&&!has(1)&&enemyPos<2;
+ q.practice=()=>q.early()&&enemyPos===0&&d.training;
+ q.retry=b=>{
+  const s=spawnSeq;b.classList.add('wrong');sfxWrong();setMsg('よこに いっぽん。いち！');
+  document.querySelectorAll('#bOptions .opt').forEach(x=>{if(curCorrectSet.has(x.textContent))x.classList.add('correct')});
+  setTimeout(()=>{if(s===spawnSeq){buildOptions(enemyIdx);answering=false}},1000);
+ };
+ q.finishPractice=seq=>{
+   d.training=false;setMsg('『一』は きみの あいぼう！');sfxCorrect();q.commitWin();
+   battleResultAdvance(afterBattleWin,700,seq)
+ };
+ q.friend=(idx,coinsHTML,done,seq)=>{
+   q.batch=true;
+   if(enemyShiny){
+     shiny.add(idx);if(d.later===idx)delete d.later;
+     $('orb').classList.add('show');setEnemyFace('heart');snd('get');
+     setMsg('✨ '+K[idx].c+'（'+enemyAlt+'）を みつけた！'+coinsHTML);
+     done();return
+   }
+   const isNew=!caught.has(idx)&&!separated.has(idx);
+   if(isNew){
+     prepareNewCompanion(idx);addCaughtExclusive(idx);
+     if(firstBodyIdx===idx){firstBodyIdx=null;forceTamashiiNext=false}
+     if(party.length<4&&!party.includes(idx))party.push(idx);
+     if(d.runs[curStage])d.runs[curStage].joined++;
+     $('orb').classList.add('show');setEnemyFace('heart');showCryBubble(idx,enemyIsBoss,true,enemyAlt);snd('get');
+   }
+   setMsg('『<span class="yomi">'+K[idx].c+'</span>』'+(isNew?'が なかまに なった！':separated.has(idx)?'の たましいは ぼうけんで さがそう':'に かった！')+'<span class="meaning">'+renderOkuri(K[idx],zoneGrade(curStage))+'</span>'+coinsHTML);
+   if(battleMode==='simple'){q.commitWin();battleResultAdvance(done,950,seq)}else done()
+ };
+ function mark(sn){
+   if(d.result?.sn===sn)return;
+   let first=!has(sn);if(first&&sn===8&&!bondTablet)bondGauge=Math.max(2,bondGauge);
+   if(!d.done.includes(sn))d.done.push(sn);
+   if(sn<=8&&!d.pics.includes(sn))d.pics.push(sn);
+   d.limit=Math.max(d.limit,Math.min(STAGE_COUNT,sn+1));
+   d.result={sn,first,joined:d.runs[sn]?.joined||0};
+   delete d.runs[sn];if(first&&sn<STAGE_COUNT)d.stage=sn+1;
+ }
+ q.countWritten=()=>{if(d.runs[curStage])d.runs[curStage].joined++};
+ q.written=r=>{if(r.kind==='quick'){d.runs[r.stage]={...record(r.pos),count:r.intrudeCount}}};
+ q.commitWin=(evolved=false)=>{
+  q.batch=false;q.busy=true;
+  if(enemyShiny){
+    const next=record(enemyPos);delete next.bonus;d.runs[curStage]=next
+  }else if(enemyPos+1>=queue.length)mark(curStage);else {d.runs[curStage]=record(enemyPos+1);q.plan(evolved)}
+  if(writingState.quick?.stage===curStage)writingState.quick=null;
+  write()
+ };
+ q.clear=sn=>{
+  q.busy=false;mark(sn);spawnSeq++;answering=true;stopNanoriVoice();hideBattleHakase();bgmStop();
+  write(()=>{sfxLevelup();result(sn)})
+ };
+ q.next=(sn)=>{
+  if(!d.result)return;
+  q.skip();d.result=null; close();write(()=>sn?play(sn):home())
+ };
+ function home(){close();q.busy=false;showScreen('screen-title');$('screen-title').scrollTop=0}
+ function pause(){
+  if(d.result){d.result=null;if(!write(()=>home()))return}
+  const current=main(),r=d.runs[current];
+  display('<h2>ひとやすみ</h2><p>なかまは ぼうけんでも つかえるよ</p>'+
+   (current?btn('つづき　'+stageName(current),'Q.play()',true):'')+
+   q.restTools()+'<div class="qr">'+btn('たびの え','Q.book()')+btn('ばしょ','Q.areas()')+btn('ずかん','Q.zukan()')+btn('てもち','Q.party()')+
+   btn('しゅじんこう','Q.hero()')+btn('なまえ','Q.name()')+'</div>'+btn('はじまりの おはなし','Q.watch()')+
+   '<label><input type="checkbox" '+(d.short?'checked':'')+' onchange="Q.shorten(this.checked)"> えんしゅつを みじかく</label>'+
+   (r?btn('この ばしょを はじめから','Q.askReset()'):'')+btn('タイトル・せってい','Q.home()'),home)
+ }
+ q.askReset=()=>display('<h2>この ばしょを はじめから？</h2><p>あつめた なかまは のこるよ。</p>'+btn('もどる','Q.pause()',true)+btn('はじめから','Q.resetRun()'),pause);
+ q.resetRun=()=>{let n=main();delete d.runs[n];if(writingState.quick?.stage===n)writingState.quick=null;write(()=>play(n))};
+ q.shorten=v=>{d.short=v;write()};
+ q.areas=()=>{home();goStages()};
+ q.hero=()=>{home();openHeroSelectFromTitle()};
+ q.zukan=()=>{home();goZukan()};
+ q.party=()=>{home();openPartyEdit()};
+ q.name=()=>{display('<h2>なまえ</h2><p>からっぽでも あそべるよ</p><input id="qName" maxlength="8" aria-label="なまえ">'+btn('きめる','Q.rename()',true)+btn('もどる','Q.pause()'),pause);$('qName').value=playerName};
+ q.rename=()=>{const v=$('qName').value.trim();if(!/^[ぁ-ゖァ-ヺー々一-龠a-zA-Z0-9０-９ ]{0,8}$/.test(v)){showToast('ひらがなで いれてね');$('qName').setCustomValidity('ひらがなで いれてね');$('qName').reportValidity();return}playerName=v;write(home)};
+ q.watch=()=>{close();q.rewatch=true;startOp1Event()};
+ q.story=()=>{if(introSeen){heroSelectShownOnce=true;goField();return}display('<h2>ぼうけん</h2>'+btn('おはなしを みる','Q.adventure(true)',true)+btn('すぐに ぼうけん','Q.adventure(false)')+btn('もどる','Q.home()'),home)};
+ q.adventure=movie=>{close();heroSelectShownOnce=true;if(movie)startOp1Event();else{introSeen=true;save();goField()}};
+ q.rest=()=>{
+  q.batch=false;q.busy=false;spawnSeq++;stopNanoriVoice();bgmStop();
+  display('<h2>みんなで ひとやすみ</h2><p>げんきを もどして つづけよう。</p>'+btn('やすんで つづける','Q.recover()',true)+btn('タイトル','Q.home()'),home)
+ };
+ q.recover=()=>{caught.forEach(i=>genki[i]=genkiMaxOf(i));sfxLevelup();write(()=>play(curStage))};
+ const signs='一森雨力手車糸出', labels=['ひかりの はし','もりの ともだち','かわに うつる つき','ちからを あわせて','ちょうちん まつり','なかまの れっしゃ','そらたかく あがれ','とうきょうの たび'];
+ const art=n=>[1,3,5,6,8].includes(n)?'images/battle-tate/'+(BATTLE_BG_FILE[n]||'stage'+n+'.webp'):'images/fullart/'+ZONE_FULLART[n-1];
+ const card=n=>'<span class="qtile" style="background-image:linear-gradient(transparent 45%,#102939cc),url('+art(n)+')"><b>'+signs[n-1]+'</b>'+stageName(n)+'</span>';
+ function book(){
+  let a=album();display('<h2>たびの え　'+a.length+' / 8</h2><div class="qbook">'+Array.from(signs,(c,i)=>a.includes(i+1)?'<button onclick="Q.replay('+(i+1)+')">'+card(i+1)+'</button>':'<span class="qtile locked">'+stageName(i+1)+'</span>').join('')+'</div><p>'+(a.length?'えを おすと もういちど みられるよ':'クリアして えを あつめよう')+'</p>'+btn('もどる','Q.home()',true),home)
+ }
+ q.replay=n=>result(n,true);
+ function result(n,replay=false){
+  q.started=performance.now();const data=d.result||{},a=album(),first=replay||data.first;
+  const still=d.short||!first||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const target=data.first?(n<STAGE_COUNT?n+1:0):main();
+  const line=replay?labels[n-1]:first&&q.line(n)?q.line(n):n===8&&a.length===8?'とうきょう　８まい そろった！':data.joined?'あたらしい なかま　'+data.joined+'たい':n<=8?labels[n-1]:'よく がんばったね！';
+  display('<div class="qhead">'+(replay?'たびの え':n===STAGE_COUNT?'ぜんステージ クリア！':'クリア！')+'</div><h2>'+stageName(n)+'</h2>'+
+   (n<=8?'<div class="qpic qp'+n+(still?' still':'')+'" style="background-image:url('+art(n)+')">'+Q.scene(n)+'<strong>'+signs[n-1]+'</strong><span class="qseal">東京　'+n+'</span></div>':'')+
+   '<p>'+line+'</p>'+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
+ }
+ q.finish=()=>{d.result=null;write(()=>{home();book()})};
+ Object.assign(q,{play,title,setup,limit,has,pause,home,book,mark});
+ const field=n=>'images/fullart/'+(n===3?'zone3.webp':ZONE_FULLART[n-1]),warmSet=new Set();
+ q.warm=n=>{
+  if(!n||n>STAGE_COUNT||warmSet.has(n))return;
+  warmSet.add(n);sceneImages.warm('quick:'+n);
+  if(ZONE_FULLART[n-1])sceneImages.load(field(n),true)
+ };
+ q.preview=(box,n)=>{
+  const body=box.firstChild;box.className='qwait';
+  body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2><i style="background-image:url('+heroSheetUrl()+')"></i>');
+  if(ZONE_FULLART[n-1])box.style.backgroundImage='linear-gradient(#10283f22,#10283fb0),url('+field(n)+')';
+  const reveal=()=>box.classList.add('show');
+  box.addEventListener('focusin',reveal);setTimeout(reveal,250);
+  new MutationObserver((_,o)=>{if(!box.isConnected||!$('imageLoadingRetry')?.hidden){reveal();o.disconnect()}}).observe(box,{attributes:true,subtree:true,attributeFilter:['hidden']})
+ };
+ q.scope=()=>q.inLab||q.demo||quickJa&&battleSource==='quick'&&$('screen-battle').classList.contains('active');
+ q.labReady=()=>has(24)||jukugoFuseUnlocked;
+ const owned=q.owned=i=>caught.has(i)&&!separated.has(i)&&!bodies.has(i);
+ const reads=i=>K[i].y.split('／').map(kata2hira);
+ const wordQuiz=i=>({
+  電:['電車','でんしゃ','じてんしゃ','きしゃ'],字:['数字','すうじ','じすう','かず']
+ })[K[i].c];
+  // The pending bonus overlays the next queue slot. It never becomes part of the queue.
+ const wild=b=>b&&!b.review&&!wordQuiz(b.i)&&valid(b.i);
+ q.wildIndex=()=>{
+   if(!quickMatch())return null;
+   const r=d.runs[curStage],b=r?.bonus;
+   return r?.pos===enemyPos&&wild(b)?b.i:null
+ };
+ const activeForms=()=>Array.isArray(d.altParty)?d.altParty:[];
+ q.usingAlt=i=>quickMatch()&&shiny.has(i)&&party.includes(i)&&activeForms().includes(i);
+ q.equipReadings=w=>{
+   const old=d.altParty;
+   d.altParty=[...new Set([...w].filter((c,n)=>q.altPart(w,n)).map(c=>IDX[c]).filter(i=>shiny.has(i)&&owned(i)))];
+   return ()=>{d.altParty=old}
+ };
+ const formable=i=>owned(i)&&shiny.has(i)&&altReadingOf(i);
+ q.formMenu=()=>{
+   const rows=party.filter(formable).map(i=>{
+     const alt=activeForms().includes(i);
+     return act((alt?'✨ ':'')+K[i].c+'　'+(alt?altReadingOf(i):reads(i)[0])+'　→ '+(alt?'ふつう':'いろちがい'),'switchForm('+i+')')
+   });
+   display('<h2>てもちの よみ</h2><p>タップで よみを きりかえよう。<br>✨の こうげきは ８わり。<br>わざの つよさは おなじ。</p>'+rows.join('')+act('もどる','back()'),back)
+ };
+ q.switchForm=i=>{
+   if(!party.includes(i)||!formable(i))return;
+   const selected=new Set(activeForms().filter(j=>party.includes(j)&&formable(j)));
+   if(selected.has(i))selected.delete(i);else selected.add(i);
+   d.altParty=[...selected];write(q.formMenu)
+ };
+
+ const valid=i=>owned(i)&&altReadingOf(i)&&!shiny.has(i)&&(wordQuiz(i)||!reads(i).includes(kata2hira(altReadingOf(i))));
+ const priorities=n=>'山火'+(n>=10?'石':'')+(n>=16?'光':'')+(n>=13?'親友':'')+(n>=45?'社会数字':'');
+ function candidates(n,rest=false){
+  const a=[...priorities(n)].map(c=>IDX[c]);if(n>=65&&d.later!=null)a.unshift(d.later);
+  return [...new Set([...a,...Object.keys(d.seen).map(Number)])].filter(i=>valid(i)&&(rest||d.seen[i]<n&&n-(d.asked[i]||-9)>3)&&(K[i].c!=='石'||n>=10)&&(K[i].c!=='光'||n>=16)&&(K[i].c!=='電'||n>=17))
+ }
+ q.note=ok=>{
+  if(enemyShiny)return;
+  const i=enemyIdx,r=d.runs[curStage];if(!r)return;
+  d.recent=[...d.recent,ok].slice(-5);
+  if(r.lastPos!==enemyPos){d.streak=ok?d.streak+1:0;r.lastPos=enemyPos}
+  if(!ok){d.streak=0;d.weak[i]=curStage}
+  d.seen[i]??=curStage
+ };
+ q.plan=evo=>{
+  const n=curStage,r=d.runs[n];
+  if(isIntruder||r.used||difficulty==='writing'||has(n)||r.pos!==5||r.pos>=queue.length-1||evo||genkiOf(selectedAttacker??party[0])<=GENKI_TIRED||!allPartyUsable()||d.recent.filter(x=>!x).length>=2)return;
+  const review=n>=9&&n%3===2;
+  let i;
+  if(n===5||n===7){i=IDX[n===5?'山':'火'];if(!valid(i))return}
+  else if(n>=9&&n%3===1)i=candidates(n)[0];
+  else if(review){
+   i=Object.keys(d.seen).map(Number).filter(k=>owned(k)&&d.seen[k]<n&&d.weak[k]!==n&&!(priorities(n+3).includes(K[k].c)&&valid(k))&&n-(d.asked[k]||-9)>3)
+    .sort((a,b)=>(d.weak[b]||0)-(d.weak[a]||0)||(d.asked[a]||0)-(d.asked[b]||0)||d.seen[b]-d.seen[a])[0]
+  }
+  if(i==null)return;
+  r.used=true;r.bonus={i,review,reverse:review&&d.streak>=8};d.asked[i]=n
+ };
+ q.extra=()=>{
+  const b=d.runs[curStage]?.bonus;if(!b)return false;
+  if(wild(b))return false;
+  q.ask(b,()=>{enemyPos++;spawnEnemy()});return true
+ };
+ const glyph=(i,alt=false)=>'<b class="qglyph face-host" style="color:'+monsterColor(i,alt)+'">'+K[i].c+'<span class="face happy"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></b>';
+ q.ask=(b,done,sn=curStage)=>{
+  const {i,review,reverse}=b,r=d.runs[sn],run=r?.bonus===b;
+  const quiz=!review&&wordQuiz(i);const y=quiz?quiz[1]:review?K[i].y.split('／')[0]:altReadingOf(i),answer=reverse?K[i].c:y;
+  const options=quiz?quiz.slice(1):[answer],wrong=new Set([...reads(i),kata2hira(altReadingOf(i)||'')]);
+  for(const k of [...caught]){if(quiz)break;
+    const t=reverse?K[k].c:review?K[k].y.split('／')[0]:altReadingOf(k);
+    if(!t||!review&&isKata(t)!==isKata(y)||k===i||options.includes(t)||!reverse&&options.some(v=>kata2hira(v)===kata2hira(t)))continue;
+    if(reverse?[...reads(k),kata2hira(altReadingOf(k)||'')].includes(kata2hira(y)):wrong.has(kata2hira(t)))continue;
+    options.push(t);if(options.length===3)break
+  }
+  if(!reverse&&options.length<3)for(const v of (isKata(y)?['ソラ','ミズ','モリ','ホシ','ヤマ']:['そら','みず','もり','ほし','やま'])){
+   if(!wrong.has(kata2hira(v))&&!options.some(t=>kata2hira(t)===kata2hira(v)))options.push(v);
+   if(options.length===3)break
+  }
+  let resolved=false;
+  let left=false;const exit=()=>{if(left)return;left=true;stopNanoriVoice();if(run)delete r.bonus;write(()=>{close();done()})};
+  q.answer=j=>{
+    if(resolved)return;
+    resolved=true;
+    const ok=options[j]===answer;
+    if(ok){
+     if(!review&&valid(i)){shiny.add(i);if(d.later===i)delete d.later}
+     if(review){delete d.weak[i];if(sn>=65&&valid(i))d.later=i}
+     sfxCorrect()
+    }
+    if(run)delete r.bonus;
+    write(()=>{
+      display('<h2>'+(ok?review?'よめたね！':'いろちがいを はっけん！':'おてほん')+'</h2>'+glyph(i,!review)+'<h2>'+y+'</h2>'+btn('つづける','Q.resumeBonus()',true),exit);
+      if(quiz)speakJa(y);else if(!ok)playNanoriVoice(i,false,review?null:y,y)
+    })
+  };
+  q.resumeBonus=exit;
+  if(!owned(i)||!review&&!valid(i)||options.length!==3){exit();return}
+  const order=b.order||[0,1,2];if(!b.order){for(let k=2;k>0;k--){let j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}if(run){b.order=order;if(!write())return}}
+  display('<h2>'+(review?'もういちど あおう！':quiz?'✦ ことばで よもう':'✦ べつの よみ')+'</h2>'+(quiz?'<h2>'+quiz[0]+'</h2>':reverse?'<h2>「'+y+'」は どの じ？</h2>':glyph(i,!review))+'<p>'+(review||quiz?'えらんでね':reads(i)[0]+' の ほかに「'+y+'」とも よむよ')+'</p><div class="qanswers">'+order.map(j=>btn(options[j],'Q.answer('+j+')')).join('')+'</div>'+btn('あとで','Q.resumeBonus()'),exit);
+  if(!review&&!quiz)playNanoriVoice(i,false,y,y)
+ };
+ q.skip=()=>{d.skips=performance.now()-q.started<1500?(d.skips||0)+1:0};
+ q.line=n=>({2:'たからばこに 花びらが！',4:'つぎは いつもと ちがう いろ？',8:'せきばんに 花火の わざ！',11:'花火を さかさにすると 火花！',13:'せきばんに 石火が ふえた！',17:'電光と 石火が そろった！',20:'せきばんに 親友が ふえた！',23:'つぎは 花と 火で なにが できる？',24:'自分（じぶん）　けんきゅうじょが ひらいた！',44:'ここまで '+caught.size+'たいの なかまと たびを したよ！',83:'つぎは さいごの ちほうへ！',102:'102の ばしょを たびしたよ！'})[n];
+ q.train=()=>{const el=panel().querySelector('.qp6');if(!el)return;el.role='button';el.tabIndex=0;el.setAttribute('aria-label','てを ふる');el.onclick=()=>el.querySelectorAll('.qpop').forEach(x=>x.animate([{translate:'0 0'},{translate:'0 -13px',rotate:'12deg'},{translate:'0 0'}],{duration:400,iterations:2}));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')el.click()}};
+
+ const stone={8:'花火',11:'火花',13:'石火',17:'電光',20:'親友'};
+ const back=()=>d.result?result(d.result.sn):pause();
+ const act=(txt,fn,pri=false)=>btn(txt,'Q.'+fn,pri);
+ const quote=w=>"'"+w+"'";
+ const demoBtn=w=>act(w+'を ためす','tryWord('+quote(w)+')');
+ const pair=w=>[...w].map(c=>IDX[c]);
+ const eligible=w=>pair(w).every(i=>owned(i)&&!retiredPartnerForm(i));
+ const canFuse=w=>w.length===2&&eligible(w)&&!q.needForms(w).length&&labResolve(...w).type==='ok';
+  // One flag per position. Repeated characters share ownership, even with different readings.
+ const forms=Object.freeze({"花火":"00","火花":"00","火山":"11","水玉":"00","白玉":"00","目玉":"00","玉子":"00","先生":"10","学生":"00","学校":"00","見学":"10","学力":"01","文字":"10","王子":"01","女王":"10","男子":"11","女子":"11","男女":"11","大人":"00","子犬":"00","手足":"00","足音":"00","早口":"00","人口":"11","出口":"00","入口":"00","青空":"00","大空":"00","空気":"10","天気":"00","人気":"10","気力":"01","水力":"11","火力":"11","夕日":"00","正月":"01","一年":"01","休日":"00","土日":"10","大雨":"00","小雨":"10","森林":"11","竹林":"11","草花":"00","花見":"00","月見":"00","大木":"11","水田":"11","水車":"11","川上":"00","川下":"00","年上":"00","年下":"00","上下":"01","左右":"11","大小":"00","十円":"00","百円":"00","千円":"00","兄弟":"11","姉妹":"11","親友":"11","母子":"11","父子":"11","友人":"11","内外":"11","教室":"11","算数":"01","国語":"11","理科":"00","数字":"10","字数":"01","図工":"00","校長":"01","通学":"10","科学":"00","毛糸":"00","岩石":"11","大地":"00","地下":"00","地図":"00","毛虫":"00","里山":"00","山里":"00","岩山":"00","高校":"10","高原":"11","丸太":"00","毛玉":"00","牛肉":"10","鳥肉":"00","白米":"11","新米":"11","茶色":"00","麦茶":"00","羽毛":"11","馬車":"11","竹馬":"00","木馬":"11","小鳥":"10","白鳥":"11","野鳥":"11","公園":"01","花園":"00","今日":"00","今年":"00","今月":"11","明日":"00","新年":"11","新聞":"11","校門":"00","正門":"00","古本":"00","中古":"11","社会":"11","会社":"11","当日":"10","本当":"01","時間":"11","半分":"10","午前":"01","午後":"01","毎週":"00","毎日":"00","毎年":"00","毎月":"00","前後":"11","前半":"11","後半":"11","週間":"01","半年":"10","何時":"01","何分":"00","曜日":"00","先週":"10","来週":"10","今週":"10","毎回":"01","正午":"00","白黒":"00","黒目":"00","白目":"00","黄色":"00","黄金":"10","図形":"01","人形":"11","点数":"01","点線":"00","直線":"10","太字":"00","細字":"10","絵画":"00","絵本":"00","原色":"11","顔色":"00","海外":"11","海水":"11","金魚":"01","人魚":"11","川魚":"00","汽車":"01","汽船":"01","帰国":"11","外国":"11","外野":"11","外出":"10","近道":"00","遠足":"11","回数":"11","回答":"11","電池":"01","外食":"11","電気":"00","電車":"01","電話":"01","工作":"01","工場":"01","大工":"00","人工":"10","計算":"10","計画":"10","時計":"01","天才":"00","作文":"10","作家":"11","生活":"00","東西":"11","南北":"11","方角":"11","道場":"11","歩道":"11","通話":"11","通知":"11","交通":"11","来年":"11","来月":"11","北国":"00","家来":"11","方言":"11","大雪":"00","雪山":"00","雪国":"00","晴天":"10","星空":"00","火星":"11","水星":"11","金星":"01","星形":"00","夜空":"00","夜中":"00","昼間":"00","昼食":"11","今夜":"11","春雨":"00","小雪":"10","歌声":"00","校歌":"01","歌手":"11","音楽":"01","大声":"00","音声":"01","会話":"11","読書":"11","音読":"01","日記":"00","中心":"11","強弱":"11","強力":"11","弱火":"00","強火":"00","引力":"11","切手":"00","大切":"11","親切":"11","小刀":"10","木刀":"11","弓矢":"00","弓道":"11","直角":"11","正直":"01","中止":"11","弱虫":"00","売店":"11","出店":"00","市場":"00","会場":"11","広場":"00","多数":"11","少数":"11","小数":"01","万国":"01","番組":"00","一番":"00","交番":"10","少年":"11","少女":"11","年少":"11","合図":"00","場合":"00","元気":"10","元日":"10","長女":"11","長男":"11","長話":"00","朝日":"00","朝食":"11","早朝":"11","毎朝":"00","今朝":"00","風車":"00","風船":"11","台風":"01","強風":"11","何人":"01","何日":"00","何本":"00","何回":"01","何色":"00","何年":"01","自分":"00","手首":"00","足首":"00","体力":"11","人体":"11","大体":"01","立体":"01","気体":"01","先頭":"11","食後":"11","食前":"11","夕食":"01","用紙":"01","手紙":"00","白紙":"11","名字":"10","名人":"11","人名":"11","大名":"01","本名":"01","本気":"00","見本":"00","台本":"00","和式":"10","対決":"01","湖岸":"11","世界":"10","落葉":"11","作業":"11","商品":"11","王者":"01","登場":"11","表面":"11","着荷":"11","実写":"11","研究":"11","旅路":"00","急行":"11","味見":"00","医院":"00","宿場":"10","乗船":"11","一部":"00","始終":"11","一体":"01","全体":"11","一方":"01","通行":"11","一本":"00","調子":"11","山川":"11","草木":"11","四角":"01","四面":"01","自身":"01","四方":"01","八方":"01","春夏":"11","秋冬":"11","二度":"01","手間":"00","年中":"11","行事":"11","言葉":"00","三日":"10","天下":"00","一発":"00","全国":"11","幸福":"10","祭日":"10","全力":"11","全部":"10","反対":"10","決心":"11","転校":"10","港町":"00","中央":"10","予感":"00","感想":"00","緑色":"00","太陽":"10","石橋":"00","落下":"10","美人":"11","陽気":"00","銀色":"00","手帳":"00","文章":"00","道具":"10","名曲":"11","全員":"10","学級":"00","家族":"10","主人":"11","代表":"11","体重":"11","集合":"11","苦手":"00","消火":"11","運動":"11","中身":"00","相談":"10","予想":"00","全身":"11","勝負":"11","方向":"11","農家":"01","大豆":"01","出発":"00","植物":"11","道路":"11","平等":"11","感動":"01","自動":"01","安心":"11","鉄道":"01","学習":"01","童話":"11","委員":"10","野球":"11","洋服":"00","部分":"00","平和":"11","病気":"10","台所":"00","終点":"10","駅前":"00","一心":"01","同体":"11","名産":"11","積雪":"11","民宿":"11","景色":"01","街道":"11","折紙":"00","化石":"11","隊列":"00","果実":"11","連山":"11","初雪":"00","結実":"11","城主":"11","建物":"00","香水":"11","加工":"10","夕飯":"01","労働":"01","天守":"01","改札":"11","完全":"01","無欠":"11","電光":"01","石火":"11","不老":"01","不死":"01","有名":"11","無実":"11","博学":"00","多才":"10","古今":"11","花鳥":"11","風月":"11","種類":"11","産地":"10","栄養":"11","満点":"10","希望":"01","自然":"00","冷静":"11","面積":"11","目標":"11","投票":"10","命令":"10","季節":"01","食器":"11","楽器":"11","木材":"10","材料":"00","位置":"11","老人":"11","子孫":"11","連続":"11","国民":"11","市民":"11","風景":"10","陸地":"00","分類":"01","書類":"11","関係":"11","北極":"11","南極":"11","観察":"00","案内":"01","以上":"00","以下":"00","機械":"10","国旗":"11","感覚":"01","発芽":"01","試合":"10","児童":"01","残念":"10","失敗":"11","失礼":"10","未来":"01","無理":"10","無事":"11","記念":"00","選挙":"11","挙手":"11","配達":"10","生徒":"00","徒歩":"01","健康":"10","努力":"11","伝説":"11","単語":"01","欠席":"10","欠点":"10","結果":"11","勝敗":"11","天候":"01","気候":"01","四季":"00","加熱":"11","熱心":"11","成功":"10","成長":"11","完成":"01","交差":"11","好物":"11","愛犬":"01","競走":"11","共通":"11","協力":"01","花束":"00","約束":"01","包帯":"11","最初":"11","順番":"00","祝日":"10","昨日":"00","参加":"11","散歩":"11","合唱":"11","最高":"11","最低":"11","給食":"01","信号":"00","自信":"00","重要":"11","必要":"11","大臣":"00","兵隊":"00","作戦":"11","戦国":"11","戦争":"11","漁業":"01","漁船":"01","清流":"11","選手":"11","目的":"11","電灯":"01","灯台":"10","天井":"01","井戸":"00","勇気":"10","勇者":"11","工芸":"00","反省":"11","出席":"00","説明":"11","小説":"01","仲間":"00","日付":"00","血管":"11","海底":"11","辞典":"10","追加":"11","害虫":"01","公害":"00","観光":"01","観客":"00","参観":"10","会議":"10","印刷":"11","焼肉":"00","苦労":"10","入浴":"01","利用":"10","便利":"11","勝利":"11","料理":"00","無料":"10","記録":"00","予約":"00","節約":"10","実験":"10","特急":"01","特別":"01","道徳":"10","区別":"01","変化":"11","変身":"11","大変":"11","方法":"10","不安":"01","不満":"01","不便":"01","衣服":"10","衣類":"11","英語":"01","縄文":"11","卒業":"01","辞書":"11","東京":"10","茨城":"00","栃木":"00","群馬":"10","埼玉":"00","千葉":"10","三重":"10","滋賀":"00","京都":"01","大阪":"00","兵庫":"00","奈良":"00","徳島":"00","香川":"00","愛媛":"00","高知":"11","新潟":"00","富山":"00","石川":"00","福井":"00","山梨":"00","長野":"00","岐阜":"00","静岡":"00","愛知":"01","文武":"00","両道":"01","独立":"10","独歩":"11","因果":"11","応報":"11","授業":"11","教師":"10","意志":"01","正義":"00","修学":"10","清潔":"11","枝豆":"00","接続":"11","原因":"11","述語":"11","知識":"10","能力":"01","才能":"00","再会":"11","再生":"10","逆転":"11","永久":"11","非常":"01","経営":"11","財産":"01","消費":"11","損得":"11","利益":"10","往復":"00","航海":"01","絶対":"10","大仏":"01","食堂":"10","日常":"01","個人":"01","快晴":"11","酸素":"10","水素":"10","内容":"10","感謝":"01","農耕":"01","肥料":"10","貯金":"00","増加":"11","増減":"11","豊富":"11","成績":"10","仮名":"10","火災":"11","防災":"11","夫妻":"11","現在":"11","防犯":"11","習慣":"11","破損":"11","特技":"01","平均":"10","主張":"11","確率":"11","順序":"00","態度":"01","気圧":"00","手術":"10","美術":"10","芸術":"00","職人":"01","職業":"01","検査":"00","正確":"01","性格":"00","質問":"01","観測":"01","救助":"11","救急":"11","指導":"11","準備":"01","回復":"10","復習":"01","衛星":"01","報告":"11","燃料":"10","復興":"01","応答":"11","反応":"11","混雑":"10","複雑":"00","招待":"11","永遠":"11","寄付":"11","通過":"11","境界":"10","限界":"10","事故":"11","感情":"01","友情":"11","判断":"01","油断":"11","横断":"11","輸入":"00","輸出":"00","金額":"01","建築":"11","停電":"00","容易":"01","製造":"01","想像":"00","銅像":"00","賞状":"00","迷子":"00","基準":"10","条件":"00","政治":"11","税金":"00","定規":"10","法則":"00","許可":"10","禁止":"01","弁当":"01","飼育":"11","炭酸":"11","校舎":"00","責任":"11","証明":"01","基本":"10","可能":"00","移動":"11","運河":"11","花粉":"11","夢中":"11","夫婦":"10","事件":"10","調査":"10","消毒":"10","女性":"10","男性":"10","賛成":"01","指示":"11","山脈":"10","資料":"00","解決":"11","正解":"01","理解":"01","液体":"01","血液":"10","現象":"10","気象":"00","印象":"10","伝統":"11","暴風":"11","留学":"10","任務":"11","武士":"00","医師":"00","営業":"11","絶景":"10","満開":"11","豊作":"11","仮面":"11","演技":"01","金属":"00","予報":"01","大勢":"01","国境":"11","貿易":"01","雪像":"10","規則":"00","牛舎":"10","製粉":"01","保護":"10","流氷":"11","精神":"01","統一":"10","青森":"00","岩手":"00","宮城":"00","秋田":"00","山形":"00","福島":"00","大器":"11","晩成":"01","難題":"10","単純":"00","明快":"11","創意":"10","工夫":"01","質疑":"01","砂場":"00","砂糖":"10","階段":"00","値段":"00","手段":"10","延長":"11","発展":"00","観覧":"00","否定":"11","宗教":"01","聖火":"01","善悪":"11","誤解":"11","保存":"10","故郷":"10","子供":"00","強敵":"11","討論":"10","誕生":"01","相棒":"00","鉄棒":"00","興奮":"11","大将":"10","将来":"01","引退":"11","観衆":"00","劇場":"01","演劇":"00","冷蔵":"11","絹糸":"00","養蚕":"11","革命":"11","改革":"11","服装":"01","変装":"11","切株":"00","縮小":"10","短縮":"11","縦横":"11","針金":"00","秒針":"01","方針":"11","潮風":"00","上映":"01","収納":"11","演奏":"01","合奏":"11","巻物":"00","姿勢":"11","貴重":"11","貴族":"10","至急":"11","冬至":"11","朗読":"11","明朗":"11","憲法":"00","法律":"00","規律":"00","人権":"10","権利":"01","宣伝":"01","加盟":"10","同盟":"10","確認":"11","秘密":"10","垂直":"11","地層":"00","寸法":"00","呼吸":"11","吸収":"11","困難":"11","難問":"11","価値":"11","盛大":"10","並木":"00","収入":"10","勤労":"10","賃金":"00","運賃":"10","旅券":"10","結論":"10","著者":"11","優勝":"11","優先":"11","女優":"11","俳優":"01","雑誌":"00","歌詞":"10","疑問":"11","立派":"00","遺産":"01","地域":"00","穀物":"01","土俵":"11","縮尺":"10","時刻":"11","班長":"01","推理":"10","興亡":"11","胃腸":"00","頭脳":"10","心臓":"10","筋肉":"10","骨折":"11","腹痛":"11","空腹":"11","満腹":"11","頭痛":"11","郵便":"01","銭湯":"11","片道":"00","簡単":"00","経済":"11","専門":"10","専用":"10","拡大":"00","拡張":"01","故障":"11","障子":"11","内閣":"10","金閣":"00","銀閣":"00","対策":"00","役割":"00","割合":"00","忠告":"01","幕府":"00","開幕":"10","字幕":"00","負担":"11","担当":"11","候補":"11","臨時":"11","水源":"11","電源":"01","資源":"01","感激":"00","警察":"00","警報":"01","牛乳":"11","乳歯":"11","登頂":"11","頂上":"10","熟語":"11","視力":"01","無視":"10","幼虫":"01","幼児":"00","食欲":"10","蒸気":"10","蒸発":"10","看板":"01","看護":"00","産卵":"11","洗面":"11","訪問":"11","俳句":"00","預金":"10","皇居":"01","天皇":"00","皇后":"00","尊敬":"11","尊重":"11","樹木":"01","若者":"00","若葉":"00","陛下":"00","国宝":"11","宝物":"00","宝石":"11","裁判":"10","危険":"11","危機":"11","除雪":"11","梅干":"00","自宅":"00","帰宅":"10","住宅":"10","県庁":"00","混乱":"11","翌日":"00","宇宙":"00","注射":"11","反射":"11","発揮":"00","指揮":"10","磁石":"01","模型":"01","模様":"01","操作":"11","体操":"11","操縦":"11","星座":"11","座席":"10","窓口":"00","温暖":"11","暖流":"11","恩人":"01","恩師":"00","敬語":"11","敬老":"11","臨海":"11","磁力":"01","誤字":"10","孝行":"01","誠実":"11","紅白":"11","紅茶":"10","自己":"01","背中":"00","参拝":"11","退治":"11","染色":"11","満潮":"11","宣言":"01","探検":"10","大盛":"00","合格":"10","米俵":"00","内臓":"10","通訳":"11","策略":"00","山頂":"11","温泉":"11","神話":"11","灰色":"00","発射":"01","常夏":"00","大願":"11","成就":"11","鳥取":"00","島根":"00","岡山":"00","広島":"00","山口":"00","福岡":"00","佐賀":"00","長崎":"00","熊本":"01","大分":"00","宮崎":"00","沖縄":"00","豊年":"11","問答":"11","無用":"10","自由":"01","自在":"01","実行":"11","人命":"11","意気":"00","投合":"11","一路":"01","平安":"11","文明":"01","開化":"11","品行":"11","方正":"10","一望":"01","千里":"01","家内":"11","安全":"11","大敵":"11","一品":"01","共存":"10","共栄":"11","基地":"10","古代":"11","無病":"11","息災":"11","一国":"01","広大":"10","天地":"00","創造":"11","一件":"00","落着":"11","意識":"00","実績":"10","慣例":"11","重複":"10","責務":"11","逆風":"11","簡潔":"01","暴力":"11","一石二鳥":"0101","百発百中":"0001","以心伝心":"0111","起死回生":"1110","臨機応変":"1111","温故知新":"1111","有言実行":"1111","心機一転":"1101","前代未聞":"1101","電光石火":"0111","一心同体":"0111","完全無欠":"0111","文武両道":"0001","七転八起":"0101","一部始終":"0011","花鳥風月":"1111","春夏秋冬":"1111","豊年満作":"1111","問答無用":"1110","自由自在":"0101","不言実行":"0111","人命救助":"1111","意気投合":"0011","一路平安":"0111","文明開化":"0111","十人十色":"0110","品行方正":"1110","牛飲馬食":"1111","晴耕雨読":"1111","明鏡止水":"1111","精神統一":"0110","一望千里":"0101","家内安全":"1111","油断大敵":"1111","創意工夫":"1001","天下一品":"0001","共存共栄":"1011","秘密基地":"1010","千客万来":"0001","博学多才":"0010","古代文明":"1101","無病息災":"1111","半信半疑":"1011","一国一城":"0101","広大無辺":"1011","元気回復":"1010","天地創造":"0011","日常生活":"0100","日進月歩":"0111","一件落着":"0011","大願成就":"1111"});
+ const readingRules=()=>!window.KanjimonGameI18n?.active;
+ q.altPart=(w,n)=>readingRules()?forms[w]?.[n]==='1':true;
+ q.needForms=(w,move=false)=>{
+   if(!readingRules())return move?[]:[...new Set(w)].filter(c=>!shiny.has(IDX[c]));
+   if(move&&bondLearned.has(w))return [];
+   return [...new Set([...w].filter((c,n)=>q.altPart(w,n)&&!shiny.has(IDX[c])))];
+ };
+ q.formLabel=w=>[...w].map((c,n)=>(q.altPart(w,n)?'✨':'')+c).join(' ＋ ');
+ q.needText=cs=>'いろちがいの '+cs.map(c=>'「'+c+'」').join('と')+'が いるよ';
+ // Leave slots and the caller intact. The standard alternate-reading quiz owns acquisition and saving.
+ q.studyForm=(i,done)=>{if(valid(i))q.ask({i},done)};
+ q.formHelp=(w,done,move=false)=>{
+   const cs=q.needForms(w,move);
+   if(!cs.length){done();return}
+   const resume=()=>{close();done()};
+   q.leaveForms=resume;
+   q.learnForm=i=>{
+     if(!cs.includes(K[i]?.c)||!valid(i))return;
+     q.studyForm(i,()=>q.formHelp(w,done,move))
+   };
+   display('<h2>'+q.formLabel(w)+'</h2><p>'+q.needText(cs)+'</p>'+
+    cs.map(c=>valid(IDX[c])?act('✨ '+c+'の べつの よみ','learnForm('+IDX[c]+')',true):
+      '<p>「'+c+'」を なかまに しよう</p>').join('')+act('もどる','leaveForms()'),resume)
+ };
+
+ const suggest=()=>['花火','火花','石火','電光',...JUKUGO.map(j=>j.w)].find(w=>!jukugo.has(w)&&canFuse(w));
+ const scenePair=w=>'<div class="qduo" style="background-image:url('+art(8)+')">'+pair(w).map((i,n)=>glyph(i,q.altPart(w,n))).join('')+'</div>';
+ q.tools=(n,replay)=>{
+  let html=stone[n]?demoBtn(stone[n]):n===24?act('はじめての じっけん','enterLab()'):n>=29&&n<=44&&jukugo.has('電光')&&jukugo.has('石火')&&!yoji.has('電光石火')?act('電光石火を つくる','lab()'):n===45?act('ことばを うらがえす','pairs()'):n===84?act('もくひょうを えらぶ','goals()'):'';
+  if(!replay&&d.compare&&n===d.until)html+=comparison(d.compare);
+  if(n>=84&&d.goal)html+=goalText();
+  if(stone[n]&&eligible(stone[n])&&!pair(stone[n]).every(i=>party.includes(i)))html='<div class="qr">'+html+act(stone[n]+'を てもちに','equip('+quote(stone[n])+')')+'</div>';
+  return html
+ };
+ q.restTools=()=>{
+  let s='',n=limit()-1;
+  if(!d.short&&!d.prompted&&d.skips>=3){s+='<p>下の「えんしゅつを みじかく」で すぐ えが みられるよ</p>';d.prompted=true;write()}
+  if(has(5)){
+   const i=has(8)?candidates(n,true)[0]:pair(has(7)?'山火':'山').find(valid);
+   if(i!=null)s+=act('✦ '+K[i].c+(wordQuiz(i)?'の ことば':'の べつの よみ'),'find('+i+')')
+  }
+  if(has(8))s+=act(has(10)&&!d.tried&&!bondLearned.size&&!d.nudged?'✦ 花火を ためしてみよう':'せきばんの わざ','stones()');
+  if(has(10)&&!d.nudged){d.nudged=true;write()}
+  if(party.some(formable))s+=act('✨ てもちの よみ','formMenu()');
+  if(d.oldParty)s+=act('もとの てもちに もどす','restore()');
+  if(q.labReady()||d.legacy)s+=act('けんきゅうじょ'+(q.labReady()&&suggest()?'　'+suggest()+'が つくれる！':''),'enterLab()');
+  if(has(44))s+=act('ことばの じゅんばん','pairs()');
+  if(has(83))s+=goalText()+act('もくひょうを えらぶ','goals()');
+  return s
+ };
+ q.back=back;
+ q.studyStone=w=>q.formHelp(w,q.stones,true);
+ const stoneEntry=w=>{
+   const needs=q.needForms(w,true);
+   return demoBtn(w)+(needs.length&&eligible(w)?act('✨ '+needs.join('・')+'の よみを みつける','studyStone('+quote(w)+')'):'')
+ };
+ q.stones=()=>display('<h2>せきばんの わざ</h2><p>ふたりを てもちに いれて、きずなを ２つ ためよう。はじめての あいては まず ふつうに こうげき！</p>'+['花火','火山','大雨',...[11,13,17,20].filter(has).map(n=>stone[n])].map(stoneEntry).join('')+act('もどる','back()'),back);
+ q.tryWord=(w,loan=false)=>{
+  const a=Kizuna.word(w);if(!a)return;
+  const leave=loan?q.enterLab:d.result?back:q.stones;
+  q.leave=leave;
+  const opt=[a.y,...['はなび','ひばな','かざん','おおあめ'].filter(v=>v!==a.y).slice(0,2)];
+  const choices=opt.map((v,j)=>act(v,'choose('+j+')'));choices.splice(Math.floor(Math.random()*3),0,choices.shift());
+  q.choose=j=>{
+   if(j){$('qhelp').textContent=w==='花火'?'はな → び':a.y;speakJa(a.y);return}
+   q.choose=()=>{};q.demo=true;
+   Kizuna.replay(a,0,()=>{
+    q.demo=false;if(!loan)d.tried=true;
+    display('<h2>'+w+'　'+a.y+'</h2><p>'+compoundMeaningHtml(a)+'</p>'+(loan?'<p>かりた なかまは ずかんに のこらないよ</p>':eligible(w)?act('この２たいを いれる','equip('+quote(w)+')'):'')+act('もどる','leave()',true),leave)
+   },true)
+  };
+  display('<h2>'+(loan?'かりて じっけん':'わざの れんしゅう')+'</h2>'+scenePair(w)+'<p id="qhelp">'+w+'　なんて よむ？</p>'+choices.join('')+act('もどる','leave()'),leave)
+ };
+ q.equip=w=>{
+  if(!eligible(w))return;
+  if(q.needForms(w,true).length)return q.formHelp(w,()=>q.needForms(w,true).length?back():q.equip(w),true);
+  const team=[...new Set([...pair(w),...party])].slice(0,4);
+  q.confirmTeam=()=>{d.oldParty??=[...party];d.equipped=w;party=team;q.equipReadings(w);write(back)};
+  display('<h2>てもちを かえる？</h2><p>'+q.formLabel(w)+team.slice(2).map(i=>'　'+K[i].c).join('')+'</p>'+(q.formLabel(w).includes('✨')?'<p>✨の こうげきは ８わり。<br>わざの つよさは おなじ。</p>':'')+'<p>１もん よんで、きずなを ためると わざが つかえるよ。ひとやすみで もどせるよ</p>'+act('これに する','confirmTeam()',true)+act('やめる','back()'),back)
+ };
+ q.pin=i=>quickMatch()&&d.equipped?.includes(K[i].c)&&pair(d.equipped).every(j=>party.includes(j))&&pair(d.equipped).some(j=>genkiOf(j)>GENKI_TIRED);
+ q.restore=()=>{party=d.oldParty.filter(i=>owned(i)&&!retiredPartnerForm(i));delete d.oldParty;delete d.equipped;delete d.altParty;write(pause)};
+ q.find=(i,lab=false)=>{if(valid(i))q.ask({i},lab?q.enterLab:pause)};
+ q.enterLab=()=>{
+  if(!q.labReady()){if(cleared.has(2)){close();goLab()}return}
+  const w=q.labReady()&&suggest(),rev=w&&[...w].reverse().join('');
+  let s='<h2>けんきゅうじょ</h2>';
+  if(q.labReady()){
+   d.visited=true;
+   s+=act('▶ 自分（じぶん）',"saySelf()");
+   if(w)s+=scenePair(w)+act(w+'を つくる','lab('+quote(w)+')',true)+(canFuse(rev)?act('いれかえて '+rev,'lab('+quote(rev)+')'):'');
+   if(has(28)&&jukugo.has('電光')&&jukugo.has('石火')&&!yoji.has('電光石火'))s+=act('電光 ＋ 石火','lab()')
+  }else s+='<p>24 かまくらで がったいできるよ！　いま '+d.done.length+'かしょ クリア</p>';
+  if(!w)s+=act('花と 火を かりて ためす',"tryWord('花火',true)",true);
+  for(const i of pair('山火')){
+   const c=K[i].c;
+   if(valid(i)&&has(c==='山'?5:7))s+=act('じぶんの '+c+'の べつの よみ','find('+i+',true)');
+   else if(!owned(i))s+='<p>'+c+'は '+stageName(CHAR_STAGE[c]+1)+(separated.has(i)?'の ぼうけんで たましいを さがそう':'で なかまに しよう')+'</p>'
+  }
+  if(q.labReady())s+=act('じぶんで えらぶ','lab()');
+  write(()=>display(s+act('もどる','back()'),back))
+ };
+ q.saySelf=()=>speakJa('じぶん');
+ q.lab=w=>{
+  if(!q.labReady()||w&&!canFuse(w))return;
+  close();q.inLab=true;labFromTown=false;labSlots={A:null,B:null};$('labArena').replaceChildren();showScreen('screen-lab');
+  if(w)pair(w).forEach(i=>labTap(i))
+ };
+ const comparison=w=>'<div class="qr">'+[w,[...w].reverse().join('')].map(v=>{const a=Kizuna.word(v);return '<div><b>'+v+'<br>'+a.y+'</b><p>'+compoundMeaningHtml(a)+'</p></div>'}).join('')+'</div>';
+ q.pairs=()=>display('<h2>じゅんばんを かえると？</h2>'+['社会','数字'].map(w=>comparison(w)+act(w+'を つぎの ばしょへ','carry('+quote(w)+')')).join('')+act('もどる','back()'),back);
+ q.carry=w=>{d.compare=w;d.until=main();write(back)};
+ const goalText=()=>d.goal?'<p>もくひょう　'+d.goal+((d.goal.length===1?caught.has(IDX[d.goal]):jukugo.has(d.goal))?'　できた！':'')+'</p>':'';
+ q.goals=()=>{
+  const missing=K.find((k,i)=>!caught.has(i)),word=suggest()||JUKUGO.find(j=>!jukugo.has(j.w))?.w;
+  display('<h2>もくひょうを えらぼう</h2>'+[missing?.c,word].filter(Boolean).map(w=>act(w+(w.length===1?'を なかまに する':'を つくる'),'setGoal('+quote(w)+')')).join('')+act('もどる','back()'),back)
+ };
+ q.setGoal=w=>{d.goal=w;write(back)};
+
+ return q
+})();
+Q.scene=n=>{
+ const many=(num,fn)=>Array.from({length:num},(_,j)=>fn(j)).join('');
+ const fx=(cls,at,dur,html)=>'<g class="'+cls+'" style="animation-delay:'+at+'s;animation-duration:'+dur+'s">'+html+'</g>';
+ const place=(x,y,s)=>'<g transform="translate('+x+' '+y+')">'+s+'</g>';
+ const near=party.filter(i=>caught.has(i)).slice(0,4);
+ const pals=near.length?near.map(i=>K[i].c):['★'];
+ const ink=['#fe9e30','#339ef0','#62bf4a','#ec6368'];
+ const friend=(c,j)=>'<g stroke="#fff" stroke-width="2" fill="'+ink[j%4]+'"><circle r="19"/><text y="8" font-size="23" font-weight="900" text-anchor="middle" stroke="none" fill="#fff">'+c+'</text><g fill="#323654"><circle cx="-5" cy="-17" r="3.4"/><circle cx="5" cy="-17" r="3.4"/></g></g>';
+ const group=many(pals.length,j=>place(180+49*(j-(pals.length-1)/2),194,fx('qpop',1.1+j*.19,.58,friend(pals[j],j))));
+ const beam='<ellipse cx="182" cy="200" rx="140" ry="18" fill="#fff2bd" opacity=".72"/>';
+ let a='';
+ if(n===1)a=fx('qshine',0,1,'<path d="M28 203Q190 186 332 196" fill="none" stroke="#fba22c" stroke-width="16"/><path d="M28 203Q190 186 332 196" fill="none" stroke="#fff3a3" stroke-width="9"/>')+fx('qroll',.82,1.72,group);
+ if(n===2){
+  const tree='<path d="M-8 0L-4 -80H4L8 0" fill="#8c4a29"/><g fill="#257d57" stroke="#94d05b" stroke-width="4"><circle cy="-80" r="38"/><circle cx="-22" cy="-60" r="24"/><circle cx="22" cy="-60" r="24"/></g>';
+  a=[165,65,292].map((x,j)=>place(x,j?195:138,fx('qpop',j*.65,.74,tree+'<text y="-57" text-anchor="middle" font-size="34" font-weight="900" fill="white">'+'木林森'[j]+'</text>'))).join('')+place(177,169,fx('qpop',2.3,.72,'<g fill="#8d4c25"><ellipse rx="15" ry="25" cx="-29"/><ellipse rx="15" ry="25" cx="29"/></g><circle r="31" fill="#fbb661"/><ellipse rx="19" ry="14" cy="12" fill="#fff4dd"/><g fill="#393029"><circle cx="-12" cy="-4" r="4"/><circle cx="12" cy="-4" r="4"/><ellipse cy="7" rx="6" ry="4"/></g><path d="M-6 17 Q0 32 6 17" fill="#e46958"/>'))+place(259,184,fx('qpop',3.25,.65,'<rect x="-37" y="-19" width="74" height="42" rx="6" fill="#af552e" stroke="#ffda65" stroke-width="6"/><path d="M-37 -22Q-38 -55 0 -55T37 -22Z" fill="#df7337" stroke="#ffda65" stroke-width="5"/><rect x="-7" y="-10" width="14" height="17" rx="4" fill="#ffda65"/>'))+place(259,133,fx('qpop',3.94,.75,many(5,j=>'<ellipse rx="10" ry="16" cy="-15" transform="rotate('+72*j+')" fill="#ff78ae" stroke="white" stroke-width="2"/>')+'<circle r="8" fill="#ffd548"/>'))
+ }
+ if(n===3)a='<path fill="#12448699" d="M0 0H360V260H0Z"/><path d="M0 146 Q160 131 360 146 V260H0" fill="#19699ad9"/>'+fx('qfall',0,.75,'<path d="M177 111q-26 34 0 34q26 0 0-34" fill="#97efff" stroke="white"/>')+many(3,j=>fx('qwave',.68+j*.2,1.35,'<ellipse cx="177" cy="158" rx="133" ry="24" fill="none" stroke="#a3f5ff" stroke-width="3"/>'))+fx('qglow',1.7,1.1,'<circle cx="178" cy="73" r="41" fill="#fff2a3"/><ellipse cx="178" cy="182" rx="38" ry="19" fill="#ffec8d"/><path stroke="#397db2" stroke-width="4" d="M130 174H204M150 190H230"/>');
+ if(n===4)a='<path d="M-10 260L265 136 370 158V260Z" fill="#9f753b"/><path d="M0 249L264 131 370 154" stroke="#98b63a" stroke-width="13" fill="none"/>'+fx('qclimb',.1,1.8,'<path d="M182 130L178 92 208 67 248 81 257 115 231 139Z" fill="#7b8797" stroke="#535664" stroke-width="5"/><path d="M182 92L212 71 245 82 221 98Z" fill="#acbccc"/>'+place(148,157,friend(pals[0],0)))+fx('qcoin',1.78,1.1,'<circle cx="108" cy="178" r="19" fill="url(#qgold)" stroke="#ffd761" stroke-width="3"/>');
+ if(n===5){
+  a='<rect width="360" height="260" fill="#34163169"/><path d="M0 23 Q180 106 360 23" fill="none" stroke="#402745" stroke-width="4"/>';
+  const lamp='<rect x="-11" y="-23" width="22" height="46" rx="3" fill="#412a24"/><ellipse rx="18" ry="20" fill="url(#qred)" stroke="#ffd77b" stroke-width="2"/><path d="M-16 -8H16M-16 8H16" stroke="#ab3632" opacity=".6"/>';
+  a+=many(6,j=>place(j%2?333-44*Math.floor(j/2):27+44*Math.floor(j/2),41+Math.floor(j/2)*12,fx('qglow',1.2+j*.38,.48,lamp)))+place(180,95,fx('qpop',3.5,.82,'<g transform="scale(2.35)">'+lamp+'<text y="7" font-size="18" text-anchor="middle" font-weight="900" fill="#561a14">祭</text></g>'))+beam+group+fx('qglow',4.5,1,'<rect x="6" y="6" width="348" height="248" rx="12" fill="none" stroke="#ffd569" stroke-width="6"/>')
+ }
+ if(n===6)a='<path d="M0 217H360" stroke="#42405b" stroke-width="8"/>'+fx('qroll',0,1.62,'<g fill="#2c3948" stroke="#96aabb" stroke-width="5"><circle cx="80" cy="196" r="18"/><circle cx="280" cy="196" r="18"/></g><rect x="18" y="85" width="324" height="108" rx="26" fill="#fff6d9" stroke="#394858" stroke-width="4"/><rect x="18" y="158" width="324" height="20" fill="#329577"/><path d="M31 183H329" stroke="#fc8b38" stroke-width="6"/>'+many(4,j=>place(75+70*j,129,'<rect x="-28" y="-29" width="56" height="55" rx="9" fill="#244766"/>'+(pals[j]?fx('qpop',1.6+.21*j,.53,friend(pals[j],j)):''))));
+ if(n===7)a=many(2,j=>fx(j?'qright':'qleft',j*.42,2.35,'<path d="M180 270Q'+(j?300:60)+' 178 '+(j?260:102)+' '+(j?117:74)+'" stroke="white" stroke-width="2.6" fill="none"/>'+place(j?260:102,j?117:74,'<g transform="scale('+(j?.7:1)+')"><path d="M0 -54L44 -16 0 60 -44 -16Z" fill="'+(j?'#48aeed':'#ee5850')+'" stroke="#fff" stroke-width="4"/><path fill="#ffc63d" d="M0 -54L44 -16H0V60L-44 -16H0Z"/><path d="M0 60q30 14 0 30t0 35" stroke="#ffe55e" stroke-width="6" fill="none"/></g>')));
+ if(n===8){
+   a=many(2,j=>fx(j?'qdoorR':'qdoorL',.22,2.3,'<rect x="'+(j*180)+'" width="180" height="260" fill="#823d30" stroke="#522724" stroke-width="8"/>'+many(3,k=>'<rect x="'+j*180+'" y="'+(25+k*92)+'" width="180" height="13" fill="#382930"/>')+'<circle cx="'+(j?204:156)+'" cy="119" r="11" fill="url(#qgold)"/>'));
+   a+=fx('qpop',2.6,.62,'<rect x="29" y="57" width="302" height="158" rx="14" fill="#fff7d7" stroke="#873d31" stroke-width="5"/><path d="M180 60V211" stroke="#d7ae65" stroke-width="4"/>')+many(8,j=>place(68+74*(j%4),101+67*Math.floor(j/4),fx('qpop',3+j*.38,.52,friend('一森雨力手車糸出'[j],j))))+fx('qpop',6.6,.54,'<g transform="rotate(-13 180 134)"><rect x="114" y="106" width="132" height="56" rx="5" fill="#fffcdf" stroke="#db3822" stroke-width="5"/><text x="180" y="143" text-anchor="middle" fill="#c43124" font-size="27" font-weight="900">東京の旅</text></g>');
+  }
+ if(n===4)a+=place(107,187,fx('qglow',2.35,.55,'<text text-anchor="middle" font-size="25" font-weight="900" fill="#91375f">花</text>'));
+ if(n===7)a+=many(2,j=>place(j?260:102,j?119:77,fx('qpop',2.7,.56,'<text text-anchor="middle" fill="white" font-weight="900" font-size="23">'+(j?'火':'花')+'</text>')));
+ if(n===8)a+=place(180,224,fx('qpop',3.8,.64,'<rect x="-76" y="-22" width="152" height="35" rx="8" fill="#304766" stroke="#ffd868" stroke-width="3"/><text text-anchor="middle" font-size="19" font-weight="900" fill="#fff1ac">✦ 花 ＋ 火 ✦</text>'));
+ const stars=many(14,j=>place(20+j*24,29+(j*83)%198,fx('qstar',.5+j*.12,.82,'<path fill="#fff7a1" stroke="#ffe160" d="M0 -13L3 -3 11 0 3 3 0 13 -3 3 -11 0 -3 -3Z"/>')));
+ return '<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><radialGradient id="qgold"><stop stop-color="white"/><stop offset="1" stop-color="#ffad0a"/></radialGradient><radialGradient id="qred"><stop stop-color="#ffd570"/><stop offset="1" stop-color="#ea3724"/></radialGradient></defs>'+a+stars+'</svg>'
+};
+
 const SAVE_KEY='kanjimon-save';
 let newGamePlus={version:1,cycle:0,maxGrade:1};
 let ngplusTransitionCommitted=false;
@@ -12998,7 +13580,7 @@ function prepareNewCompanion(idx){
   genki[idx]=genkiMaxOf(idx);
 }
 function getSaveData(){
-  return {
+  return {quickV1:Q.snapshot(),
       caught:[...caught],bodies:[...bodies],unlocked:unlocked,cleared:[...cleared],
       partnerReachedSen,levels:levels,party:party,sound:soundOn,tut:partyTutorialDone,
       bondTablet,bondGauge,bondLearned:[...bondLearned],bondReview:[...bondReview],
@@ -13083,6 +13665,7 @@ function getSaveData(){
   };
 }
 function save(){
+  if(Q.batch)return true;
   if(ngplusTransitionCommitted)return false;
   if(window.KanjimonStoryOutcome?.batch)return true;
   if(window.KanjimonStoryOutcome?.locked)return false;
@@ -14081,6 +14664,7 @@ function stopNanoriVoice(){
   if(nanoriAudioEl){ try{ nanoriAudioEl.pause(); }catch(e){} nanoriAudioEl=null; }
   nanoriEndDuck();   // 追加発注OP5b§2(b)：とばす・画面遷移・連続名乗りで前の声を止めるときもダッキングを必ず戻す
 }
+const nanoriFiles={"boss": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "normal": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "alt": "111111111111111111111111111111111101111111111111111111111111111110111101111111011111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111001101111111011111111111111111001010011110111110101101001110000011110111101111111011111011111101111100111111111110111111111111100110111111101001111111001111101011111111111010100110100011111110100011111111110111111110010111111110011011110110011001001111011011010110101100101100111110111100111100011111011011110101010011100110111101111010111111011110010001000111011010101100001100010100110000100001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011101101010101001000111001010011111101111111111111000001111111110001111111011100001100011000010101110000011111110011011010010011111110111011011011101010011010111111100010000100001111010111110"};
 function nanoriPathFor(idx,isBoss,altReading){
   if(isBoss) return 'audio/nanori/boss/b'+idx+'.mp3';
   if(altReading) return 'audio/nanori/alt/a'+idx+'.mp3';
@@ -14090,6 +14674,10 @@ function playNanoriVoice(idx,isBoss,altReading,fallbackText){
   stopNanoriVoice();
   if(!soundOn) return;
   let el;
+  if(nanoriFiles[isBoss?'boss':altReading?'alt':'normal'][idx]!=='1'){
+    if(fallbackText)speakJa(fallbackText);
+    return;
+  }
   try{ el=new Audio(nanoriPathFor(idx,isBoss,altReading)); }catch(e){ el=null; }
   if(!el){ if(fallbackText) speakJa(fallbackText); return; }
   nanoriAudioEl=el;
@@ -14184,6 +14772,10 @@ const sceneImages=(()=>{
     ];
   }
   function assets(key){
+    if(typeof key==='string'&&key.startsWith('quick:')){
+      const z=+key.slice(6);
+      return [...core(),...heroWearAssets(),['images/battle-tate/'+(BATTLE_BG_FILE[z]||'stage'+z+'.webp'),()=>battleTateOK.add(z)]];
+    }
     if(Array.isArray(key))return key.flatMap(assets);
     const list=core(),add=(url,ready=()=>{})=>{if(url)list.push([url,ready]);};
     // 序盤改善 第4弾 H1：主人公えらび（全身の立ち絵）と名前入力の顔に、オープニングの立ち絵2枚を使うので先に読む
@@ -14255,7 +14847,7 @@ const sceneImages=(()=>{
     const list=assets(key);
     if(ready(list)){if(key!=='opening'&&key!=='name')lateAssets.start();return false;}
     cancel();
-    const token=++serial;pending={key,token};ui();
+    const token=++serial;pending={key,token};ui();if(String(key).startsWith('quick:'))Q.preview(box,+key.slice(6));
     if(typeof stopAutoExplore==='function')stopAutoExplore();
     const run=async()=>{
       if(!pending||token!==serial)return;
@@ -14466,6 +15058,7 @@ function heroWearAssets(){
 ================================ */
 const $=id=>document.getElementById(id);
 function showScreen(id){
+  if(id!=='screen-lab')Q.inLab=false;
   if(id!=='screen-battle')window.Kizuna?.clear();
   if(id!=='screen-battle')window.KanjimonStoryBattle?.cancel();
   sceneImages.cancel();
@@ -14602,7 +15195,7 @@ function storyMethodHint(){
 function gradeCollection(){
   const fz=(fieldPos&&Number.isInteger(fieldPos.zone)&&fieldPos.zone>=1&&fieldPos.zone<=STAGE_COUNT)?fieldPos.zone
           :(fieldZone>=1&&fieldZone<=STAGE_COUNT)?fieldZone:Math.min(Math.max(unlocked,1),STAGE_COUNT);
-  const grade=gradeOfZone(fz),gz=GRADE_ZONES.find(g=>g.grade===grade)||GRADE_ZONES[0];
+  const grade=gradeOfZone(quickJa?Math.max(Q.snapshot().stage,fz):fz),gz=GRADE_ZONES.find(g=>g.grade===grade)||GRADE_ZONES[0];
   const set=new Set();
   for(let z=gz.from;z<=gz.to;z++)(STAGE_DEFS[z-1]?.indices||[]).forEach(i=>set.add(i));
   let got=0; set.forEach(i=>{ if(caught.has(i)||bodies.has(i)||separated.has(i)) got++; });
@@ -14617,10 +15210,10 @@ function updateTitle(){
     +'<br><span class="big">'+(window.KanjimonGameI18n?.active?'Grade '+gc.grade+'  ':gc.grade+'ねんせい ')+gc.got+'／'+gc.total+'</span>';
   // けんきゅうじょボタン：ステージ2クリアで出現（未開放は非表示）
   const labBtn=$('labBtn');
-  if(cleared.has(2)){
+  if(cleared.has(2)||(quickJa&&Q.labReady())){
     labBtn.style.display='';
     const badge=labBtn.querySelector('.new-badge');
-    if(badge) badge.style.display = labSeen ? 'none' : '';
+    if(badge) badge.style.display = labSeen||Q.snapshot().visited ? 'none' : '';
   }else{
     labBtn.style.display='none';
   }
@@ -14636,7 +15229,7 @@ function updateTitle(){
   const hcb=$('heroChangeBtn');
   if(hcb) hcb.style.display = heroSelectAvailable() ? '' : 'none';
   // 英語版は訳した文字（Explore）のまま使う
-  if(!window.KanjimonGameI18n?.active) $('fieldStartBtn').textContent=needsInitialOpening()?'フィールドで あそぶ':'つづきから あそぶ';
+  Q.title();
   const acb=$('amamiContinueBtn');
   if(acb){
     const canContinue=amamiArrivalSeen&&(!amamiFinal.episode12.done||amamiFinal.story?.phase!=='done');
@@ -14695,7 +15288,7 @@ function renderStages(){
   for(let sn=1;sn<=STAGE_COUNT;sn++){
     const ks=stageKanji(sn);
     const got=ks.filter(i=>caught.has(i)).length;
-    const locked=sn>unlocked;
+    const locked=sn>(quickJa?Q.limit():unlocked);
     const card=document.createElement('button');
     card.className='stage-card'+(locked?' locked':'');
     card.disabled=locked;
@@ -14704,7 +15297,7 @@ function renderStages(){
       '<div class="info"><div class="name">'+stageName(sn)+'</div>'+
       '<div class="count">ゲット：'+got+'／'+ks.length+(sn>=3?'　（てもち '+party.length+'）':'')+'</div></div>'+
       (locked?'<div class="lock">🔒</div>':'');
-    if(!locked) card.onclick=()=>tryStartStage(sn);
+    if(!locked) card.onclick=()=>quickJa?Q.play(sn):tryStartStage(sn);
     wrap.appendChild(card);
   }
 }
@@ -14996,6 +15589,7 @@ function handleTiredAfterRound(seq){
    プレイヤーが「やすむ」を押して回復（鉄則9＝やって見せる導線。「やめる」で逃げてもいつでも入り直せる・詰みなし）。
    フィールド発・クイックバトル発のどちらも同じく町へ。呼び出しは必ずこの1点を経由すること。 */
 function sendHomeAllTired(source){
+  if(quickJa&&(source==="quick"||(!source&&battleSource==="quick"&&$("screen-battle").classList.contains("active")))){Q.rest();return;}
   if(zone1TiredRescue(source)) return;   // 序盤改善 B5/B7：にほんばしでは家に帰さない
   // 序盤改善 B8：戦いの画面から帰すときは、帰る前に理由を1行見せる（英語版は従来どおり）
   //   計測(km-analytics)が包んでいる名前のまま、少し待ってからもう一度この関数を呼ぶ＝2回目で実際に帰る
@@ -15870,20 +16464,22 @@ function cleanupDeatta(){
 }
 
 function startStage(sn){
-  if(sceneImages.gate(sn,()=>startStage(sn)))return;
+  if(sceneImages.gate(quickJa?'quick:'+sn:sn,()=>startStage(sn)))return;
   if(!setupBattleCommon(sn)){ sendHomeAllTired('quick'); return; }   // 弾3-11§4-1：バトル開始前ガード
-  let ks=stageKanji(sn);
+  let waiting;if(quickJa)waiting=Q.setup(sn);else{let ks=stageKanji(sn);
   if(cleared.has(sn)){ // クリア済みの遊び直しは順番シャッフル（思い出しテスト）
     for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}
   }
   queue=ks;
+}
   showScreen('screen-battle');
   $('bStageName').textContent=stageName(sn);
   $('affHelp').style.display = battleMode==='party'?'':'none';
-  spawnEnemy();
+  if(waiting!=null)spawnIntruder(waiting);else spawnEnemy();
 }
 function exitBattle(){ if(window.Kizuna?.busy()||evoLock||window.KanjimonStoryOutcome?.locked||window.KanjimonStoryBattle?.session?.committed) return;
-  if(difficulty==='writing'&&battleSource==='quick'){writingState.quick=null;save();}
+  if(!quickJa&&difficulty==='writing'&&battleSource==='quick'){writingState.quick=null;save()}
+  if(battleSource==='quick' && (Q.batch || Q.busy))return;
   window.KanjimonStoryBattle?.cancel();
   if(window.AmamiLate?.battle){AmamiLate.abort();return;}
   if(amamiEpisodeOneBattle){amamiEpisodeOneAbortBattle();return;}
@@ -15905,14 +16501,14 @@ function exitBattle(){ if(window.Kizuna?.busy()||evoLock||window.KanjimonStoryOu
     if(BGM_BATTLE_MODE==='continue' && fieldIsBoss) bgmResumeFieldOnce=true;  // 第9.5弾§3：ボス戦を「おわる」で中断しても続きから（勝利時と同じ扱い）
     fieldReturn(); return;
   }
-  showScreen('screen-stages'); }
+  if(quickJa){showScreen('screen-title'); Q.pause()}else showScreen('screen-stages'); }
 
 /* 弾R-1§1-4：バトル画面右上のコイン常時表示を更新（updateBattleHud()から毎回・awardCoinsHtml()から
    コイン加算直後にも呼ぶ＝勝利メッセージが数秒表示されている間もその場で増えて見える） */
 function updateBattleCoins(){ const el=$('bCoins'); if(el) el.innerHTML=yenHtml(coins); }
 function updateBattleHud(){
   updateBattleCoins();
-  $('bProgress').textContent=window.AmamiLate?.battle?AmamiLate.progress():amamiEpisodeOneBattle?amamiBattleProgressLabel(amamiEpisodeOneBattle):(isJukugoBoss||isTwinBoss)?'1／1 たいめ':(enemyPos+1)+'／'+queue.length+' たいめ';
+  $('bProgress').textContent=window.AmamiLate?.battle?AmamiLate.progress():amamiEpisodeOneBattle?amamiBattleProgressLabel(amamiEpisodeOneBattle):(isJukugoBoss||isTwinBoss)?'1／1 たいめ':enemyShiny&&quickMatch()?'✨いろちがい':(enemyPos+1)+'／'+queue.length+' たいめ';
   if(iceDungeonBattle)iceDungeonSyncHp();
   // 弾3-11§5(弾3-13前置きで⚡→数字)：partyモードは選択中の子のげんきを現在/最大の数字で表示。simpleモードは従来のハート3つのまま
   if(battleMode==='party'){
@@ -15949,7 +16545,7 @@ function setEnemyFace(expr){
 /* 待機状態の顔：色違いはつり目の shiny 顔、それ以外は boss/normal（第4.5弾） */
 function restExpr(){ return enemyShiny?'shiny':(enemyIsBoss?'cool':'normal'); }
 /* 打撃後の待機顔：色違いは shiny のまま・通常は HP1で danger */
-function restExprHit(){ return enemyShiny?'shiny':(enemyHp===1?'danger':(enemyIsBoss?'cool':'normal')); }
+function restExprHit(){ return enemyShiny?'shiny':((quickMatch()?enemyHp<=enemyMaxHp/4:enemyHp===1)?'danger':(enemyIsBoss?'cool':'normal')); }
 
 function applySceneBg(sn,k){
   const sc=$('bScene');
@@ -15991,6 +16587,13 @@ function applySceneBg(sn,k){
 }
 function renderEnemyHp(){
   if(iceDungeonBattle)iceDungeonSyncHp();
+  if(quickMatch()&&!Q.early()){
+    const ratio=enemyHp/enemyMaxHp;
+    const color=ratio<=.25?'#fa7354':ratio<=.5?'#ffc747':'#62e5a1';
+    $('eHp').innerHTML='<div style="width:70px;background:#162a42ee;color:white;border-radius:7px;padding:3px 4px;box-sizing:border-box;font:bold 11px/1.15 sans-serif;letter-spacing:0;white-space:nowrap"><span style="font-size:10px">Lv'+quickFoeLevel(enemyIdx,enemyIsBoss,quickGuard(),curStage,enemyShiny)+'</span> HP<br>'+enemyHp+'/'+enemyMaxHp+
+      '<div style="margin-top:2px;height:5px;background:#536279;border-radius:3px;overflow:hidden"><div style="height:100%;width:'+100*ratio+'%;background:'+color+'"></div></div></div>';
+    return;
+  }
   let s='';
   for(let i=0;i<enemyMaxHp;i++) s+='<span'+(i<enemyHp?'':' class="edim"')+'>⭐</span>';
   $('eHp').innerHTML=s;
@@ -16014,6 +16617,9 @@ function renderParty(){
     row.appendChild(hb);
   }
   const gdOn=!!(gdGuide&&gdGuide.seq===spawnSeq);   // 序盤改善 B5：げんきだまの案内中
+  const canFeed=phase==='select'&&items.genkidama>0;
+  const seeking=canFeed&&itemUseMode;
+  const urgent=canFeed&&party.some(i=>genkiOf(i)<=GENKI_TIRED);
   party.forEach(idx=>{
     const k=K[idx];
     const tired=genkiOf(idx)<=GENKI_TIRED;   // 弾3-11§5
@@ -16040,14 +16646,30 @@ function renderParty(){
                   '<span class="pfuda-genki">'+gCur+'／'+gMax+'</span>'+
                   '<span class="pfuda-bar"><span class="pfuda-fill'+(gCur<=GENKI_TIRED?' low':'')+'" style="width:'+gPct+'%"></span></span>'+
                 '</span>';
+    if(Q.usingAlt(idx))b.querySelector('.pc .fc').style.color=monsterColor(idx,true);
+    if(quickMatch()&&!Q.early()&&!tired&&enemyHp>0){
+      const power=calcDamage(idx,enemyType,0).dmg;
+      const label=(Q.usingAlt(idx)?'✨':power>=enemyHp?'★':'攻 ')+power;
+      b.querySelector('.pc').insertAdjacentHTML('beforeend','<span class="qpower" style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:1px 3px;white-space:nowrap;border-radius:7px;background:#fffffff5;font:bold 11px/1.2 sans-serif;box-shadow:0 1px 3px #0004;color:'+(power>=enemyHp?'#a92b12':'#164f85')+'"> '+label+'</span>');
+      b.setAttribute('aria-label',k.c+(Q.usingAlt(idx)?' いろちがい':'')+' レベル'+levelOf(idx)+' げんき'+gCur+' ダメージ'+power);
+    }
     b.onclick=()=>onPartyTap(idx);
-    if(gdOn && gdGuide.step==='pick' && gCur<gMax){ b.classList.add('tut-glow'); if(!row.querySelector('.tut-finger')) b.insertAdjacentHTML('beforeend','<span class="tut-finger" aria-hidden="true">👇</span>'); }
+    if(seeking)b.classList.add('rice-choosing');
+    if(canFeed && gCur<gMax && (seeking||tired)){
+      b.classList.add('rice-hint');
+      if(seeking){
+        b.classList.add('rice-pick');
+        b.setAttribute('aria-label',k.c+' に おにぎりを つかう　げんき '+gCur+'／'+gMax);
+      }
+    }
+    if(gdOn && gdGuide.step==='pick' && gCur<gMax&&!seeking){ b.classList.add('tut-glow'); if(!row.querySelector('.tut-finger')) b.insertAdjacentHTML('beforeend','<span class="tut-finger" aria-hidden="true">👇</span>'); }
     row.appendChild(b);
   });
   // 弾3-12§8：バトル中げんきだまボタン（選択フェーズ・所持1個以上のときだけ表示。もんばん・ツインボスでも使える）
   if(items.genkidama>0 && phase==='select'){
     const ib=document.createElement('button');
     ib.className='genki-item-btn'+(itemUseMode?' arming':'');
+    if(urgent&&!seeking)ib.classList.add('rice-needed');
     ib.textContent='🍙×'+items.genkidama;
     ib.onclick=onGenkidamaBtnTap;
     if(gdOn && gdGuide.step==='btn'){ ib.classList.add('tut-glow'); ib.insertAdjacentHTML('beforeend','<span class="tut-finger" aria-hidden="true">👇</span>'); }
@@ -16148,18 +16770,28 @@ function onGenkidamaBtnTap(){
   if(items.genkidama<=0) return;
   if(gdGuide){   // 序盤改善 B5：案内中。押したら「だれに つかう？」へ進む（もう一度押しても取り消さない）
     if(gdGuide.step==='btn'){ gdGuide.step='pick'; itemUseMode=true; autoPickArmed=false; autoPickSeq++;
-      showBattleHakase('げんきを あげたい こを おしてね'); renderParty(); }
+      showBattleHakase('🍙 ひかる こを おしてね'); renderParty(); }
     return;
   }
   itemUseMode=!itemUseMode;
   autoPickArmed=false; autoPickSeq++;   // 発注_OP3 作業2：げんきだまボタンを押した＝AUTOの待機演出があれば中断（手動操作を優先）
-  if(itemUseMode) setMsg('🍙 だれに つかう？');
+  if(itemUseMode){
+    if(party.every(i=>genkiOf(i)>=genkiMaxOf(i))){itemUseMode=false;setMsg('みんな げんき まんたんだよ！');}
+    else setMsg('🍙 ひかる こを おしてね');
+  }
   else setMsg('かんじもんを えらぼう');
   renderParty();
 }
 /* 弾3-12§8：げんきだまをバトル中のてもちの子に使う（満タン・所持数-1→選択フェーズ続行） */
 function useGenkidamaOn(idx){
   if(answering||evoLock) return;
+  if(party.includes(idx)&&genkiOf(idx)>=genkiMaxOf(idx)){
+    const need=party.some(i=>genkiOf(i)<genkiMaxOf(i));
+    if(!need){itemUseMode=false;renderParty();}
+    const text=need?'まんたんだよ。ほかの こは？':'みんな げんき まんたんだよ！';
+    if(gdGuide)showBattleHakase(text);else setMsg(text);
+    return;
+  }
   itemUseMode=false;
   autoPickArmed=false; autoPickSeq++;   // 発注_OP3 作業2：げんきだま使用も操作の一種＝AUTOの待機演出を中断
   if(items.genkidama<=0 || !party.includes(idx)){ renderParty(); return; }
@@ -16211,6 +16843,7 @@ function cheerParty(idx,expr,msec){
 
 let spawnSeq=0;   // 登場演出中に「おわる」→別ステージ開始した際、古いタイマーが新しい敵のUIを壊さないためのガード
 function spawnEnemy(){
+  if(quickJa&&battleSource==="quick")Q.checkpoint();
   gdGuide=null;   // 序盤改善 B5：案内は敵ごと（持ち越さない）
   battleRewardDifficulty=normalizeDifficulty(difficulty);
   // 弾3-11§4-1：連戦中のガード。Lv9頭打ちでレベルアップ回復が止まり、連戦中に全員ヘトヘトが起こりうるため、
@@ -16220,10 +16853,12 @@ function spawnEnemy(){
   const seq=++spawnSeq;
   autoPickArmed=false; autoPickSeq++; // AUTO待機も新敵の世代へ切り替え、旧待機を持ち越さない
   playEncounterSe(seq);   // 手直し(2026-07-04)：敵が出現した瞬間の効果音（くさむら/すみか/色違い/乱入すべて共通）
-  const idx=queue[enemyPos]; enemyIdx=idx;
+  const wildIdx=Q.wildIndex();
+  const idx=wildIdx??queue[enemyPos]; enemyIdx=idx;
   const k=K[idx]; enemyType=typeOf(idx);
+  enemyShiny=wildIdx!=null;
   const isBoss = (battleSource==='field') ? (battleMode==='party' && fieldIsBoss)
-                : (battleMode==='party' && enemyPos===queue.length-1);
+                : (!enemyShiny && battleMode==='party' && enemyPos===queue.length-1);
   enemyIsBoss = isBoss;
   bossQStep=0; bossQ=null;   // 第5弾 Q2：ボスの聞き方は敵ごとに1問目から
   // 第9.5弾§3：バトルBGM。continue=フィールド曲をそのまま継続（ボスだけboss）／switch=第9弾どおり
@@ -16235,6 +16870,7 @@ function spawnEnemy(){
     bgmPlay(isBoss?'boss':'battle');            // switch / クイックバトル：従来通り
   }
   enemyMaxHp = battleMode==='party' ? enemyHpFor(idx,isBoss) : 1;   // 弾B2-1：9マス表（旧・一律5/3を置き換え）
+  if(quickMatch()&&!Q.early())enemyMaxHp=quickHP(quickFoeLevel(idx,isBoss,quickGuard(),curStage,enemyShiny),isBoss,quickGuard(),enemyShiny);else if(Q.early())enemyMaxHp=1;
   enemyHp = enemyMaxHp;
   // 第6弾§3：色違い（オンヨミフォーム）は「フィールドバトル かつ 自由移動解禁済みゾーン」のみ・確率1/2
   // クイックバトル・オートたんけん中のバトル・おじゃまかんじもん には出ない
@@ -16244,7 +16880,7 @@ function spawnEnemy(){
   // 発注_初回チュートリアル修正（不具合2）：tutorialShinyBattle中は、誤答リトライでfieldForceShinyが
   // 既に消費(false)されていても確定色違いのままにする。fieldForceShinyのリセット処理自体（直後の1行）は
   // 無変更のため、すみかA等・他の場面のfieldForceShinyの挙動には一切影響しない。
-  enemyShiny = !isIntruder && battleSource==='field' && ((isZoneFree(curStage)&&!isFieldAutoZone(curStage)) || tutorialShinyBattle)
+  enemyShiny = wildIdx!=null || !isIntruder && battleSource==='field' && ((isZoneFree(curStage)&&!isFieldAutoZone(curStage)) || tutorialShinyBattle)
              && !!altReadingOf(idx) && ((fieldForceShiny || tutorialShinyBattle) ? true : Math.random()<0.5);
   enemyAlt = enemyShiny ? altReadingOf(idx) : null;
   fieldForceShiny=false;   // 一度使ったら確実に消費（持ち越さない）
@@ -16270,7 +16906,7 @@ function spawnEnemy(){
 
   if(battleMode==='party'){
     $('enemyInfo').style.display='';
-    $('eType').innerHTML='<span class="tbadge t-'+enemyType+'">'+TYPE_EMOJI[enemyType]+' '+enemyType+(isBoss?'　👑ボス':'')+'</span>';
+    $('eType').innerHTML='<span class="tbadge t-'+enemyType+'">'+TYPE_EMOJI[enemyType]+' '+enemyType+(isBoss?'　👑ボス':quickGuard()?'　つよい':enemyShiny&&quickMatch()?'　✨':'')+'</span>';
     renderEnemyHp();
     /* ★弾AP-1（2026-08-10）：AUTOのときは、ここで必要なら1体だけ入れかえる。
        renderParty() より前に呼ぶ＝入れかわった後のてもちが描かれる。 */
@@ -16281,7 +16917,7 @@ function spawnEnemy(){
     renderParty();
     if(apSwap){
       /* 初めての1回だけ、はかせが何をしたのか説明する。以後は短いトーストだけ */
-      if(!autoPartySwapSeen){
+      if(!autoPartySwapSeen&&!(enemyShiny&&quickMatch())){
         autoPartySwapSeen=true; save();
         setTimeout(()=>{
           showBattleHakase('この あいてには 『'+K[apSwap.in].c+'』の ほうが つよいわ。'
@@ -16507,8 +17143,14 @@ function bossQuestionAt(idx,step){
 function buildOptions(idx){
   const k=K[idx];
   // 第5弾 Q2：ボスの2問目・3問目（読みを選ぶ戦い・かんたん/ふつう）
-  const bq=(enemyIsBoss && battleMode==='party' && !isIntruder && !isReviewIntruder && !enemyShiny && idx===enemyIdx)?bossQuestionAt(idx,bossQStep):null;
+  const bq=((enemyIsBoss||quickMatch()&&bossQStep>0) && battleMode==='party' && !isIntruder && !isReviewIntruder && !enemyShiny && idx===enemyIdx)?bossQuestionAt(idx,bossQStep):null;
   bossQ=(bq&&bq.kind!=='base')?bq:null;
+  if(enemyShiny&&quickMatch()&&bossQStep%2===1){
+    const ys=k.y.split('／');
+    bossQ={kind:'usual',correct:ys,wrongs:pickWrongReadings(idx,[...ys,enemyAlt],curStage,2),
+      prompt:'『<span class="yomi">'+k.c+'</span>』の いつもの よみは？',
+      wrongMsg:'『'+k.c+'』は いつもは '+ys[0]+'、✨は '+enemyAlt+' だよ！'};
+  }
   if(bossQ){
     curCorrectSet=new Set(bossQ.correct);
     const opts=[bossQ.correct[0],...bossQ.wrongs];
@@ -16539,7 +17181,7 @@ function disableOptions(){ document.querySelectorAll('#bOptions .opt').forEach(b
 const OPT_TAP_GUARD_MS=450;
 (function guardOptionTaps(){
   const ow=$('bOptions'); if(!ow) return;
-  new MutationObserver(()=>{ ow._readyAt=performance.now()+OPT_TAP_GUARD_MS; }).observe(ow,{childList:true});
+  new MutationObserver(()=>{ ow._readyAt=performance.now()+(ow.classList.contains('kb-list')?120:OPT_TAP_GUARD_MS); }).observe(ow,{childList:true});
   ow.addEventListener('click',e=>{
     if(e.isTrusted && performance.now()<(ow._readyAt||0)){ e.stopPropagation(); e.preventDefault(); }
   },true);
@@ -16559,7 +17201,7 @@ function onPartyTap(idx){
     phase='quiz';
     buildOptions(enemyIdx);   // 第5弾 Q2：ボスは問題によって聞き方が変わるので、先に問題を作ってから言葉を出す
     if(tired) genkiTiredWarnMsg(idx);
-    else setMsg(bossQ?bossQ.prompt:'『<span class="yomi">'+K[enemyIdx].c+'</span>』は なんて よむ？');
+    else setMsg(quickMatch()&&enemyShiny&&!bossQ?'✨『<span class="yomi">'+K[enemyIdx].c+'</span>』の べつの よみは？':bossQ?bossQ.prompt:'『<span class="yomi">'+K[enemyIdx].c+'</span>』は なんて よむ？');
   }else if(tired){
     genkiTiredWarnMsg(idx);   // クイズ表示中にヘトヘトの子へ切り替えた場合も警告を出す
   }
@@ -16568,6 +17210,7 @@ function onPartyTap(idx){
 
 function onAnswer(btn,text){
   if(answering||evoLock) return;
+  if(quickJa&&battleSource==='quick'&&!isIntruder)Q.note(curCorrectSet.has(text));
   window.Kizuna?.standDown();
   answering=true; disableOptions();
   hideBattleHakase();   // 手直し 会話テンプレート統一：回答した瞬間に博士カードを消す（正解/不正解どちらの演出でも古いヒントを残さない）
@@ -16575,6 +17218,7 @@ function onAnswer(btn,text){
     if(battleMode==='simple') onCorrectSimple(btn);
     else onCorrectParty(btn);
   }else{
+    if(Q.practice()){Q.retry(btn);return;}
     if(battleMode==='simple') onWrongSimple(btn);
     else onWrongParty(btn);
   }
@@ -16615,6 +17259,7 @@ function onCorrectSimple(btn){
     const firstFieldWin=(!firstFieldBattleHelped && battleSource==='field');
     if(firstFieldWin){ firstFieldBattleHelped=true; save(); }
     // 第15弾§3：未ゲット（かつ未body）の敵は「からだゲット」。つかまえチャンスは廃止
+    if(quickJa&&battleSource==='quick'){Q.friend(idx,'',afterBattleWin,seq);return;}
     if(!caught.has(idx) && !bodies.has(idx)){
       bodies.add(idx);
       setEnemyFace('heart');   // 手直し(表情システム弾)§3：からだゲット＝heart
@@ -16853,6 +17498,39 @@ function enemyLevelFor(idx,isBossEnemy){
 }
 /* 2026-09-19本人修正：敵のHPは固定、味方の有利不利でダメージが変わる。 */
 const DAMAGE_TABLE={yuri:{batsugun:9,futsuu:6,nigate:3},gokaku:{batsugun:6,futsuu:3,nigate:2},furi:{batsugun:3,futsuu:2,nigate:1}};
+function quickMatch(){
+  return !window.KanjimonGameI18n?.active && battleSource==='quick' && difficulty!=='writing' &&
+    battleMode==='party' && !isIntruder && !isReviewIntruder && !isTamashii && !isJukugoBoss && !isTwinBoss && curStage>=1;
+}
+function quickGuard(){
+  if(!quickMatch()||curStage===1||enemyIsBoss||enemyShiny)return 0;
+  const last=queue.length-3;
+  if(enemyPos===last||curStage>=9&&enemyPos===Math.floor(last/2)+1)return 2;
+  if(enemyPos===2)return 1;
+  return 0;
+}
+// Level already scales both attack and HP. Do not apply the old level table twice.
+function quickBase(lv){return 20+2*lv}
+// Fixed progression by field. Recruitment, EXP and yen keep their original tables.
+function quickFoeLevel(idx,boss,guard,stage,alt=false){
+  const original=enemyLevelFor(idx,boss);
+  if(!boss&&!guard&&!alt)return original;
+  const {from,to}=GRADE_ZONES.find(g=>stage>=g.from&&stage<=g.to);
+  const end=capOfZone(stage),start=Math.max(3,end-9);
+  const target=start+Math.round((end-start)*(stage-from)/Math.max(1,to-from));
+  return boss||alt?target:Math.max(original,target-(guard===2?1:3));
+}
+function quickHP(lv,boss,guard,alt=false){
+  return Math.round(quickBase(lv)*(boss?3.2:guard?1.8:1.2)*(alt?1.5:1));
+}
+function quickSkill(lv,rank,maxHp){
+  const base=quickBase(lv);
+  return rank>=2?Math.max(maxHp,4*base):Math.round(base*(rank===1?1.9:1.75));
+}
+function quickDamage(lv,enemyLv,aff,alt=false){
+  if(!quickMatch())return damageForMatch(lv,enemyLv,aff);
+  return Math.round(quickBase(lv)*(aff>=2?1.5:aff<1?0.75:1)*(alt?0.8:1));
+}
 function enemyHpFor(idx,isBoss){
   if(isBoss)return 10;
   const si=CHAR_STAGE[K[idx].c],grade=gradeOfZone(si!=null?si+1:curStage);
@@ -16866,6 +17544,8 @@ function attackDamageFor(attackerIdx,defenderIdx,defenderIsBoss){
   return damageForMatch(attackerIdx!=null?levelOf(attackerIdx):1,enemyLevelFor(defenderIdx,defenderIsBoss),affinity(attackerIdx!=null?typeOf(attackerIdx):'ふつう',typeOf(defenderIdx)));
 }
 function requiredHitsFor(attackerIdx,defenderIdx,defenderIsBoss){
+  if(quickMatch()&&defenderIdx===enemyIdx&&defenderIsBoss===enemyIsBoss)
+    return Math.ceil(enemyHp/calcDamage(attackerIdx,enemyType,0).dmg);
   return Math.ceil(enemyHpFor(defenderIdx,defenderIsBoss)/attackDamageFor(attackerIdx,defenderIdx,defenderIsBoss));
 }
 
@@ -16932,6 +17612,7 @@ function firstTabletParty(){
     [...'花火山'].every(c=>party.includes(IDX[c])&&caught.has(IDX[c]));
 }
 function autoPartyFix(){
+  if(autoPick&&battleSource==='quick'&&window.Kizuna?.reserveFour?.())return null;
   if(firstTabletParty() && [...'花火山'].some(c=>genkiOf(IDX[c])>GENKI_TIRED))return null;
   if(!autoPick || battleMode!=='party' || enemyIdx==null) return null;
   if(isJukugoBoss || isTwinBoss) return null;          // ボス専用フローは対象外（既存の作法に合わせる）
@@ -16940,7 +17621,7 @@ function autoPartyFix(){
   if(!cand.length) return null;
   /* いま外したい子（＝いちばんスコアが大きい） */
   let out=null, outScore=-Infinity;
-  party.forEach(i=>{ const s=apBenchScore(i,enemyIdx,enemyIsBoss); if(s>outScore){ outScore=s; out=i; } });
+  party.forEach(i=>{ if(Q.pin(i))return; const s=apBenchScore(i,enemyIdx,enemyIsBoss); if(s>outScore){ outScore=s; out=i; } });
   /* 控えの中でいちばん良い子（＝いちばんスコアが小さい） */
   let inn=null, innScore=Infinity;
   cand.forEach(i=>{ const s=apBenchScore(i,enemyIdx,enemyIsBoss); if(s<innScore){ innScore=s; inn=i; } });
@@ -16961,11 +17642,13 @@ function autoPickBestIdx(){
     if(partners.length)usable=partners;
   }
   if(usable.length===0) return null;
-  let best=null, bestHits=Infinity, bestLv=-1;
+  let best=null, bestHits=Infinity, bestLv=-1, bestPower=-1;
   usable.forEach(i=>{
     const hits=requiredHitsFor(i, enemyIdx, enemyIsBoss);
     const lv=levelOf(i);
-    if(hits<bestHits || (hits===bestHits && lv>bestLv)){
+    const power=quickMatch()?Math.min(enemyHp,calcDamage(i,enemyType,0).dmg):0;
+    if(hits<bestHits || (hits===bestHits && (power>bestPower||power===bestPower&&lv>bestLv))){
+      bestPower=power;
       best=i; bestHits=hits; bestLv=lv;
     }
   });
@@ -17013,7 +17696,8 @@ function maybeAutoPickAttacker(){
     }
   }
   if(autoPickArmed) return;   // 既に自動選択の待機演出中（多重起動防止）
-  const idx=autoPickBestIdx();
+  let idx=autoPickBestIdx();
+  if(battleSource==='quick'&&idx!=null)idx=window.Kizuna?.quickLead?.(party.filter(i=>genkiOf(i)>GENKI_TIRED),idx)??idx;
   if(idx==null) return;
   autoPickArmed=true;
   const seq=++autoPickSeq;
@@ -17048,7 +17732,7 @@ function autoPickFireWhenReady(idx,seq,seqAtArm){
 function calcDamage(attackerIdx,defType,comboBonus){
   const aff=affinity(typeOf(attackerIdx),defType);
   const enemyLv=(isJukugoBoss||isTwinBoss)?capOfZone(curStage):enemyLevelFor(enemyIdx,enemyIsBoss);
-  return {dmg:damageForMatch(levelOf(attackerIdx),enemyLv,aff),aff};
+  return {dmg:quickDamage(levelOf(attackerIdx),enemyLv,aff,Q.usingAlt(attackerIdx)),aff};
 }
 /* 第10弾§4：攻撃の突進演出。選択中の漢字の複製をてもち枠から飛ばし、敵に接触した瞬間に onContact() */
 /* - 元のてもちボタンは崩さない（複製を body に置いて transform で飛ばす） */
@@ -17215,7 +17899,7 @@ function onCorrectParty(btn){
   btn.classList.add('correct');
   // 弾3-11§4-1改：ヘトヘトの子の正解＝こうげきが出ない（ダメージ0・げんき消費なし・combo増加なし・突進なし）
   if(genkiOf(att)<=GENKI_TIRED){ genkiTiredNoAttack(seq); return; }
-  if(enemyIsBoss) bossQStep++;   // 第5弾 Q2：こうげきが通ったら、ボスの つぎの聞き方へ
+  if(enemyIsBoss||quickMatch()) bossQStep++;   // 第5弾 Q2：こうげきが通ったら、ボスの つぎの聞き方へ
   window.Kizuna?.correct();
   combo++;
   let comboBonus=0, critical=false;
@@ -17224,9 +17908,9 @@ function onCorrectParty(btn){
   const aff=r.aff;
   // 固定HPから、その攻撃者のレベル関係と相性で決めたダメージを引く。
   const dmg=r.dmg;
-  genkiSpendAttack(att);   // 弾3-11§4：攻撃（正解）でげんきを消費
+  if(!Q.practice())genkiSpendAttack(att);   // 弾3-11§4：攻撃（正解）でげんきを消費
 
-  const attRead=K[att].y.split('／')[0];
+  const attRead=Q.usingAlt(att)?altReadingOf(att):K[att].y.split('／')[0];
   setMsg('<span class="bubble">『'+K[att].c+'』 '+attRead+'ー！</span>');
   if(critical){ $('app').classList.add('shake'); setTimeout(()=>$('app').classList.remove('shake'),500); }
 
@@ -17244,7 +17928,7 @@ function onCorrectParty(btn){
         let pop='';
         if(critical) pop+='クリティカル！ ';
         if(aff>=2) pop+='あいしょう バッチリ！ ';
-        pop+='⭐−'+dmg+'！';
+        pop+=(quickMatch()&&!Q.early()?'−':'⭐−')+dmg+'！';
         const p=$('dmgPop'); p.textContent=pop; p.className='dmg-pop show'+(critical?' crit':'');
         enemyHp-=dmg; if(enemyHp<0) enemyHp=0;
         renderEnemyHp();
@@ -17430,6 +18114,8 @@ function onEnemyDefeated(att){
     // onCorrectSimple専用だった撃破カウントをここにも追加（tallyZone1AutoDefeat()に共通化）
     tallyZone1AutoDefeat();
     triggerHeroVictoryPose();   // 弾R-2：勝利メッセージが出るこの瞬間に後ろ姿→勝利ポーズへ
+    if(Q.practice()){Q.finishPractice(seq);return;}
+    if(quickJa&&battleSource==='quick')Q.batch=true;
     const coinHtml=awardCoinsHtml(battleYen(enemyIsBoss));   // 乱入は通常戦の基本額。敵レベルと難易度で報酬を決める。
     // 手直し(7/18朝)：はかせの手引き済みフラグはフィールドで1回勝った時点で立てる（onCorrectSimple側と同じ直し）
     const firstFieldWin=(!firstFieldBattleHelped && battleSource==='field');
@@ -17463,6 +18149,7 @@ function onEnemyDefeated(att){
       return;
     }
     // 第15弾§3：未ゲット（かつ未body）の敵は「からだゲット」。つかまえチャンスは廃止
+    if(quickJa&&battleSource==='quick'){Q.friend(enemyIdx,coinHtml,()=>afterEnemyDefeatedProgress(att,seq),seq);return;}
     if(!caught.has(enemyIdx) && !bodies.has(enemyIdx)){
       bodies.add(enemyIdx);
       setEnemyFace('heart');   // 手直し(表情システム弾)§3：からだゲット＝heart
@@ -17511,7 +18198,8 @@ function afterEnemyDefeatedProgress(att, seq){
   // 弾B2-1§6：経験値の難度連動。とどめを刺した時点のenemyMaxHp（9マス表の必要正解数）でレベルアップ回数を決める
   //   ＝HP1〜3=+1（従来どおり）／4〜6=+2／9=+3。planLevelUpの流儀（Lv9頭打ちガード・進化先てもち在籍ガード等）は
   //   1勝の進化は最大1回。残りのレベルは育て、次の進化は次の勝利まで待つ。
-  const upTimes = enemyMaxHp>=7 ? 3 : (enemyMaxHp>=4 ? 2 : 1);
+  const rewardHP=quickMatch()&&!Q.early()?enemyHpFor(enemyIdx,enemyIsBoss):enemyMaxHp;
+  const upTimes = rewardHP>=7 ? 3 : (rewardHP>=4 ? 2 : 1);
   let cur=att, shownEvo=null, lastPlain=null;
   for(let i=0;i<upTimes;i++){
     const r=planLevelUp(cur,{deferEvolution:!!shownEvo});
@@ -17520,6 +18208,7 @@ function afterEnemyDefeatedProgress(att, seq){
     else{ lastPlain=r; }
   }
   const evo = shownEvo || lastPlain;
+  if(quickJa&&battleSource==="quick")Q.commitWin(!!shownEvo);
   setTimeout(()=>{
     if(seq!==spawnSeq) return;   // 手直し(2026-07-04・積み残し解消①)：しんか/レベルアップ演出直前に「おわる」→無効化
     if(!evo){
@@ -17536,7 +18225,7 @@ function afterEnemyDefeatedProgress(att, seq){
       cheerParty(evo.from,'doya',1500);   // 手直し(表情システム弾)§3：レベルアップした味方＝1.5秒 ドヤ顔（旧にこにこから変更）
       battleResultAdvance(()=>nextEnemyOrClear(),1700,seq);
     }
-  },window.KanjimonGameI18n?.active?0:1600);
+  },window.KanjimonGameI18n?.active?0:battleSource==="quick"?820:1600);
 }
 /* ===== しんか演出（点滅式・スキップ不可・連打耐性） ===== */
 let evoLock=false;            // しんか中は操作不接受
@@ -17680,21 +18369,23 @@ function nextEnemyOrClear(){
 }
 /* 勝利後の進行を集約（field/quick 両対応） */
 function afterBattleWin(){
+  if(battleSource==="quick"&&Q.batch)Q.commitWin();
+  if(quickMatch()&&enemyShiny){spawnEnemy();return}
   if(battleSource==='field'){
     if(fieldIsBoss) fieldBossDown(curStage);   // ゲート開放→フィールド復帰
     else fieldReturn();                         // 同位置に復帰
     return;
   }
   // 弾3-11§4-1：連戦中のガード（おじゃまかんじもん乱入の直前にも適用＝spawnEnemy経由しないため個別に確認）
-  if(battleMode==='party' && !allPartyUsable()){ sendHomeAllTired(); return; }
-  if(maybeIntrude()) return;                    // おじゃまかんじもん乱入のチャンス
+  if(enemyPos+1<queue.length && battleMode==='party' && !allPartyUsable()){ sendHomeAllTired('quick'); return; }
+  if(enemyPos+1<queue.length && (quickJa?Q.extra():maybeIntrude())) return;                    // おじゃまかんじもん乱入のチャンス
   enemyPos++;
   if(enemyPos>=queue.length) stageClear();
   else spawnEnemy();
 }
 /* おじゃまかんじもん（復習乱入）：ステージ4クリア後・ステージ3以降・20%・1ステージ最大2回 */
 function maybeIntrude(){
-  if(!(cleared.has(4) && curStage>=3)) return false;   // 発動条件
+  if(!(Q.has(4) && curStage>=3)) return false;   // 発動条件
   if(intrudeCount>=2) return false;                    // 1ステージ最大2回
   if(Math.random()>=0.20) return false;               // 20%
   const curSet=new Set(stageKanji(curStage));
@@ -17706,6 +18397,7 @@ function maybeIntrude(){
   return true;
 }
 function spawnIntruder(idx){
+  Q.rememberIntruder(idx);Q.busy=false;autoPickArmed=false;autoPickSeq++;
   battleRewardDifficulty=normalizeDifficulty(difficulty);
   resetHeroVictoryPose();   // 弾R-2：乱入も新しい敵の出現なので後ろ姿へ戻す
   const seq=++spawnSeq;
@@ -17739,12 +18431,14 @@ function spawnIntruder(idx){
     setMsg('<span class="bubble">おじゃま かんじもんだ！</span><br>ついかいこう！');
     if(!intrudeSeen){ intrudeSeen=true; save(); }
     $('bOptions').innerHTML='';
-    renderParty();
     answering=false;
+    renderParty();
+    maybeAutoPickAttacker();
   },700);
 }
 /* 乱入かんじもん撃破後：進行数にはカウントせず本来の前進へ */
 function afterIntruder(){
+  if(battleSource==="quick"&&Q.batch)Q.commitWin();
   isIntruder=false;
   if(battleSource==='field'){ fieldReturn(); return; }  // 念のため（fieldでは本来到達しない）
   enemyPos++;
@@ -18318,7 +19012,7 @@ function onWrongParty(btn){
   // 反撃を受けた味方（選択中）にいたい顔（0.6秒）
   cheerParty(selectedAttacker,'pain',600);
   setTimeout(()=>{ if(seq!==spawnSeq) return; cheerParty(selectedAttacker,'cry',900); },600);   // 手直し(表情システム弾)§3：不正解の味方＝いたい(既存0.6秒)の直後にcry(0.9秒・計1.5秒)を追加
-  const readings=k.y.split('／').map(r=>'『'+r+'』').join('か');
+  const readings=(enemyShiny&&enemyAlt?[enemyAlt]:k.y.split('／')).map(r=>'『'+r+'』').join('か');
   setMsg(bossQ?bossQ.wrongMsg:'『<span class="yomi">'+k.c+'</span>』は '+readings+' と よむよ！');   // 第5弾 Q2：ボスの2問目・3問目は その問題の答えを見せる
   battleResultAdvance(()=>{
     if(seq!==spawnSeq) return;   // 「おわる」で退出済み→古いタイマーは何もしない
@@ -18594,6 +19288,7 @@ function onTamashiiWrong(btn, correctIdx, seq, onDone){
 }
 
 function stageClear(writingLabOpened=false){
+  if(quickJa){resetHeroVictoryPose();Q.clear(curStage);return}
   resetHeroVictoryPose();   // 弾R-2：バトル画面を離れたら勝利ポーズ状態を持ち越さない
   const justOpenedLab = (curStage===2 && !labSeen && (!cleared.has(2)||writingLabOpened));  // このクリアでけんきゅうじょが開放
   cleared.add(curStage);
@@ -18612,6 +19307,7 @@ function stageClear(writingLabOpened=false){
   $('clearOverlay').classList.add('show');
   sfxLevelup();
 }
+
 let labOpenQueued=false;
 function closeClear(){
   $('clearOverlay').classList.remove('show');
@@ -18694,15 +19390,14 @@ function showJukugoDetail(i){
     '<span class="face face-jukugo"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>';
   html+='<div class="dy">'+j.y+'</div>';
   html+='<div class="dm">'+compoundMeaningHtml(j)+'</div>';
-  // 第17弾§1：材料2字は合体成立条件（bothShiny）により必ず色違い（オンヨミフォーム）→見た目にもそれを出す
   const cs=[...j.w];
   html+='<div class="jd-pair">';
-  cs.forEach(c=>{
+  cs.forEach((c,n)=>{
     const ki=IDX[c]; if(ki==null) return;
-    const alt=altReadingOf(ki);   // 既存呼び出し（かんじずかん側showZukanDetail）と同じ使い方
-    html+='<div class="jd-one"><div class="dk face-host shiny"><span class="fc" style="color:'+monsterColor(ki,true)+'">'+c+'</span>'+
-      '<span class="face shiny"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>'+
-      (alt?'<span class="jd-alt">オンヨミ：'+alt+'</span>':'')+   // altが無ければ行ごと省略（空欄にしない）
+    const special=Q.altPart(j.w,n),alt=special?altReadingOf(ki):null;   // 既存呼び出し（かんじずかん側showZukanDetail）と同じ使い方
+    html+='<div class="jd-one"><div class="dk face-host ' + (special?"shiny":"") + '"><span class="fc" style="color:'+monsterColor(ki,special)+'">'+c+'</span>'+
+      '<span class="face ' + (special?"shiny":"normal") + '"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span></div>'+
+      (alt?'<span class="jd-alt">✨いろちがい</span>':'<span class="jd-alt">ふつう</span>')+   // altが無ければ行ごと省略（空欄にしない）
       '<span class="tbadge t-'+typeOf(ki)+'">'+TYPE_EMOJI[typeOf(ki)]+' '+c+'</span>'+
       '</div>';
   });
@@ -18917,14 +19612,22 @@ function renderLab(){
   const sign=$('labSignImg');   // 手直し(けんきゅうじょ画像組み込み)§2：画面上部の看板（プリロード判定→無ければ非表示）
   if(sign){ if(labImgOK){ sign.src='images/lab.webp'; sign.style.display='block'; } else sign.style.display='none'; }
   $('labCount').textContent=jukugo.size+'／'+JUKUGO.length;   // 第18弾：59固定だったのをJUKUGO.length（302）に動的化
+  const slots=[labSlots.A,labSlots.B];
+  const word=slots.map(i=>K[i]?.c||'').join('');
+  const match=(jukugoFuseUnlocked||(Q.inLab&&Q.labReady()))&&word.length===2&&labResolve(...word).type==='ok';
+  const missing=match&&!jukugo.has(word)?Q.needForms(word):[];
+  $('labGo').textContent=missing.length?'✨ '+missing.join('・')+'の よみを みつける':'がったい！';
   // スロット描画（タップで外す）
   ['A','B'].forEach(k=>{
     const el=$('labSlot'+k), idx=labSlots[k];
-    if(idx===null){ el.className='lab-slot empty'; el.innerHTML=''; el.onclick=()=>{}; }
+    if(idx===null){ el.removeAttribute('aria-label');el.className='lab-slot empty'; el.innerHTML=''; el.onclick=()=>{}; }
     else{
       el.className='lab-slot filled';
-      el.innerHTML='<span style="color:'+K[idx].cl+'">'+K[idx].c+'</span>';
-      el.onclick=()=>{ if(labBusy) return; labSlots[k]=null; renderLab(); ensureAudio(); sfxWrong(); };
+      const alt=match&&Q.altPart(word,k==='A'?0:1);
+      el.innerHTML='<span style="color:'+monsterColor(idx,alt)+'">'+K[idx].c+'</span>';
+      if(alt)el.insertAdjacentHTML('beforeend','<small style="position:absolute;top:2px;right:2px;font-size:14px">✨</small>');
+      el.setAttribute('aria-label',K[idx].c+(alt?' いろちがい':' ふつう'));
+      el.onclick=()=>{ if(labBusy) return; labSlots[k]=null; clearLabResult();renderLab(); ensureAudio(); sfxWrong(); };
     }
   });
   // ゲット済み漢字グリッド
@@ -18934,20 +19637,22 @@ function renderLab(){
     if(!caught.has(i)) return;
     any=true;
     const sel=(labSlots.A===i||labSlots.B===i);
-    const canUse=shiny.has(i);   // 第6弾§5: 色違い取得済みのみ合体に使える
+    const canUse=Q.owned(i)&&(!window.KanjimonGameI18n?.active||shiny.has(i));
     const cell=document.createElement('button');
     cell.className='lab-cell'+(sel?' sel':'')+(!canUse?' locked':'');
     cell.style.color=k.cl;
     cell.textContent=k.c;
     if(canUse) cell.onclick=()=>labTap(i);
-    else cell.onclick=()=>showToast('✨いろちがいを つかまえると つかえるよ');   // グレー字のヒント
+    else cell.onclick=()=>showToast(Q.owned(i)?'✨いろちがいを つかまえると つかえるよ':'いまは いっしょに いないよ');   // グレー字のヒント
     g.appendChild(cell);
   });
   if(!any) g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:.9rem;padding:20px">まだ かんじもんを ゲットしていないよ！<br>ぼうけんに でて つかまえよう</div>';
   $('labGo').disabled = labBusy || !(labSlots.A!==null && labSlots.B!==null);
   renderYojiCard();   // 弾3-8§5：「なかよし がったい」カード（既存labSlots/labGo等とは独立）
 }
+function clearLabResult(){const a=$('labArena');a.replaceChildren();a.classList.remove('shake','gold')}
 function labTap(i){
+  if(!labBusy)clearLabResult();
   if(labBusy) return;
   if(labSlots.A===i) labSlots.A=null;
   else if(labSlots.B===i) labSlots.B=null;
@@ -18962,21 +19667,22 @@ function labFuse(){
   if(labBusy||labSlots.A===null||labSlots.B===null) return;
   /* ★2026-08-19：ゾーン24の熟語モン「自分」を見るまでは、まだ研究中（作者の裁定）。
      ★ボタンは押せるようにしてある＝「あとで できるようになる」と分かるほうが親切。 */
-  if(!jukugoFuseUnlocked){
+  if(!(jukugoFuseUnlocked||(Q.inLab&&Q.labReady()))){
     hakaseTalkOnce('二つの 字を くっつける 研究は、まだ とちゅうなの。……もうすこし 待ってね。',null,'lore24_labBefore_a4ab5917');
     return;
   }
   const a=labSlots.A, b=labSlots.B;
   const ca=K[a].c, cb=K[b].c;
-  // 第6弾§5: 2文字とも色違い取得済みの漢字でないと成立しない。
-  // labResolve は純粋関数のまま（labSelfTest / 金玉安全チェックは絶対に壊さない）
-  const bothShiny = shiny.has(a) && shiny.has(b);
-  const res = bothShiny ? labResolve(ca,cb) : {type:'fail'};
+  if(!Q.owned(a)||!Q.owned(b))return;
+  const word=ca+cb,res=labResolve(ca,cb);
+  if(res.type==='ok'&&!jukugo.has(word)&&Q.needForms(word).length){
+    Q.formHelp(word,renderLab);return;
+  }
   labBusy=true; $('labGo').disabled=true;
   const arena=$('labArena');
   arena.classList.remove('shake','gold');
-  arena.innerHTML='<span class="lab-char run-l" style="color:'+K[a].cl+'">'+ca+'</span>'+
-                  '<span class="lab-char run-r" style="color:'+K[b].cl+';margin-left:.06em">'+cb+'</span>';
+  arena.innerHTML='<span class="lab-char run-l" style="color:'+monsterColor(a,res.type==='ok'&&Q.altPart(word,0))+'">'+ca+'</span>'+
+                  '<span class="lab-char run-r" style="color:'+monsterColor(b,res.type==='ok'&&Q.altPart(word,1))+';margin-left:.06em">'+cb+'</span>';
   ensureAudio(); sfxCorrect();
   setTimeout(()=>{                       // 0.45s: 中央でゴツン
     arena.querySelectorAll('.lab-char').forEach(e=>e.classList.add('bump'));
@@ -19058,7 +19764,7 @@ function renderYojiCard(){
   /* fuse型の四字熟語で、前後半の2字が両方じゅくごずかんに発見済みのものを1枚ずつ描く */
   const ready=YOJIJUKUGO.filter(j=>{
     const yb=yojiFuseDefOf(j.w);   // 102後半を含むfuse型か
-    return jukugoFuseUnlocked && (j.w==='電光石火'||(yb && yb.fuse)) && j.parts.every(p=>jukugo.has(p));
+    return (jukugoFuseUnlocked||(Q.inLab&&Q.labReady())) && (j.w==='電光石火'||(yb && yb.fuse)) && j.parts.every(p=>jukugo.has(p));
   });
   if(ready.length===0){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='';
@@ -19078,10 +19784,11 @@ function renderYojiCard(){
 }
 /* 合体演出：既存labFuseの「左右から中央へ→ぶつかる→閃光→結果」の流れを踏襲（専用のyoji-*アニメで完全に独立） */
 function yojiFuse(word){
-  if(!jukugoFuseUnlocked||yojiBusy) return;
+  if(!(jukugoFuseUnlocked||(Q.inLab&&Q.labReady()))||yojiBusy) return;
   const ji=YOJIJUKUGO_BY_KEY[word]; if(ji===undefined) return;
   const j=YOJIJUKUGO[ji];
   if(!j.parts.every(p=>jukugo.has(p))) return;
+  if(!yoji.has(word)&&Q.needForms(word).length){Q.formHelp(word,renderLab);return}
   const arena=$('yojiArena_'+word); if(!arena) return;
   yojiBusy=true;
   arena.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -19098,7 +19805,7 @@ function yojiFuse(word){
   },450);
 }
 function yojiReveal(arena, word){
-  if(!jukugoFuseUnlocked){yojiBusy=false;return;}
+  if(!(jukugoFuseUnlocked||(Q.inLab&&Q.labReady()))){yojiBusy=false;return;}
   const j=YOJIJUKUGO[YOJIJUKUGO_BY_KEY[word]];
   const isNew=!yoji.has(j.w);
   const flash=$('evoFlash'); flash.classList.add('on'); snd('evo');     // 白い閃光（既存evoFlash流用）
@@ -38039,9 +38746,10 @@ function itemsUse(key){
   if(key==='genkidama'){
     // てもちの子の一覧→選んだ子のげんき満タン（ヘトヘトでない子にも使える）
     if(party.length===0){ renderItemsList('てもちが いないよ'); return; }
+    if(party.every(i=>genkiOf(i)>=genkiMaxOf(i))){ renderItemsList('みんな げんき まんたんだよ！');return; }
     let html='<div class="shop-msg">🍙 だれに つかう？</div><div class="shop-count-row">';
     party.forEach(i=>{
-      html+='<button class="btn btn-yellow shop-count-btn" onclick="itemsUseGenkidamaOn('+i+')">『'+K[i].c+'』 げんき '+genkiOf(i)+'／'+genkiMaxOf(i)+'</button>';
+      html+='<button class="btn btn-yellow shop-count-btn" '+(genkiOf(i)>=genkiMaxOf(i)?'disabled ':'')+'onclick="itemsUseGenkidamaOn('+i+')">『'+K[i].c+'』 げんき '+genkiOf(i)+'／'+genkiMaxOf(i)+'</button>';
     });
     html+='</div><button class="btn btn-ghost" onclick="renderItemsList()">もどる</button>';
     $('itemsBody').innerHTML=html;
@@ -38060,6 +38768,7 @@ function itemsUse(key){
 }
 function itemsUseGenkidamaOn(idx){
   if((items.genkidama||0)<=0 || !party.includes(idx)) { renderItemsList(); return; }
+  if(genkiOf(idx)>=genkiMaxOf(idx)){renderItemsList('もう げんき まんたんだよ！');return;}
   items.genkidama--;
   genki[idx]=genkiMaxOf(idx);
   save();
@@ -38976,6 +39685,7 @@ function op1Finish(){
   op1StopWalkAnims();    // 弾OP-5：とばす等で退室演出の途中に終了したとき、歩行コマ送りのintervalを確実に止める
   $('op1GateBtn').classList.remove('show');
   $('op1Overlay').classList.remove('show');
+  if(Q.rewatch){Q.rewatch=false;Q.home();return;}
   // 設計書に無い暗黙の分岐：既存の「zone1初回のみのはかせ説明」(introSeen)は本イベントと同じ
   // 歓迎・「一」を渡す・たましいの世界観を語る内容で丸ごと重複するため、二重に流れないようここで済み扱いにする
   introSeen=true;
@@ -40548,6 +41258,7 @@ function trainingCapOfZone(zone){
 }
 
 load();
+Q.load();
 // 序盤改善(2026-11-25) B1：はじめて遊ぶ人（セーブ無し・1周目）は 🍙げんきだまを3こ 持って はじめる（旧セーブには配らない）
 if(!hadSaveAtBoot && newGamePlus.cycle===0 && items.genkidama===0) items.genkidama=3;
 ensurePartnerIchii();   // 第10弾§2：あいぼう「一」を保証（新規=てもち設定・旧セーブ=黙って補完）
@@ -40632,7 +41343,7 @@ let openingBootContinued=false;
 function continueAfterOpeningMovie(){
   if(openingBootContinued)return;
   openingBootContinued=true;
-  if(needsInitialOpening()){ nmOpen(startOp1Event); }
+  if(!quickJa&&needsInitialOpening())nmOpen(startOp1Event);else Q.title();
 }
 // PVの終了後に従来の初回登録。動画用スクリプトが読めなくても開始を妨げない。
 document.addEventListener('DOMContentLoaded',()=>{
@@ -45907,7 +46618,7 @@ var YojiFieldScene = (function(){
     const width=Math.max(0,Math.min(Math.max(...natural),limit));
     spans.forEach(s=>{s.style.width=width+'px';const r=document.createRange();r.selectNodeContents(s);s.classList.toggle('ink-wrap',new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size>1);});
    }
-   const w=screen.clientWidth,p=Math.max(0,Math.min(1,(w-320)/70)),q=Math.max(0,Math.min(1,(568-screen.clientHeight)/80)),victory=!!row.querySelector('.hero-back.victory-pop');
+   const w=screen.clientWidth,p=Math.max(0,Math.min(1,(w-320)/70)),q=Math.max(0,Math.min(1,(568-screen.clientHeight)/80));
    const mix=(a,b)=>a+(b-a)*q;
    px('--battle-window-min',mix(78,52));px('--battle-window-cap',Math.max(52,Math.min(220,52+.6*(screen.clientHeight-488))));
    px('--battle-message-font',mix(15.2+3.2*p,13.6));screen.style.setProperty('--battle-message-line',String(mix(1.4+.1*p,1.4)));
@@ -45920,11 +46631,16 @@ var YojiFieldScene = (function(){
    screen.style.setProperty('--battle-cry-left','calc('+60*(1-q)+'% + '+200*q+'px)');screen.style.setProperty('--battle-cry-top',12*(1-q)+'%');
    const cry=screen.querySelector('.cry-bubble');px('--battle-cry-font',mix(cry?.classList.contains('boss')?24:20,12.8));
    px('--battle-cry-pady',mix(8,4));px('--battle-cry-padx',mix(18,8));px('--battle-cry-border',mix(3,2));
-   const card=44+4*p,gap=victory?3+7*p:6+8*p,right=victory?7+3*p:6+8*p;
-   px('--battle-card-width',card);px('--battle-party-font',33.0832+9.1568*p);px('--battle-party-gap',gap);
-   px('--battle-party-right',right);px('--battle-party-left',w-right-4*card-3*gap);px('--battle-label-padding',1+2*p);
+   // 主人公と回復ボタンの幅を残し、少人数のときは空き枠も使う。
+   const count=Math.max(1,Math.min(4,row.querySelectorAll('.pbtn.pfield').length));
+   const gap=7,right=7+2*p,reserve=Math.max(90+26*p,Math.min(106,.26*w)+14);
+   const card=Math.min(82,Math.max(44,Math.floor((w-reserve-right-(count-1)*gap)/count)));
+   const room=Math.max(0,Math.min(1,(screen.clientHeight-560)/165));
+   const partyFont=Math.min(card-4,33.0832+9.1568*p+room*33);
+   px('--battle-card-width',card);px('--battle-party-font',partyFont);px('--battle-party-gap',gap);
+   px('--battle-party-right',right);px('--battle-party-left',reserve);px('--battle-label-padding',1+2*p);
    const sr=screen.getBoundingClientRect(),or=options.getBoundingClientRect();
-   const floor=sr.bottom-or.bottom,answerHeight=Math.max(168,or.height);
+   const floor=sr.bottom-or.bottom,answerHeight=Math.max(window.matchMedia("(max-height:570px)").matches?144:168,or.height);
    px('--battle-message-bottom',floor+answerHeight+8);
    const message=hakase?.classList.contains('show')?hakase:msg,mr=message.getBoundingClientRect();
    if(hakase)hakase.style.alignItems=hakase.scrollHeight>hakase.clientHeight?'flex-start':'';
@@ -45940,7 +46656,7 @@ var YojiFieldScene = (function(){
     const natural=enemy.getBoundingClientRect().height,top=scene.getBoundingClientRect().top+scenePadding+6;
     let scale=1;
     for(let i=0;i<3;i++){
-     const er=enemy.getBoundingClientRect(),cards=[...row.querySelectorAll('.pbtn.pfield')].map(e=>e.getBoundingClientRect());
+     const er=enemy.getBoundingClientRect(),cards=[...row.querySelectorAll('.pbtn.pfield,.pbtn.pfield .qpower')].map(e=>e.getBoundingClientRect());
      const relevant=cards.filter(r=>r.right>er.left&&r.left<er.right),ceiling=Math.min(...relevant.map(r=>r.top));
      scale=Math.max(.2,Math.min(1,(ceiling-top-8)/natural));screen.style.setProperty('--battle-enemy-scale',String(scale));
     }
@@ -45950,15 +46666,12 @@ var YojiFieldScene = (function(){
    const metrics=fontContext.measureText(ref.textContent);
    const glyphBottom=range.getBoundingClientRect().top-ref.getBoundingClientRect().top+metrics.fontBoundingBoxAscent+metrics.actualBoundingBoxDescent;
    const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
-   const height=Math.min(320,w*320/390)*.9;px('--battle-hero-height',height);
+   const height=Math.max(320,Math.min(430,w*1.03));px('--battle-hero-height',height);
    const normalAnchor=8+3.4*rootFont+scenePadding+10+glyphBottom;
    let anchor=Math.min(normalAnchor,Math.max(8+3.4*rootFont+8,mr.top-sr.top-height*.35));
    const image=row.querySelector('.hero-back img');
-   // 🍙ボタンを主人公の頭に重ねない。首より下（いつもの場所）に入らない低い画面では、頭の上に置く。
-   const itemH=Math.max(44,row.querySelector('.genki-item-btn')?.offsetHeight||0),rowBottom=mr.top-sr.top-8;
-   const itemAbove=!!image&&rowBottom-itemH<anchor+height*.28;
-   if(itemAbove){const help=screen.querySelector('.aff-help');anchor=Math.max(anchor,(help?.offsetWidth?help.getBoundingClientRect().bottom-sr.top:0)+itemH+8);}
-   px('--battle-item-bottom',itemAbove?rowBottom-anchor+4:0);px('--battle-item-left',itemAbove?1:8);px('--battle-item-pad',itemAbove?3:10);
+   // 手前の主人公は操作欄の後ろに置き、コマンドの位置は変えない。
+   px('--battle-item-bottom',0);px('--battle-item-left',8);px('--battle-item-pad',10);
    if(image){const name=image.getAttribute('src').split('/').pop().split('?')[0],ink=heroInk[name];
     const inkTop=ink?ink.top/ink.height:0;
     px('--battle-hero-top',anchor-(row.getBoundingClientRect().top-sr.top)-height*inkTop);

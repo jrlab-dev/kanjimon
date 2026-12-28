@@ -22,10 +22,10 @@
     catch(error){console.error(error);locked=true;showFailure();return false;}
     if(!ok&&(tx.pending||tx.external))showFailure();return ok;
   }
-  function capture(idx){
+  function capture(idx){if(battleSource==="quick"&&separated.has(idx))return false;
     const isNew=!caught.has(idx);prepareNewCompanion(idx);caught.add(idx);bodies.delete(idx);separated.delete(idx);delete soulZone[idx];
     if(firstBodyIdx===idx){firstBodyIdx=null;forceTamashiiNext=false;}
-    if(isNew&&party.length<4)party.push(idx);
+    if(isNew&&battleSource==='quick')Q.countWritten();if(isNew&&party.length<4)party.push(idx);
     return isNew;
   }
   function grow(att,times){
@@ -50,12 +50,12 @@
   function baseRoute(){return{kind:'field',zone:fieldZone,x:fieldHx,y:fieldHy,stage:curStage};}
   function quickNext(){
     const route={kind:'quick',stage:curStage,queue:[...queue],pos:enemyPos+1,intrudeCount};
-    if(!isIntruder&&cleared.has(4)&&curStage>=3&&intrudeCount<2&&Math.random()<.2){
+    if(window.KanjimonGameI18n?.active&&!isIntruder&&cleared.has(4)&&curStage>=3&&intrudeCount<2&&Math.random()<.2){
       const here=new Set(stageKanji(curStage)),pool=[...caught].filter(i=>!here.has(i));
       if(pool.length){route.intruder=pool[Math.floor(Math.random()*pool.length)];route.pos=enemyPos;route.intrudeCount++;}
     }
-    if(route.pos>=queue.length){route.lab=curStage===2&&!cleared.has(2)&&!labSeen;cleared.add(curStage);unlocked=Math.min(STAGE_COUNT,Math.max(unlocked,curStage+1));route.kind='clear';}
-    writingState.quick=route.kind==='clear'?null:route;return route;
+    if(route.pos>=queue.length){route.lab=curStage===2&&!cleared.has(2)&&!labSeen;if(window.KanjimonGameI18n?.active){cleared.add(curStage);unlocked=Math.min(STAGE_COUNT,Math.max(unlocked,curStage+1))}else Q.mark(curStage);route.kind='clear';}
+    if(!window.KanjimonGameI18n?.active)Q.written(route);writingState.quick=route.kind==='clear'?null:route;return route;
   }
   function win(s,att){
     if(s.committed||s.seq!==spawnSeq)return;s.committed=true;s.phase='saving';
@@ -72,7 +72,7 @@
       }else if(isTamashii){
         capture(tamashiiIdx);tamashiiFirstSeen=true;presentation='『'+K[tamashiiIdx].c+'』が なかまに なった！';
       }else{
-        let reward=true,times=1;
+        let reward=true,times=1,wasNew=!caught.has(enemyIdx)&&!separated.has(enemyIdx);
         if(iceDungeonBattle){
           const b=iceDungeonBattle;reward=b.floor===4?!iceDungeon.bossWon:!iceDungeon.won.includes(b.key);
           if(b.floor===4){iceDungeon.bossWon=true;eventBossDone.add(83);jukugo.add('精神');jukugo.add('統一');}
@@ -98,7 +98,7 @@
         const before=coins;
         if(reward){grantPlayReward(battleYen(enemyIsBoss)*enemyRewardMultiplier(battleRewardLevel()),'writing');evolution=grow(att,times);}
         presentation='『'+s.question.word+'』を たおした！<br>＋'+(coins-before)+'円';
-        if(!isTwinBoss&&!isJukugoBoss&&!isReviewIntruder&&!isIntruder)presentation='『'+s.question.word+'』が なかまに なった！<br>＋'+(coins-before)+'円';
+        if(!isTwinBoss&&!isJukugoBoss&&!isReviewIntruder&&!isIntruder&&wasNew)presentation='『'+s.question.word+'』が なかまに なった！<br>＋'+(coins-before)+'円';
         if(reward&&!evolution&&typeof lvCapNoticeFor==='function'){const note=lvCapNoticeFor(att);if(note)presentation+='<br>'+note;}  // 第5弾 P7
       }
       writingState.receipt={version:1,id:s.id,route};
@@ -130,7 +130,7 @@
     }
     isTamashii=false;tamashiiIdx=null;isJukugoBoss=false;jukugoBossWordObj=null;isTwinBoss=false;twinBossZoneCur=null;isEventBoss=false;isReviewIntruder=false;isIntruder=false;
     if(r.kind==='quick'||r.kind==='clear'){
-      if(sceneImages.gate(r.stage,()=>runRoute(r,reloaded)))return;
+      if(sceneImages.gate(window.KanjimonGameI18n?.active?r.stage:'quick:'+r.stage,()=>runRoute(r,reloaded)))return;
       setupBattleCommon(r.stage,true);queue=[...r.queue];enemyPos=r.pos;intrudeCount=r.intrudeCount;showScreen('screen-battle');
       if(r.kind==='clear')stageClear(!!r.lab);else if(r.intruder!=null)spawnIntruder(r.intruder);else spawnEnemy();return;
     }

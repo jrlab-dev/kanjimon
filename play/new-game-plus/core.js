@@ -1,22 +1,52 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KanjimonNewGamePlus=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const CARRY=['partnerReachedSen','bondTablet','bondLearned','bondReview','caught','bodies','levels','party','sound','tut','jukugo','shiny','difficulty','difficultyVersion','autoPick','autoPickExplained','autoPartySwapSeen','autoPickNudged','labSeen','shinySeen','intrudeSeen','introSeen','heroChar','playerName','mayoigoLoreSeen','tamashiiFirstSeen','tamashiiLoreSeen','difficultyGuideSeen','jukugoLoreSeen','jukugoFuseUnlocked','reviewIntrudeFirstSeen','firstFieldBattleHelped','tutorialShinySeen','genkidamaTutDone','partyFullGuideSeen','jukugoBossGuideSeen','yoji','twinBossGuideSeen','genkiGuideSeen','sepGuideSeen','manualSwapGuideSeen','coins','items','townGuideSeen','shopGuideSeen','innGuideSeen','otetsudaiGuideSeen','interiorGuideSeen','schoolTestGuideSeen','shodoGuideSeen','kakitoriDaily','kakitoriTotalCorrect','ownsForest','village','heroCostume','ownedCostumes','lvCapGuideGrade'];
-  const RESET=['bondGauge','unlocked','cleared','fieldPos','fieldMapRev52','fieldMapRev63','zoneVisited','freeZones','firstBodyIdx','forceTamashiiNext','tutTamaCount','zone1AutoDefeatCount','tutorialForceShinyNext','allClearCelebrated','zone102FinalPhase','zone102CertificateReceived','nationalDepartureSeen','amamiArrivalSeen','amamiFinal','kansaiHakaseSeen','stationSceneSeen','shipSceneSeen','planeSceneSeen','iceDungeon','iceCastleSeen','gradeCeremonySeen','evSeen','fuji52PanoramaSeen','fuji52ChaseReady','fuji52SegmentSeen','nagoya63ChaseReady','nagoya63SegmentSeen','outSeen','travelContinueSeen','chubuHakaseSeen','travelContinueSeen2','travelContinueSeen3','eventBossDone','eventBossIntroSeen','twinEventIntroSeen','yojiHiddenIntroSeen','gateBossPending','genki','separated','soulZone','tamashiiGuideZones','forceTamashiiZone','autoTamaZones'];
+  const RESET=['quickV1','bondGauge','unlocked','cleared','fieldPos','fieldMapRev52','fieldMapRev63','zoneVisited','freeZones','firstBodyIdx','forceTamashiiNext','tutTamaCount','zone1AutoDefeatCount','tutorialForceShinyNext','allClearCelebrated','zone102FinalPhase','zone102CertificateReceived','nationalDepartureSeen','amamiArrivalSeen','amamiFinal','kansaiHakaseSeen','stationSceneSeen','shipSceneSeen','planeSceneSeen','iceDungeon','iceCastleSeen','gradeCeremonySeen','evSeen','fuji52PanoramaSeen','fuji52ChaseReady','fuji52SegmentSeen','nagoya63ChaseReady','nagoya63SegmentSeen','outSeen','travelContinueSeen','chubuHakaseSeen','travelContinueSeen2','travelContinueSeen3','eventBossDone','eventBossIntroSeen','twinEventIntroSeen','yojiHiddenIntroSeen','gateBossPending','genki','separated','soulZone','tamashiiGuideZones','forceTamashiiZone','autoTamaZones'];
   // 第5弾 P2：writingState（かきとりの記録）は「チュートリアル済みの印だけ引き継ぎ、途中の戦い・ルートは初期化」する。
   //   ほかの項目の考え方に合わせた：〜Seen／〜Done のような「一度見た説明」は CARRY、場所や戦いの途中経過は RESET。
   //   writingState は1つの項目の中に両方が入っているので、どちらにも入れず 'partial' として transform で組み立てる。
   const PARTIAL=['writingState'];
   const CLASSIFICATION=Object.freeze(Object.fromEntries([...CARRY.map(k=>[k,'carry']),...RESET.map(k=>[k,'reset']),...PARTIAL.map(k=>[k,'partial']),['newGamePlus','cycle']]));
   const ARRAY=new Set(['bondLearned','bondReview','caught','bodies','party','jukugo','shiny','autoPickNudged','cleared','zoneVisited','freeZones','yoji','eventBossDone','yojiHiddenIntroSeen','separated','tamashiiGuideZones','autoTamaZones']);
-  const OBJECT=new Set(['levels','amamiFinal','iceDungeon','gradeCeremonySeen','evSeen','outSeen','gateBossPending','genki','soulZone','items','kakitoriDaily','village','newGamePlus']);
+  const OBJECT=new Set(['quickV1','levels','amamiFinal','iceDungeon','gradeCeremonySeen','evSeen','outSeen','gateBossPending','genki','soulZone','items','kakitoriDaily','village','newGamePlus']);
   const NUMBERS=new Set(['bondGauge','unlocked','fieldMapRev52','fieldMapRev63','zone1AutoDefeatCount','tutTamaCount','zone102FinalPhase','fuji52SegmentSeen','nagoya63SegmentSeen','coins','kakitoriTotalCorrect','difficultyVersion','lvCapGuideGrade','forceTamashiiZone']);
   const SPECIAL=new Set(['difficulty','heroChar','playerName','fieldPos','firstBodyIdx','heroCostume','ownedCostumes','writingState']);
   const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const clone=v=>JSON.parse(JSON.stringify(v));
   function assertClassified(keys){const unknown=keys.filter(k=>!Object.hasOwn(CLASSIFICATION,k));if(unknown.length)throw new Error('Unclassified save fields: '+unknown.join(', '));return true;}
+  function validateQuick(q){
+    const check=v=>{if(!v)throw Error('Invalid quick progress')};
+    const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+    const zone=n=>int(n,1,102),idx=i=>int(i,0,1025);
+    const list=(a,n,fn)=>Array.isArray(a)&&a.length<=n&&a.every(fn);
+    check(record(q));
+    if(!Object.keys(q).length)return;
+    check(q.version===2&&zone(q.stage)&&zone(q.limit)&&list(q.done,102,zone)&&list(q.pics,8,n=>int(n,1,8)));
+    check(record(q.runs)&&list(q.recent,5,v=>typeof v==='boolean'));
+    for(const k of ['seen','asked','weak'])check(record(q[k])&&Object.entries(q[k]).every(([i,n])=>/^\d+$/.test(i)&&idx(+i)&&zone(n)));
+    if(q.result!=null)check(record(q.result)&&zone(q.result.sn)&&int(q.result.joined,0,1026));
+    if(q.compare!=null)check(['社会','数字'].includes(q.compare));
+    if(q.goal!=null)check(typeof q.goal==='string'&&/^[一-龠々]{1,2}$/.test(q.goal));
+    if(q.equipped!=null)check(typeof q.equipped==='string'&&/^[一-龠々]{2}$/.test(q.equipped));
+    if(q.altParty!=null)check(list(q.altParty,4,idx)&&new Set(q.altParty).size===q.altParty.length);
+    if(q.oldParty!=null)check(list(q.oldParty,4,idx));
+    if(q.later!=null)check(idx(q.later));
+    for(const [key,r] of Object.entries(q.runs)){
+      check(/^\d+$/.test(key)&&zone(+key)&&record(r)&&list(r.queue,1026,idx)&&int(r.pos,0,r.queue.length-1));
+      check(int(r.joined,0,1026)&&int(r.count,0,2)&&int(r.hp,0,3)&&int(r.combo,0,1000000));
+      if(r.intruder!=null)check(idx(r.intruder));
+      if(r.bonus!=null){
+        check(record(r.bonus)&&idx(r.bonus.i));
+        const a=r.bonus.order;
+        if(a!=null)check(list(a,3,i=>int(i,0,2))&&new Set(a).size===3);
+      }
+    }
+  }
+
   function validate(save,options={}){
     if(!record(save))throw new Error('Invalid save');
     assertClassified(Object.keys(save));
+    if(save.quickV1!==undefined)validateQuick(save.quickV1);
     for(const [k,v] of Object.entries(save)){
       if(ARRAY.has(k)&&!Array.isArray(v))throw new Error('Invalid '+k);
       if(OBJECT.has(k)&&!record(v))throw new Error('Invalid '+k);
@@ -113,5 +143,5 @@
     if(!Number.isSafeInteger(cycle)||cycle<1||!Number.isFinite(selfLv)||!Number.isFinite(enemyLv)||selfLv<1||enemyLv<=0)return 1;
     return Math.max(1,Math.min(4,Math.floor(selfLv/enemyLv)));
   }
-  return Object.freeze({CARRY,RESET,CLASSIFICATION,validate,assertClassified,normalizeInfo,canStart,makeInitialSave,transform,createController,damageMultiplier});
+  return Object.freeze({CARRY,RESET,CLASSIFICATION,validateQuick,validate,assertClassified,normalizeInfo,canStart,makeInitialSave,transform,createController,damageMultiplier});
 });

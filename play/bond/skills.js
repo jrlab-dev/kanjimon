@@ -10,16 +10,16 @@ let seq=-1,foes=new Map(),mode='',actor,stage,old,bonus,queued=false,speaker,fil
 const blocked=()=>difficulty==='writing'||isTamashii||!!amamiEpisodeOneBattle||!!iceDungeonBattle||!!window.AmamiLate?.battle||!!window.KanjimonStoryBattle?.session;
 // Stone inscriptions grant moves, never discoveries, material levels or lab recipes.
 const inscriptions=[[8,'花火'],[8,'火山'],[8,'大雨'],[11,'火花'],[13,'石火'],[17,'電光'],[20,'親友']];
-const hasTablet=()=>bondTablet||jukugoFuseUnlocked||newGamePlus.cycle>0;
+const hasTablet=()=>(Q.scope()&&Q.has(8))||bondTablet||(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))||newGamePlus.cycle>0;
 function stoneWords(){
  if(!hasTablet())return [];
- return inscriptions.filter(([z])=>z===8||jukugoFuseUnlocked||newGamePlus.cycle>0||cleared.has(z)||unlocked>z).map(([,w])=>w)
+ return inscriptions.filter(([z])=>z===8||(Q.scope()&&Q.has(z))||(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))||newGamePlus.cycle>0||cleared.has(z)||unlocked>z).map(([,w])=>w)
 }
 function showNewWord(zone){
  const guide=el('freeTamaGuide');if(!guide)return;
  el('kbNewWord')?.remove();
  const row=inscriptions.find(([z])=>z===zone);
- if(!row||zone===8||!bondTablet||jukugoFuseUnlocked||newGamePlus.cycle>0)return;
+ if(!row||zone===8||!bondTablet||(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))||newGamePlus.cycle>0)return;
  const note=document.createElement('div');note.id='kbNewWord';
  note.textContent='✦ 石板に「'+row[1]+'」が ふえた！';
  guide.parentNode.querySelector("h2").after(note)
@@ -32,22 +32,27 @@ function rewards(){
 }
 function known(){
  const words=stoneWords();
- return new Set(jukugoFuseUnlocked?[...words,...jukugo,...yoji,...rewards().rows.map(r=>fourById[r.id])]:words)
+ return new Set((jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))?[...words,...jukugo,...yoji,...rewards().rows.map(r=>fourById[r.id])]:words)
 }
 function word(w){
  const j=w.length===2?JUKUGO[JUKUGO_BY_KEY[w]]:YOJIJUKUGO[YOJIJUKUGO_BY_KEY[w]];
  if(!j)return null;
  return {...j,keys:!j.parts?[]:j.parts.every(k=>Object.hasOwn(JUKUGO_BY_KEY,k))?j.parts:[w]};
 }
-function group(w){return TeamSkill.inspect(w,party.filter(i=>caught.has(i)).map(i=>K[i].c),c=>levelOf(IDX[c]))}
+function group(w){
+ const needs=Q.needForms(w,true);
+ const team=TeamSkill.inspect(w,party.filter(i=>Q.owned(i)&&!needs.includes(K[i].c)).map(i=>K[i].c),c=>levelOf(IDX[c]));
+ return {...team,needs}
+}
 const enemy=()=>isTwinBoss?twinBossWordOf(twinTurn):isJukugoBoss?jukugoBossWordObj:K[enemyIdx];
 function foe(){
  const key=isTwinBoss?twinTurn:'one';
  if(seq!==spawnSeq){seq=spawnSeq;foes.clear();bonus=null}
  const j=enemy();
  if(!foes.has(key)){
-  const kind=isTwinBoss?'twin':isJukugoBoss?'compound':enemyIsBoss?'single':'normal';
+  const kind=quickMatch()&&enemyIsBoss?'normal':isTwinBoss?'twin':isJukugoBoss?'compound':enemyIsBoss?'single':'normal';
   const e=Bond.enemy(j.w||j.c,isTwinBoss?10:enemyMaxHp,0,kind,j.y,caught.has(enemyIdx)||bodies.has(enemyIdx));
+  if(quickMatch()&&(enemyIsBoss||enemyShiny))e.seen=false;
   e.blockReads=new Set(j.y.split('／').map(kata2hira));
   if(isTwinBoss){
    const y=twinBossBattleDefOf(twinBossZoneCur);
@@ -60,14 +65,53 @@ function foe(){
  const e=foes.get(key);e.left=isTwinBoss?twinHp[key]:enemyHp;
  return e;
 }
-function inspect(w,all){
- const a=selectedAttacker,e=foe();
+function quickFour(){
+ return !window.KanjimonGameI18n?.active&&battleSource==='quick'&&active();
+}
+function fourReady(){
+ if(!quickFour())return [];
+ return [...known()].filter(w=>w?.length===4&&word(w)&&!group(w).missing.length);
+}
+function reserveFour(){
+ return fourReady().some(w=>[...w].some(c=>genkiOf(IDX[c])>GENKI_TIRED));
+}
+function inspect(w,all,a=selectedAttacker){
+ const e=foe();
  if(!w||e.blockReads.has(kata2hira(w.y))||curCorrectSet?.has(w.y)||!party.includes(a)||!all.has(w.w)||!w.w.includes(K[a].c)||e.blockReads.has(w.y)||e.excluded?.includes(w.w)||e.name===w.w||(!isTwinBoss&&!isJukugoBoss&&bossQ?.w===w.w))return null;
  const base=calcDamage(a,enemyType,0);e.d=base.dmg;
  const lv=isJukugoBoss||isTwinBoss?capOfZone(curStage):enemyLevelFor(enemyIdx,enemyIsBoss);
  const p={hero:K[a].c,known:all,yoji:all,learned:bondLearned,energy:genkiOf(a),open:true,gauge:bondGauge,
-  formation:o=>group(o.w),basePower:g=>damageForMatch(g.level,lv,base.aff)};
- return Bond.view(p,e,w,JUKUGO_REVERSE_PAIR)
+  formation:o=>group(o.w),basePower:g=>quickMatch()?0:damageForMatch(g.level,lv,base.aff)};
+ // A four-character move can open a quick battle. Keep the real hit counter for other moves.
+ const opening=quickFour()&&w.w.length===4;
+ const v=Bond.view(p,opening?{...e,kind:'normal',seen:true}:e,w,JUKUGO_REVERSE_PAIR);
+ if(quickMatch()&&!v.team.missing.length){
+  v.dmg=quickSkill(v.team.level,v.rank,e.max);
+  v.hit=Math.min(e.left,v.dmg);
+ }
+ return v
+}
+function quickLead(usable,preferred){
+ if(!active()||bondGauge<2||!usable.includes(preferred))return preferred;
+ if(bondGauge>=3&&quickFour()){
+  const words=fourReady();
+  for(const i of [preferred,...usable.filter(k=>k!==preferred)]){
+   if(words.some(w=>w.includes(K[i].c)))return i;
+  }
+ }
+ if(!quickMatch()||enemyHp===enemyMaxHp)return preferred;
+ const all=known();
+ let lead=preferred,best=Math.min(enemyHp,calcDamage(preferred,enemyType,0).dmg);
+ for(const i of [preferred,...usable.filter(k=>k!==preferred)]){
+  const power=calcDamage(i,enemyType,0).dmg;
+  if(Math.ceil(enemyHp/power)>Math.ceil(enemyHp/calcDamage(preferred,enemyType,0).dmg))continue;
+  for(const w of all){
+   if(!w.includes(K[i].c))continue;
+   const v=inspect(word(w),all,i);
+   if(v?.available&&v.hit>best){lead=i;best=v.hit}
+  }
+ }
+ return lead
 }
 function options(){
  const all=known(),list=[];
@@ -119,7 +163,7 @@ const calls=new Map('花火火花火山水玉白玉目玉玉子先生学生学�
 let bank,cry;
 function loadCall(w){
  const i=calls.get(w);
- if(!soundOn||document.hidden||i===undefined||(jukugoFuseUnlocked&&special[w]))return null;
+ if(!soundOn||document.hidden||i===undefined||((jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))&&special[w]))return null;
  const id=Math.floor(i/16);
  if(bank?.id===id)return bank.ready;
  try{
@@ -181,11 +225,23 @@ function refresh(){
  if(phase!=='quiz'||answering||evoLock||itemUseMode||gdGuide||bondGauge<2||!party.includes(selectedAttacker)){standDown();return}
  const list=options();
  if(!list.length){standDown();return}
- key.hidden=false;key.textContent=jukugoFuseUnlocked?'合体わざ':'ふたりわざ';
+ key.hidden=false;key.textContent=(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))?'合体わざ':'ふたりわざ';
  if(actor?.hero===K[selectedAttacker].c&&actor.seq===spawnSeq)return;
  removeActor();stage=makeStage(battle());
  const hero=K[selectedAttacker].c;
- actor={hero,seq:spawnSeq,lead:stageActors(stage.root,stage.ctx,hero)};
+ actor={hero,seq:spawnSeq,lead:stageActors(stage.root,stage.ctx,hero)};paintReadings();
+}
+function paintReadings(word){
+ if(!stage||window.KanjimonGameI18n?.active)return;
+ const used=new Map();
+ for(const node of stage.root.querySelectorAll('.bondMon.actor')){
+   const c=node.dataset.char,i=IDX[c],n=word?word.indexOf(c,used.get(c)||0):-1;
+   used.set(c,n+1);
+   const alt=word?n>=0&&Q.altPart(word,n):Q.usingAlt(i);
+   const ink=node.querySelector('.fc');
+   if(ink)ink.style.color=monsterColor(i,alt);
+   node.classList.toggle('shiny',alt)
+ }
 }
 function makeStage(parent){
  const root=document.createElement('div');root.className='kb-stage active';
@@ -235,7 +291,7 @@ function menu(){
  const list=options();if(!list.length)return;
  old={seq:spawnSeq,buttons:[...el('bOptions').childNodes],msg:el('bMsg').innerHTML};
  mode='menu';answering=true;el('bondKey').textContent='もどる';
- choices(jukugoFuseUnlocked?'どの 合体わざを つかう？':'どの ふたりわざに する？',list.map(({a,v})=>[a.w+'<span class="fee">'+v.label+'　絆'+v.fee+'</span>',()=>ask(a)]))
+ choices((jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))?'どの 合体わざを つかう？':'どの ふたりわざに する？',list.map(({a,v})=>[a.w+'<span class="fee">'+v.label+'　絆'+v.fee+(quickFour()&&a.w.length===4?'　いちげき':quickMatch()?'　攻撃 '+v.dmg:'')+'</span>',()=>ask(a)]))
 }
 function prepare(w){
  if(w.length===2)return loadCall(w)||Promise.resolve();
@@ -264,7 +320,7 @@ function readings(a){
 function ask(a){
  if(mode!=='menu'||!active())return;
  const v=inspect(a,known());if(!v?.available)return cancel();
- mode='quiz';actor.lead.set(a.w);prepare(a.w);
+ mode='quiz';actor.lead.set(a.w);paintReadings(a.w);prepare(a.w);
  const info=document.createElement('span');info.className='kb-power';
  info.textContent=v.team.n+'体の平均 Lv'+v.team.level;stage.root.append(info);
  choices('『<span class="yomi">'+a.w+'</span>』は なんて よむ？',readings(a).map(y=>[y,b=>resolve(a,y,b)]))
@@ -286,7 +342,7 @@ function resolve(a,y,b){
  }
  b.classList.add('correct');hideBattleHakase();combo=0;
  actor.lead.freeze();stage.root.querySelector('.kb-power')?.remove();
- setMsg('<span class="good">'+a.w+'！</span><br><span class="meaning">'+a.mean+'</span>');
+ setMsg('<span class="good">'+a.w+(quickFour()&&a.w.length===4?'　一撃必殺！':'！')+'</span><br><span class="meaning">'+a.mean+'</span>');
  refresh();
  const target=el(isTwinBoss&&key==='doutai'?'enemyChar2':'enemyChar');
  const box=target.getBoundingClientRect(),r=stage.root.getBoundingClientRect();
@@ -300,7 +356,7 @@ function resolve(a,y,b){
   const won=twin?!twinHp.isshin&&!twinHp.doutai:!enemyHp;
   if(won)bonus={seq:n,low:v.team.low};
   target.classList.add('attacked');sfxCorrect();
-  const pop=el(twin&&key==='doutai'?'dmgPop2':'dmgPop');pop.textContent='⭐−'+v.hit+'！';pop.className='dmg-pop show crit';
+  const pop=el(twin&&key==='doutai'?'dmgPop2':'dmgPop');pop.textContent=(quickMatch()?'−':'⭐−')+v.hit+'！';pop.className='dmg-pop show crit';
   renderParty();updateBattleHud();
   setTimeout(()=>{
    if(n!==spawnSeq)return;
@@ -397,7 +453,7 @@ function play(s,a,rank,point,lead,done){
  const four=fourData[a.w],dual=special[a.w],fx=Fusion.resolve(art,a.w);
  const tones=palette(a.w,fx,four,dual);
  const isBattle=!!lead,root=s.root,c=s.ctx;
- const early=!jukugoFuseUnlocked;
+ const early=!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()));
  // The practice board uses illuminated letters. No unowned character joins the battle.
  if(early){
   root.classList.add('kb-duet');
@@ -454,7 +510,7 @@ function play(s,a,rank,point,lead,done){
   c.save();c.globalCompositeOperation='lighter';
   const y=(lead?(root.kbY||320)+59:400),up=ramp(t/.76);
   for(let i=0;i<2;i++){
-   const x=i?300:90,col=dual?.[i]||K[IDX[a.w[i]]].cl;
+   const x=i?300:90,col=dual?.[i]||monsterColor(IDX[a.w[i]],!window.KanjimonGameI18n?.active&&Q.altPart(a.w,i));
    halo(x,y,75,col,.42+.19*Math.sin(t*6+i));
    for(let j=0;j<21;j++){
     const p=(t*.83+j/21)%1,angle=7*j+3*p;
@@ -537,19 +593,19 @@ function play(s,a,rank,point,lead,done){
  if(four&&!drawers[four.id]){prepare(a.w).then(safeStart);setTimeout(safeStart,1800)}
  else safeStart()
 }
-function replay(a,rank,closed){
- if(film||!a||!known().has(a.w))return;
+function replay(a,rank,closed,trial=false){
+ if(film||!a||(!trial&&!known().has(a.w)))return;
  const d=document.createElement('dialog');d.className='kb-replay';document.body.append(d);
  d.oncancel=e=>{e.preventDefault();film?.end()};
  d.showModal();const s=makeStage(d);
  s.root.insertAdjacentHTML('beforeend','<div class="kb-caption">'+a.w+'　'+a.y+'</div>');
  play(s,a,rank,[288,211],null,()=>{s.remove();d.close();d.remove();closed?.()})
 }
-return {word,group,known,stoneWords,showNewWord,drawers,prepare,replay,shuffle,rewards,fourById,miss,correct,standDown,clear,refreshSoon,award,cheer,
+return {reserveFour,quickLead,word,group,known,stoneWords,showNewWord,drawers,prepare,replay,shuffle,rewards,fourById,miss,correct,standDown,clear,refreshSoon,award,cheer,
  busy:()=>mode==='fx'||mode==='impact',
  libraryLabel(){
   const b=el('kbLibrary');if(!b)return;
-  const title=!jukugoFuseUnlocked&&hasTablet()?'石板のわざ '+stoneWords().length:'合体わざ図鑑';
+  const title=!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))&&hasTablet()?'石板のわざ '+stoneWords().length:'合体わざ図鑑';
   b.textContent='✦ '+title+' / ふくしゅう '+bondReview.size+'字'
  }
 };

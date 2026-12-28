@@ -7,7 +7,7 @@ const rowOf=w=>T.plan.find(r=>B.fourById[r.id]===w);
 const eligible=c=>caught.has(IDX[c])&&!bodies.has(IDX[c]);
 const unlock='けんきゅうじょの けんきゅうが すすむと つかえるよ。';
 let gift=false;
-const early=()=>!jukugoFuseUnlocked&&B.stoneWords().length>0;
+const early=()=>!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))&&B.stoneWords().length>0;
 const available=w=>B.known().has(w);
 function preferred(words){
  const ready=w=>!B.group(w).missing.length;
@@ -23,12 +23,12 @@ function trioControl(){
 }
 function stoneTile(w,preferredWord){
  const missing=[...w].filter(c=>!eligible(c)).length;
- const name=missing?'あと '+missing+'体':B.group(w).missing.length?'なかま ✓':'手もち ✓';
+ const name=missing?'あと '+missing+'体':Q.needForms(w,true).length?'✨'+Q.needForms(w,true).join('・'):B.group(w).missing.length?'なかま ✓':'手もち ✓';
  return btn('see:'+w,w+'<small>'+name+'</small>',missing?'waiting':preferredWord===w?'bright':'found')
 }
 function tablet(){
  const list=B.stoneWords(),w=preferred(list);
- const hint=trioReady()?'「火」を えらぶと、花火も 火山も！':trioOwned()?'３体で ２つの わざが つかえるよ！':'わざを おすと、なかまの ばしょが わかるよ。';
+ const hint=Q.needForms('火山',true).length?'✨は べつの よみ。わざを おして みつけよう！':trioReady()?'「火」を えらぶと、花火も 火山も！':trioOwned()?'３体で ２つの わざが つかえるよ！':'わざを おすと、なかまの ばしょが わかるよ。';
  let html='<div class="kb-slate"><div class="kb-gold">✦　１ねんせいの ごほうび　✦</div>'+
     '<h2>ふたりわざの 石板</h2><div class="kb-pairs">'+list.slice(0,3).map(v=>stoneTile(v,w)).join('')+'</div>'+
     '<p>'+hint+'</p>'+meter()+'</div>';
@@ -37,7 +37,7 @@ function tablet(){
  show('石板を 手に入れた！',html)
 }
 B.presentTablet=next=>{
- if(bondTablet||jukugoFuseUnlocked||newGamePlus.cycle>0){next?.();return}
+ if(bondTablet||(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))||newGamePlus.cycle>0){next?.();return}
  bondTablet=true;bondGauge=Math.max(2,bondGauge);
  const saved=save();
  gift=true;place=false;queue=[];query='';page=tab=scroll=0;
@@ -55,7 +55,7 @@ function stoneLibrary(){
  if(!trioReady())html+=trioControl();
  for(const v of [w,...list.filter(k=>k!==w)]){
   const missing=[...v].filter(c=>!eligible(c));
-  const note=missing.length?'あと '+missing.length+'体':B.group(v).missing.length?'手もちに 入れる':'手もちに いるよ';
+  const note=missing.length?'あと '+missing.length+'体':Q.needForms(v,true).length?'✨'+Q.needForms(v,true).join('・'):B.group(v).missing.length?'手もちに 入れる':'手もちに いるよ';
   html+=line(v,v,note,missing.length===0)
  }
  html+='<p>ぼうけんを すすめると、わざが ふえるよ。</p>';
@@ -64,22 +64,22 @@ function stoneLibrary(){
 function labHint(w){
  const parts=w==='電光石火'?['電光','石火']:[w];
  const missing=parts.filter(k=>!jukugo.has(k));
- const needed=[...new Set(missing.join(''))].filter(c=>!shiny.has(IDX[c]));
+ const needed=[...new Set(missing.flatMap(k=>Q.needForms(k)))];
  return 'けんきゅうじょで「'+(missing.length?missing:parts).join('」「')+'」を あわせよう。'+
     (needed.length?'<br>たりない いろちがい<br>'+needed.map(c=>'「'+c+'」'+(CHAR_STAGE[c]+1)+'番　'+sumikaOf(IDX[c])).join('<br>'):'')
 }
 B.labGuide=()=>{
  let hint=document.getElementById('kbLabGuide');
- if(!B.stoneWords().length||yoji.has('電光石火')||(jukugoFuseUnlocked&&jukugo.has('電光')&&jukugo.has('石火'))){hint?.remove();return}
+ if(!B.stoneWords().length||yoji.has('電光石火')||((jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))&&jukugo.has('電光')&&jukugo.has('石火'))){hint?.remove();return}
  if(!hint){
   hint=document.createElement('button');hint.type='button';hint.id='kbLabGuide';
   document.getElementById('yojiCard').before(hint);
   hint.onclick=()=>{
-   if(!jukugoFuseUnlocked)return B.book();
+   if(!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady())))return B.book();
    place=false;queue=[];query='';tab=1;page=scroll=0;detail('電光石火')
   }
  }
- hint.textContent=jukugoFuseUnlocked?'✦ 電光と 石火を あわせよう　›':'✦ がったいは 研究中。石板のわざへ　›'
+ hint.textContent=(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))?'✦ 電光と 石火を あわせよう　›':'✦ がったいは 研究中。石板のわざへ　›'
 };
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function show(title,body){
@@ -97,7 +97,7 @@ function show(title,body){
  dialog.scrollTop=0;dialog.querySelector('button').focus({preventScroll:true})
 }
 function clue(w){
- if(!jukugoFuseUnlocked)return unlock;
+ if(!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady())))return unlock;
  if(w==='電光石火')return labHint(w);
  const r=rowOf(w);
  if(r){
@@ -105,7 +105,7 @@ function clue(w){
   if(r.area===4)return '４地区の はた　'+flags.size+' / 4';
   return T.labels[r.area]+'の はた'+(flags.has(r.area)?' ✓':'')+(r.min>3?' ＋ 村人 '+Math.min(n,r.min)+' / '+r.min+'人':'')
  }
- if(w.length===2)return 'いろちがいの「'+w[0]+'」と「'+w[1]+'」を けんきゅうじょで あわせよう。';
+ if(w.length===2)return labHint(w);
  if(yojiFuseDefOf(w)?.fuse)return '「'+w.slice(0,2)+'」と「'+w.slice(2)+'」を 見つけて、けんきゅうじょで あわせよう。';
  const zone=ZONE_FOR_YOJI[w];
  return zone?zone+'番　'+STAGE_DEFS[zone-1].name+'の ふたごに いどもう。':'ふたごの もんばんを さがそう。'
@@ -125,7 +125,7 @@ function library(){
  }
  let list=(tab===0?JUKUGO:tab===1?YOJIJUKUGO:[...open].map(B.word).filter(j=>!B.group(j.w).missing.length));
  const total=list.length,found=list.filter(a=>open.has(a.w)).length;
- s+='<div class="kb-hint">'+meter()+'<p>'+(!jukugoFuseUnlocked?unlock:tab===2?'手もちが そろった わざ。二字は 絆２、四字は 絆３。':'バトルで よめた わざは、ここで もう一度 見られるよ。')+'</p></div>';
+ s+='<div class="kb-hint">'+meter()+'<p>'+(!(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))?unlock:tab===2?'手もちが そろった わざ。二字は 絆２、四字は 絆３。':'バトルで よめた わざは、ここで もう一度 見られるよ。')+'</p></div>';
  s+='<input type="search" aria-label="字や よみで さがす" maxlength="18" placeholder="字や よみで さがす" value="'+safe(query)+'"><div id="kbRows"></div>';
  show('合体わざ　'+found+' / '+total,s);
  const search=dialog.querySelector('input');
@@ -137,7 +137,7 @@ function library(){
   if(!filtered.length)out+='<h3>'+(tab===2?'「二字」「四字」で なかまを そろえよう。':'ほかの 字で さがそう。')+'</h3>';
   for(const {w} of filtered.slice(page*12,page*12+12)){
    const ok=open.has(w),v=B.group(w);
-   const note=ok?(bondLearned.has(w)?'▶ もう一度':v.missing.length?'あと '+v.missing.length+'体':'平均 Lv'+v.level):rowOf(w)?'村の石板':'ヒント';
+   const note=ok?(bondLearned.has(w)?'▶ もう一度':v.needs.length?'✨'+v.needs.join('・'):v.missing.length?'あと '+v.missing.length+'体':'平均 Lv'+v.level):rowOf(w)?'村の石板':'ヒント';
    out+=line(w,ok?w:mask(w),note,ok)
   }
   dialog.querySelector('#kbRows').innerHTML=out
@@ -160,7 +160,7 @@ function stoneList(){
  show('伝説の石板　'+rows.length+' / 13',s)
 }
 function tiles(w,review=false){
- return '<div class="kb-tiles">'+[...w].map(c=>'<b class="'+(eligible(c)?'yes':'no')+'">'+c+'<small>'+(review?'':eligible(c)?'✓':'？')+'</small></b>').join('')+'</div>'
+ return '<div class="kb-tiles">'+[...w].map(c=>'<b class="'+(eligible(c)?'yes':'no')+'">'+c+'<small>'+(review?'':!eligible(c)?'？':Q.needForms(w,true).includes(c)?'✨':'✓')+'</small></b>').join('')+'</div>'
 }
 function back(){return btn('back',place?'石板の 一覧へ':'わざの 一覧へ','wide')}
 function detail(w,win=false){
@@ -187,6 +187,8 @@ function detail(w,win=false){
  if(missing.length){
   s+='<h3>あと '+missing.length+'字を なかまに しよう！</h3>';
   for(const c of missing)s+='<div class="kb-hint">「'+c+'」　'+(bodies.has(IDX[c])?(STAGE_DEFS[soulZone[IDX[c]]-1]?.name||sumikaOf(IDX[c]))+'で たましいを さがそう':(CHAR_STAGE[c]+1)+'番　'+sumikaOf(IDX[c]))+'</div>'
+ }else if(team.needs.length){
+  s+='<p>'+Q.needText(team.needs)+'</p>'+team.needs.map(c=>btn('form:'+c,'✨ '+c+'の べつの よみ','go')).join('');
  }else{
   const g=KizunaArt.TeamSkill.inspect(w,team.chars,c=>levelOf(IDX[c]));
   s+='<p>'+g.n+'体の平均 Lv'+g.level+'　'+(g.n<w.length?'同じ字は １体で いいよ。':'')+'</p>';
@@ -195,9 +197,9 @@ function detail(w,win=false){
   if(autoPick&&stone)s+='<p>ＡＵＴＯだと 手もちが かわることが あるよ。</p>'+btn('manual','じぶんで えらぶ（ＡＵＴＯを切る）','wide');
   if(place)s+=btn('practice','よみを れんしゅう ›','go')
  }
- if(stone&&jukugoFuseUnlocked&&!jukugo.has(w))s+='<div class="kb-hint">石板の わざは つかえるよ！<br>ずかんに のせるには、'+labHint(w)+'</div>';
- if(!place&&early()&&!missing.length)s+='<p>はじめての あいては まず１もん。ふたりの どちらかを えらんで「ふたりわざ」を おそう！</p>';
- if(!place&&jukugoFuseUnlocked)s+='<p>正解で きずな＋１。はじめての相手には まず ふつうの こうげき。１体に わざは１回だよ。</p>';
+ if(!team.needs.length&&stone&&(jukugoFuseUnlocked||(Q.scope()&&Q.labReady()))&&!jukugo.has(w))s+='<div class="kb-hint">石板の わざは つかえるよ！<br>ずかんに のせるには、'+labHint(w)+'</div>';
+ if(!place&&early()&&!missing.length&&!team.needs.length)s+='<p>はじめての あいては まず１もん。ふたりの どちらかを えらんで「ふたりわざ」を おそう！</p>';
+ if(!place&&!team.needs.length&&(jukugoFuseUnlocked||(Q.scope()&&Q.labReady())))s+=w.length===4&&!window.KanjimonGameI18n?.active?'<p>クイックバトルでは きずな３で さいしょから つかえるよ。よめたら ボスも 一撃必殺！</p>':'<p>正解で きずな＋１。はじめての相手には まず ふつうの こうげき。１体に わざは１回だよ。</p>';
  if(bondLearned.has(w))s+=btn('replay','▶　わざを もう一度 見る','go');
  if(rank===0&&JUKUGO_REVERSE_PAIR[w]&&(!early()||available(JUKUGO_REVERSE_PAIR[w])))s+='<p>「'+w+'」と「'+JUKUGO_REVERSE_PAIR[w]+'」を バトルで よむと レアに！</p>';
  if(!place&&r&&!rows.includes(r))s+='<p>村の石板　'+clue(w)+'</p>';
@@ -209,7 +211,8 @@ function equip(trio=false){
  const arr=[...new Set([...chars].map(c=>IDX[c]).concat(party))].slice(0,4);
  if(!arr.every(i=>eligible(K[i].c)))return;
  const old=party;party=arr;
- if(!save()){party=old;show('保存できませんでした',back());return}
+ const undo=Q.equipReadings(trio?'花火':focus);
+ if(!save()){undo();party=old;show('保存できませんでした',back());return}
  if(trio){snd('get');gift?tablet():stoneLibrary();return}
  detail(focus)
 }
@@ -254,6 +257,9 @@ function act(name,arg){
    if(autoPick){autoPick=false;if(!save())autoPick=true;else updateTitle()}
    detail(focus);break;
   case 'trio':equip(true);break;
+  case 'form':
+   if(Q.needForms(focus,true).includes(arg)&&Q.owned(IDX[arg]))Q.studyForm(IDX[arg],()=>detail(focus));
+   break;
   case 'equip':equip();break;
   case 'retry':if(bondReview.has(arg))quiz(arg);break;
   case 'read':check(arg);break;
