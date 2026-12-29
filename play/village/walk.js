@@ -102,7 +102,7 @@ window.kanjiWalk=function(root,opts){
    else focus(x,z+.85,0,1,animate)
  }
  function overview(){focus(0,0,0,.46)}
- el('#kmLook').onclick=()=>{if(show){const [x,z]=venues[show]||[0,3.1];focus(x,z)}else if(mission())target();else if(scale>.62)overview();else focus(0,1)};
+ el('#kmLook').onclick=()=>{if(show){const [x,z]=venues[show]||[0,3.1];focus(x,z,showAngle())}else if(mission())target();else if(scale>.62)overview();else focus(0,1)};
  const lens=el('.kmLens').children;
  lens[0].onclick=()=>focus(center.x,center.z,heading,Math.min(1.85,scale*1.35));
  lens[1].onclick=()=>focus(center.x,center.z,heading,Math.max(.4,scale/1.35));
@@ -155,10 +155,10 @@ window.kanjiWalk=function(root,opts){
    }
  }
  const venues={
-   一本:[-3.35,3.65,'さくらの 下で おはなみ'],一年:[0,1.6,'学校で おいわい'],森林:[-9,-2,'森で かくれんぼ'],
+   一本:[-3.35,3.65,'さくらの 下で おはなみ'],一年:[0,1.6,'学校で おいわい'],森林:[-8.35,-1.55,'森で かくれんぼ'],
    花火:[0,3.5,'夜の 花火大会！'],火花:[3,4.55,'たき火を かこんで おどろう'],
-   水田:[-6,7.32,'いねと ホタル！'],火山:[11.5,-4.7,'山が ふんかしたよ！'],
-   水車:[6.8,-.48,'水しぶきを あびよう'],水力:[6.8,-.48,'しぶきが きらきら！'],電車:[0,-10.4,'電車に あわせて かけっこ']
+   水田:[-6,7.32,'いねと ホタル！'],火山:[10.18,-5.58,'山が ふんかしたよ！'],
+   水車:[6.8,-.48,'水しぶきを あびよう'],水力:[6.8,-.48,'しぶきが きらきら！'],電車:[0,-10.66,'電車に あわせて かけっこ']
  };
  let show='',duo=[],showTime=0;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,12 +166,13 @@ window.kanjiWalk=function(root,opts){
    for(const m of duo)free(m);
    duo=[];show='';fill.intensity=.68;sky.color.set(0xfffaff);sun.intensity=2.46;sky.intensity=1.55;scene.fog.color.set(0xc5e9f5);scene.background.set(0x8fdaff)
  }
+ function showAngle(){return show==='火山'?-1.06:show==='森林'?.48:0}
  function perform(r,fresh=false){
    reset('found');el('#kmLook').textContent='ふたりへ';show=r.w;showTime=time;
    const [x,z,label]=venues[show]||[0,3.1,'学校の はなだんに 花が さいたよ'];
    const night=['花火','火花','水田'].includes(show);
    if(night){fill.intensity=.08;sky.color.set(0x8597ff);sun.intensity=show==='水田'?.86:.18;sky.intensity=.64;scene.background.set(0x202250);scene.fog.color.set(0x42407a)}
-   focus(x,z-(show==='水田'?1:0),0,show==='花火'?.91:1.13,!reduce);
+   focus(x,z-(show==='水田'?1:0),showAngle(),show==='花火'?.91:1.13,!reduce);
    duo=[...show].map(c=>{const m=actors.mon(c);scene.add(m);return m});
    hint((fresh?'★ ':'')+show+'（'+r.y+'）　'+label,r.mean);
    if(fresh)burst({x:canvas.clientWidth/2,y:canvas.clientHeight*.55});
@@ -197,14 +198,15 @@ window.kanjiWalk=function(root,opts){
    const [x,z]=venues[show]||[0,3.1],t=reduce?.3:time-showTime;
    duo.forEach((m,i)=>{
      const s=i?1:-1,a=t*3+i*Math.PI;
-     let dx=s*.82,dz=1.17,jump=0,lean=.17*Math.sin(a);
+     let dx=s*.82,dz=show==='火山'?.44:1.17,jump=0,lean=.17*Math.sin(a);
      if(show==='花火'||show==='火山')jump=1.42*Math.pow(Math.max(0,Math.sin(a)),2);
-     else if(show==='火花'||show==='森林'){dx=s*(1.41+.36*Math.sin(a));dz=.1+.65*Math.cos(a);jump=.23*Math.abs(Math.sin(2*a))}
+     else if(show==='火花'||show==='森林'){dx=s*(1.13+.18*Math.sin(a));dz=.1+.65*Math.cos(a);jump=.23*Math.abs(Math.sin(2*a))}
      else if(show==='水田'){dx+=.55*Math.sin(t*2);dz+=.32*Math.cos(a);jump=.88*(1+Math.cos(a))*.5}
      else if(show==='水車'||show==='水力'){dx=1.01*Math.cos(a);jump=1+Math.sin(a)}
-     else if(show==='電車'){dx+=1.6*Math.sin(t*2);lean=-.31*Math.cos(t*2);jump=.34*Math.abs(Math.sin(a*2))}
+     else if(show==='電車'){dx+=.94*Math.sin(t*2);lean=-.31*Math.cos(t*2);jump=.34*Math.abs(Math.sin(a*2))}
      else{dx+=.38*Math.sin(a);jump=.55*Math.abs(Math.sin(a))}
-     m.position.set(x+dx,0,z+dz);m.userData.tick(t,true);
+     const yaw=showAngle(),cs=Math.cos(yaw),sn=Math.sin(yaw);
+     m.position.set(x+dx*cs+dz*sn,0,z+dz*cs-dx*sn);m.userData.tick(t,true);
      const face=m.children[0];face.position.y+=jump;face.material.rotation=lean;face.scale.setScalar(1.45)
    })
  }
@@ -412,7 +414,7 @@ window.kanjiWalk=function(root,opts){
      center.lerpVectors(tween.from,tween.to,u);scale=tween.old+(tween.zoom-tween.old)*u;heading=tween.angle+tween.turn*u;
      if(f===1)tween=null
    }
-   camera();world.tick(time);
+   camera();world.tick(time,show==='電車'?time-showTime:null,show);land.userData.sign.visible=show!=='電車';
 
    if(show)dance();
    cast.forEach(({m,c},i)=>{

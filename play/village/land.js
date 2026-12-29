@@ -514,7 +514,7 @@ window.kanjiLand = function(THREE, scene, chars='',plantings=[],words=[]) {
     g.setAttribute('position',pos);g.setAttribute('color',new W.Float32BufferAttribute(rgb,3));
     const mat=new W.PointsMaterial({map:lightTexture(),size:.39,vertexColors:true,transparent:true,depthWrite:false});
     const pts=new W.Points(g,mat);pts.name=name;pts.frustumCulled=false;pts.position.set(x,y,z);scene.add(pts);
-    lights.push(t=>{animate(t,pos,mat);pos.needsUpdate=true})
+    lights.push((t,show)=>{pts.visible=!show||name!=='夜空の大花火'||show==='花火';animate(t,pos,mat);pos.needsUpdate=true})
   }
   if(known('花火'))for(let j=0;j<3;j++){
     display('夜空の大花火',114,[-1.48,1.45,0][j],j===2?3.86:3.12,2.6,[0xfff6ae,[0xff5f99,0x46faff,0xffab34][j],0xffffff],(t,p,m)=>{
@@ -539,9 +539,11 @@ window.kanjiLand = function(THREE, scene, chars='',plantings=[],words=[]) {
   if(known('水田'))drift('ほたる',-6,.69,6.4,2.35,1.03,[0xffff73,0xffefac]);
   if(known('水車')||known('水力'))drift('しぶき',7,.2,-1.6,.98,1.55,[0x8ffaff,0xffffff]);
   if(known('一本')||known('森林'))drift('花ふぶき',known('一本')?-3.35:-10,.31,known('一本')?2.15:-3,2.05,2.74,[0xffacc5,0xfff0f3]);
-  function tick(t){
-    for(const f of lights)f(t);
+  function tick(t,express=null,show=""){
+    campus.visible=express===null;
+    for(const f of lights)f(t,show);
     sparks.forEach((m,i)=>{
+      m.visible=!show;
       const u=(t*.53+i/3)%1;
       m.position.set(2+i*1.8,3.2+u*.5,-2);
       m.scale.setScalar((1-(1-u)**4)*1.22);
@@ -551,7 +553,7 @@ window.kanjiLand = function(THREE, scene, chars='',plantings=[],words=[]) {
     notes.forEach((m,i)=>m.position.set(1+.55*i,1.8+sin(t*3+i)*.5,0));
     if(flow)flow.position.z=t*1.4%4;
     if(wheel)wheel.rotation.z=t*1.27;
-    if(ride)ride.position.x=15*sin((t-(ride.userData.t??=t)-1.8)*(train ? .37 : .21));
+    if(ride)ride.position.x=express!==null?4.5*sin(express*1.56-1.7):15*sin((t-(ride.userData.t??=t)-1.8)*(train ? .37 : .21));
   }
   function cutaway(p,eye){
     function cover(obj,x,z,w,d,h){
