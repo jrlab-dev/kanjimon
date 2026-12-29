@@ -275,7 +275,8 @@
     if('人友家'.includes(c))return '村の 道を おさんぽ するよ！';
     return '';
   }
-  function initialize(){
+  function initWords(){
+    if(byChar.size)return;
     const {jobs,target,items}=window.MuraWords;
     const letters=target.join('');
     const examples=new Map(letters.split('').map((c,i)=>{
@@ -289,6 +290,9 @@
       byChar.set(c,{g,job,team:chars,grade:target.findIndex(s=>s.includes(c))+1,...examples.get(c)});
     }
     STAGE_DEFS.forEach((s,z)=>s.indices.forEach(i=>zones.set(K[i].c,z+1)));
+  }
+  function initialize(){
+    initWords();
     dlg=document.createElement('dialog');
     dlg.id='muraTown';
     dlg.setAttribute('aria-label','かんじの村');
@@ -305,10 +309,7 @@
     dlg.addEventListener('keydown',e=>e.stopPropagation());
     dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   }
-  function open(view){
-    if(fieldZone!==MURA_ZONE||!muraUnlocked())return;
-    if(!dlg)initialize();
-    if(dlg.open)return;
+  function readVillage(){
     people=new Set([...(typeof village.joined==='string'?village.joined:'')].filter(c=>byChar.has(c)));
     const used=new Set();
     plots=sites.map((_,i)=>{
@@ -317,7 +318,14 @@
       used.add(g);return g;
     });
     for(const g of movable)if(residents(g).length&&!used.has(g))plots[plots.indexOf(null)]=g;
-    area=0;garden=0;season=seasons.includes(village.season)&&has(village.season)?village.season:'';
+    season=seasons.includes(village.season)&&has(village.season)?village.season:'';
+  }
+  function open(view){
+    if(fieldZone!==MURA_ZONE||!muraUnlocked())return;
+    if(!dlg)initialize();
+    if(dlg.open)return;
+    readVillage();
+    area=0;garden=0;
     dlg.querySelector('.mv-areas').replaceChildren();
     group='';mode='ready';grade=0;active=moving='';spot=-1;dark=false;weather='';
     pending=snack=order=tab=lastSnack='';returnList=null;missed=[];
@@ -339,6 +347,7 @@
     village={...prev,...award,joined:[...next].join(''),plots:layout,season,power:energy,shown:[...visible]};
     if(save()){people=next;plots=layout;return true;}
     village=prev;
+    if(!dlg?.open)return false;
     moving='';spot=-1;draw();
     page('<p role="alert">きろくが できなかったよ。むらは もとどおりだよ。</p>'+btn('home','むらに もどる'));
     return false;
@@ -595,7 +604,7 @@
       ['車',has('水')?'水車を 回そう':has('力')?'トロッコを 走らせよう':'車を つくろう'],
       ['力',has('車')&&!train()?'トロッコを 走らせよう':'みんなを 手つだおう'],
       ['林','公園に 林を つくろう'],['森','公園に 森を つくろう'],['音','音楽会を ひらこう'],
-      ['駅','駅を なおそう'],['電','電気を とどけよう'],['橋','川に 橋を かけよう'],
+      ['山','山を つくろう'],['駅','駅を なおそう'],['電','電気を とどけよう'],['橋','川に 橋を かけよう'],
       ['速','スピードを 上げよう'],['客','お客さんを よぼう'],['夜','夜の村を 見よう'],
       ['楽','お祭りを ひらこう'],['光','道を てらそう'],['優','みんなを 助けよう']
     ];
@@ -682,8 +691,7 @@
     }else ask(head,back);
     draw();
   }
-  function ask(head,back){
-    const r=byChar.get(active);
+  function readingOptions(r){
     const options=[r.y];
     const candidates=r.grade===1?[...byChar.values()].filter(w=>w.grade===1).map(w=>w.y):pool;
     const choices=candidates.filter(s=>s.length<=6&&s[0]!==r.y[0]&&Math.abs(s.length-r.y.length)<=2);
@@ -693,6 +701,10 @@
     }
     const n=Math.floor(Math.random()*options.length);
     options[0]=options[n]; options[n]=r.y;
+    return options;
+  }
+  function ask(head,back){
+    const r=byChar.get(active),options=readingOptions(r);
     page(head+`<p class="mv-word">${r.w} <small>なんて よむ？</small></p>
       <div class="mv-answers">${options.map(y=>btn('answer:'+y,y)).join('')}</div>
       <p role="status"></p><div class="mv-row">${back}${has('優')?btn('help','「優」に きく','on'):''}</div>`);
@@ -847,5 +859,110 @@
       case 'cancel':list();draw();break;
     }
   }
-  window.MuraTown={open,progress:tabletProgress,owned,visit(i){if(i>=0&&i<4)showArea(i)}};
+  // 戦闘後の一問。村の配置・かざり・力・例語は通常の村と共有する。
+  function quickReady(){
+    if(dlg?.open||!window.MuraWords||!(muraUnlocked()||(typeof Q!=='undefined'&&Q.limit()>8)))return false;
+    initWords();
+    readVillage();
+    return true;
+  }
+  function quickRequest({c,label}){
+    if(c==='一')return '「□年」を いちねん に しよう';
+    const asks={
+      木:'こうえんに 木を うえよう',田:'田んぼを つくろう',
+      花:'はなだんを つくろう',水:has('車')?'川の わを まわそう':'水を ひこう',
+      車:has('水')?'川の わを まわそう':has('力')?'トロッコを はしらせよう':'車を つくろう',
+      力:has('車')&&!train()?'トロッコを はしらせよう':'みんなを てつだおう',
+      林:'木を ふやそう',森:'ことりを よぼう',音:'おんがくかいを ひらこう',
+      山:'山を つくろう',駅:'えきを なおそう',電:'でんきを とどけよう',橋:'はしを かけよう'
+    };
+    if('駅電車'.includes(c)&&[...'駅電車'].every(x=>x===c||has(x)))return '「'+c+'」で せんろを つなごう';
+    return asks[c]?'「'+c+'」で '+asks[c]:label;
+  }
+  function quickResult(c){
+    const completes=s=>s.includes(c)&&[...s].every(x=>x===c||has(x));
+    if(completes('花火'))return 'おまつりの はなびが あがったよ！';
+    if(completes('駅電車'))return 'でんしゃが はしりだしたよ！';
+    if(completes('水車'))return 'すいしゃが まわりだしたよ！';
+    if(completes('車力')&&!train())return 'トロッコが うごいたよ！';
+    const changes={
+      一:'がっこうに こえが もどったよ！',木:'こうえんに 木が そだったよ！',田:'田んぼが できたよ！',
+      花:'はなだんに 花が さいたよ！',水:'水が ながれはじめたよ！',車:'車が できたよ！',
+      林:'木が ふえて 林に なったよ！',森:'森に ことりが きたよ！',音:'おんがくかいが はじまったよ！',
+      山:'山が そびえたよ！',駅:'えきが できたよ！',電:'でんきが とどいたよ！',橋:'はしが かかったよ！'
+    };
+    return changes[c]||'「'+c+'」が むらの なかまに なったよ！';
+  }
+  const quick={
+    chars(){
+      return typeof village.joined==='string'?village.joined:'';
+    },
+    next(){
+      if(!quickReady())return null;
+      const task=has('花')&&owned('火')&&!has('火')&&people.size>=10?{c:'火',label:'「火」で よぞらを かざろう'}:suggest();
+      if(!task)return null;
+      const snack=!power();
+      const char=snack?[...people][Math.floor(Math.random()*people.size)]:task.c;
+      const r={...byChar.get(char)};
+      // 完成するものの名前を読む。戦闘用の技や読みの解放条件は変更しない。
+      const pair=!snack&&['電車','水車','花火'].find(w=>w.includes(char)&&[...w].every(x=>x===char||has(x)));
+      if(pair)Object.assign(r,JUKUGO[JUKUGO_BY_KEY[pair]]);
+      return {char,word:r.w,reading:r.y,choices:readingOptions(r),snack,
+        request:snack?'りんごで むらを げんきにしよう！':quickRequest(task),
+        result:snack?'りんごで むらの ちから ＋'+appleGain+'！':quickResult(char)};
+    },
+    helpers(c){
+      return [c,...[...byChar.keys()].filter(x=>x!==c&&owned(x)).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    },
+    garden(){
+      return Array.isArray(village.garden3D)?village.garden3D.filter(a=>Array.isArray(a)&&['木','花'].includes(a[0])&&a.length===3&&a.slice(1).every(n=>Number.isFinite(n)&&Math.abs(n)<17)).slice(0,40):[]
+    },
+    plant(a){
+      if(!quickReady())return false;
+      const garden3D=this.garden();
+      if(!a)garden3D.pop();
+      else{
+        const [c,x,z]=a;
+        if(!has(c)||!['木','花'].includes(c)||garden3D.length>=40||![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<17)||garden3D.some(([,u,v])=>Math.hypot(x-u,z-v)<.75))return false;
+        garden3D.push(a);
+      }
+      return store(people,plots,power(),shown(),{garden3D})
+    },
+    // The village album is independent of combat skills and their readings.
+    album(){return Array.isArray(village.walkWords)?village.walkWords:[]},
+    puzzles(){
+      const seen=new Set(),list=[];
+      for(const r of JUKUGO){
+        const {w,y}=r;
+        if(w.length!==2||w[0]===w[1]||seen.has(w)||!y)continue;
+        if(![...w].some(has)||![...w].every(c=>has(c)||owned(c)))continue;
+        seen.add(w);list.push(r)
+      }
+      return list
+    },
+    discover(w){
+      if(!quickReady()||!this.puzzles().some(r=>r.w===w))return false;
+      return this.album().includes(w)||store(people,plots,power(),shown(),{walkWords:[...this.album(),w]})
+    },
+    homes(){return village.walkHomes||{}},
+    move(c,x,z){
+      if(!quickReady()||!has(c)||![x,z].every(v=>Number.isFinite(v)&&Math.abs(v)<=17))return false;
+      return store(people,plots,power(),shown(),{walkHomes:{...this.homes(),[c]:[x,z]}});
+    },
+    join(c,snack=false){
+      if(!quickReady()||!byChar.has(c))return false;
+      if(snack)return has(c)&&!power()&&store(people,plots,appleGain);
+      if(!owned(c)||has(c)||!power())return false;
+      const {g}=byChar.get(c), layout=plots.slice();
+      if(g!=='rail'&&!layout.includes(g))layout[layout.indexOf(null)]=g;
+      const accepted=muraAccepted,oldSeason=season;
+      muraAccepted=true;
+      if(seasons.includes(c))season=c;
+      if(store(new Set([...people,c]),layout,power()-1))return true;
+      muraAccepted=accepted;
+      season=oldSeason;
+      return false;
+    }
+  };
+  window.MuraTown={open,quick,progress:tabletProgress,owned,visit(i){if(i>=0&&i<4)showArea(i)}};
 })();

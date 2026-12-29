@@ -4113,7 +4113,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <script src="bond/book.js?v=20261227-quick"></script>
 <link rel="stylesheet" href="village/town.css?v=20261221-bond">
 <script src="village/words.js?v=20261221-bond" defer></script>
-<script src="village/town.js?v=20261221-bond" defer></script>
+<script src="village/town.js?v=20261229-village" defer></script>
 <style>#qPanel{border:0;border-radius:25px;color:#394561;background:#fff8e6;margin:auto;width:min(94vw,430px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 50px #10203670;text-align:center;padding:16px;font-family:inherit;touch-action:pan-y}
 #qPanel[open]{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 #qPanel::backdrop{background:#142842ad}
@@ -4167,10 +4167,93 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 .qpic strong{font-size:clamp(21px,6.8vw,30px);padding:2px 6px;left:6px;top:6px}
 .qpic .qseal{font-size:13px;right:5px;bottom:6px;padding:2px 6px}
 .qpic svg text{font-weight:700}
+.qvs{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;pointer-events:none;width:100%;height:var(--qvs-height,165px);border-radius:14px;background:radial-gradient(circle at 82% 13%,#fffadb 0 4%,#fff7ac80 4.5%,transparent 14%),linear-gradient(#5ecbff,#ebfff3 42%,#bce96a 43%,#83cb51 100%)}
+.qvs .qvs-bg{position:absolute;inset:0;width:100%;height:100%}
+.qvs img.qvs-img{position:absolute;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 1px #245e513f);transform-origin:50% 95%}
+.qvs .qvs-dormant img{filter:grayscale(.96) sepia(.26) brightness(.83)}
+.qvs .qvs-new{animation:qvs-arrive .65s ease-out}
+.qvs .qvs-birds{position:absolute;top:6%;left:12%;width:14%;animation:qvs-sway 3s ease-in-out infinite alternate}
+.qvs .qvs-notes{position:absolute;left:57%;top:4%;font:bold 5.5cqw serif;transform:rotate(13deg);color:#ad3078;text-shadow:0 1px 3px white;animation:qvs-sway 1s ease-in-out infinite alternate}
+.qvs .qvs-wheel{position:absolute;bottom:24%;left:75%;width:min(12cqw,49px);aspect-ratio:1;border-radius:50%;box-sizing:border-box;background:repeating-conic-gradient(#884720 0deg 9deg,transparent 9deg 45deg);border:1.25cqw solid #ad602a;outline:.55cqw solid #543421;box-shadow:inset 0 0 0 .5cqw #ffd581;animation:qvs-turn 8s linear infinite}
+.qvs .qvs-wheel i{position:absolute;inset:34%;background:#ffd763;border:.7cqw solid #81391f;border-radius:50%}
+.qvs .qvs-track{position:absolute;bottom:10%;width:100%;height:6%;background:linear-gradient(transparent 15%,#334856 16% 34%,transparent 36% 64%,#334856 66% 84%,transparent 86%),repeating-linear-gradient(90deg,#b87739 0 4px,#ded2af 4px 10px)}
+.qvs .qvs-ride{bottom:15%;animation-delay:-2s}
+.qvs .qvs-flash{position:absolute;top:38%;left:47%;font:900 10cqw serif;color:#ffffcc;text-shadow:0 0 8px #ff8600,-25cqw 6cqw white,31cqw -5cqw white,10cqw 12cqw white;opacity:0;animation:qvs-glow 1.4s ease-out}
+@keyframes qvs-arrive{0%{transform:scale(.4)}60%{transform:scale(1.06)}}
+@keyframes qvs-sway{to{translate:4px -6px}}
+@keyframes qvs-turn{to{transform:rotate(360deg)}}
+@keyframes qvs-glow{0%{transform:scale(.5)}35%{opacity:1}100%{transform:translateY(-40%) scale(1.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){.qvs *{animation:none!important}}
+
+#qPanel .qvMail{display:flex;align-items:center;gap:10px;text-align:left;background:#fff3d1;border:2px solid #e7b369;color:#874323;border-radius:16px;box-shadow:0 3px #dfab65;padding:5px 12px;font-size:17px}
+.qvMail img{width:44px;height:46px;object-fit:contain}
+.qvMail small{display:block;color:#714e31;font-size:14px}
+.qvMail b{margin-left:auto;font-size:28px}
+.qvWord{font-size:clamp(26px,8vw,36px);color:#7c451c;line-height:1.3}
+#qVillageChoices{display:grid;gap:8px}
+#qPanel #qVillageChoices button{color:#195e59;font-size:20px;background:white;border:2px solid #67b9a8;box-shadow:0 2px #358c7e;overflow-wrap:anywhere}
+#qVillageChoices button:disabled{opacity:.4}
+.qvCount,.qvFestival{color:#006653;background:#d7f4dd;padding:7px;border-radius:16px;font-weight:900}
+.qvFestival .qvArt{margin-top:5px;--qvs-height:120px}
+.qvArt{overflow:hidden;border-radius:16px;width:100%;isolation:isolate;position:relative}
+.qwait .qvArt{width:min(76vw,380px);margin:12px auto}
+@media(max-height:690px){.qvArt{--qvs-height:115px}#qPanel:has(.qvArt){padding:10px;gap:7px}#qPanel #qVillageChoices button{padding:6px}}
+.qvMail small{word-break:keep-all;overflow-wrap:anywhere}
+.qvFire{position:absolute;inset:0;background:linear-gradient(#2b247ea6,transparent 63%);mix-blend-mode:normal}
+.qvFire span{position:absolute;top:15%;left:22%;width:16%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(currentColor 0 7deg,transparent 8deg 24deg);color:#ffe355;mask:radial-gradient(transparent 18%,black 20% 35%,transparent 36% 48%,black 50%);animation:qvBoom 2.6s ease-out infinite}
+.qvFire span+span{left:69%;top:2%;animation-delay:-1.3s;color:#ffb7db}
+.qvFire span:last-child{left:53%;width:11%;top:6%;animation-delay:-.5s;color:white}
+@keyframes qvBoom{0%{opacity:0;transform:scale(.1)}20%,45%{opacity:1}80%,100%{opacity:0;transform:scale(1.1) translateY(3px)}}
+
+#qPanel .qvCount{display:flex;justify-content:space-evenly;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px}
+.qvCount span{white-space:nowrap}
+
+#kmWalk{padding:0;margin:auto;width:100%;height:100%;max-width:100%;max-height:100%;border:0;background:#97d8ff;color:#183f47;overscroll-behavior:none;overflow:hidden;touch-action:none;font:900 clamp(15px,4vw,18px)/1.35 system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+#kmWalk::backdrop{background:#132834}
+#kmWalk>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#kmWalk button{color:inherit;border:0;font:inherit;border-radius:20px;cursor:pointer;background:#fffdf0;box-shadow:0 3px 0 #0003;min-height:44px;padding:7px 14px;touch-action:manipulation}
+#kmWalk button:active{scale:.97}
+#kmWalk .kmBar{display:flex;align-items:center;justify-content:space-between;position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;gap:6px}
+#kmWalk .kmCount{background:#16424bd9;color:white;border-radius:22px;padding:8px 12px;font-size:.88em}
+#kmWalk .kmNote{position:absolute;left:50%;translate:-50% 0;width:min(94%,440px);top:calc(65px + env(safe-area-inset-top));background:#fffdf1f5;border-radius:18px;padding:9px;box-shadow:0 3px 9px #153f4330;pointer-events:none}
+#kmWalk small{display:block;font-size:.84em}
+#kmWalk .kmDock{position:absolute;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));width:min(96%,440px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+#kmWalk .kmGo{background:linear-gradient(#ff914b,#e54a27);color:white;box-shadow:0 4px 0 #ad351b;padding:10px 15px}
+#kmWalk .kmTeal{background:#08766c;box-shadow:0 4px 0 #004e4b;color:white}
+#kmWalk #kmBeacon{position:absolute;translate:-50% -105%;color:#673504;background:#fff4ac;border:3px solid white;box-shadow:0 3px 0 #ce8f26;font-size:.94em;white-space:nowrap}
+#kmWalk #kmBeacon:after{content:'';position:absolute;left:calc(50% - 10px);bottom:-13px;border:10px solid transparent;border-top-color:#fff4ac;border-bottom:0}
+#kmWalk [hidden]{display:none!important}
+#kmWalk .kmLens{position:absolute;right:10px;top:45%;display:grid;gap:6px}
+#kmWalk .kmLens button{width:44px;border-radius:50%;font-size:21px;background:#fffef2ec;padding:0}
+#kmWalk .kmTray{display:flex;gap:9px;justify-content:center;align-items:center;background:#123f4be6;border:2px solid #fff7;border-radius:24px;padding:8px 12px 11px;box-shadow:0 6px 18px #19382c36}
+#kmWalk .kmTray button{padding:0;border-radius:16px;width:clamp(50px,17vw,74px);aspect-ratio:1;touch-action:none}
+#kmWalk .kmTray button[data-c]{background:linear-gradient(#fffef2,#ffedc0);box-shadow:0 3px 0 #cb9350}
+#kmWalk .kmTray canvas{display:block;width:94%;height:94%;margin:auto;pointer-events:none}
+#kmWalk .kmTray button[aria-pressed=true]{outline:4px solid #ffb51b;translate:0 -6px}
+#kmWalk .kmGhost{position:absolute;width:74px;height:74px;translate:-50% -90%;pointer-events:none;filter:drop-shadow(0 6px 3px #172c4966);z-index:8}
+#kmWalk .kmGhost canvas{width:100%;height:100%}
+#kmWalk .kmGhost.hit{filter:drop-shadow(0 0 8px #ffe30c);scale:1.15}
+#kmWalk .kmBreak{flex-basis:100%;height:0}
+#kmWalk #kmBeacon{animation:kmFloat 1.3s ease-in-out infinite alternate}
+#kmWalk #kmBeacon.hit{background:#fff;color:#07715c;animation:none}
+#kmWalk .kmDock{pointer-events:none}
+#kmWalk .kmDock>*{pointer-events:auto}
+#kmWalk .kmDock .kmBreak{pointer-events:none}
+#kmWalk .kmNote{border:2px solid #fff;box-shadow:0 3px 0 #714c2422,0 6px 18px #14364920}
+#kmWalk small{color:#276859}
+@keyframes kmFloat{to{box-shadow:0 0 0 6px #ffdf5999,0 0 25px 9px #ffe533b8}}
+@media(max-height:570px){#kmWalk .kmNote{top:57px;font-size:14px;padding:4px}#kmWalk .kmDock{gap:5px;bottom:8px}#kmWalk .kmTray{padding:5px 8px 7px}#kmWalk .kmTray button{max-width:51px}}
+@media(prefers-reduced-motion:reduce){#kmWalk #kmBeacon{animation:none}}
+#kmWalk .kmTray button:not([data-c]){width:38px;min-height:46px;font-size:28px;line-height:1}
+#kmWalk .kmTray{max-width:96%;gap:clamp(5px,1.7vw,9px);padding-inline:9px}
+#kmWalk .kmTray button[data-c]{width:min(17vw,74px)}
+#kmWalk .kmDock button{touch-action:manipulation}
+#kmWalk .kmDock button[data-c]{touch-action:none}
+
 #imageLoading.qwait{background-size:cover!important;background-position:center!important;opacity:0}
 #imageLoading.qwait.show{opacity:1}
 .qwait>div{background:#10283fc9;border-radius:24px;padding:22px}
-.qwait i{display:block;margin:auto;width:82px;height:82px;background-size:300% 200%;opacity:0;animation:qwalk .6s steps(3) 1s infinite}
+.qwait>div>i{display:block;margin:auto;width:82px;height:82px;background-size:300% 200%;opacity:0;animation:qwalk .6s steps(3) 1s infinite}
 @keyframes qwalk{from{opacity:1;background-position:0 0}to{opacity:1;background-position:150% 0}}
 #qPanel .qglyph{position:relative;display:inline-block;margin:14px auto;font-size:78px;line-height:1.25;font-weight:900;text-shadow:0 2px 0 white}
 #qPanel .qanswers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -12810,6 +12893,44 @@ function fieldSelfTest(){
    セーブ（localStorage・第1弾セーブと互換）
 ================================ */
 const quickJa=!window.KanjimonGameI18n?.active;
+// クイック用の村の遠景。村の記録の読み取り・変更は呼び出し側で行う。
+window.qVillageScene = function(chars, fresh=''){
+  const has=c=>chars.includes(c);
+  const all=s=>[...s].every(has);
+  const train=all('電車駅'), cart=!train&&all('車力'), school=has('一');
+  const art=(name,x,y,w,h,trigger='')=>
+    `<img draggable="false" alt="" src="images/${name.startsWith('parts/')?name:'buildings/town-'+name}.webp" style="left:${x}%;bottom:${y}%;width:${w}%;height:${h}%" class="qvs-img${fresh&&trigger.includes(fresh)?' qvs-new':''}">`;
+  let html=`<div class="qvs" role="img" aria-label="かんじの村${school?'。学校が もどったよ':''}${all('水車')?'。まわる 水車':''}${train?'。電車が しゅっぱつ':cart?'。はしる トロッコ':''}">
+  <svg class="qvs-bg" viewBox="0 0 360 165" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#fff" opacity=".88"><path d="M-6 25Q0 16 14 17C15 -2 44 2 46 17Q66 12 73 25Z"/><path d="M180 34Q186 20 206 24C212 5 234 15 235 23Q259 18 262 34Z"/></g>
+    <path fill="#72b9ba" d="M0 74V41Q45 19 87 53L127 28Q139 20 153 32L212 62Q250 30 281 50Q327 13 360 32V74Z"/>
+    <path fill="#72c284" d="M0 83V40Q43 42 67 58Q146 30 232 67Q297 30 360 52V83Z"/>
+    <path fill="#9bd766" d="M0 80V59Q56 70 129 61T245 63Q290 53 360 61V81Z"/>
+    <path fill="#ffe6a0" stroke="#e8bb69" stroke-width="2" d="M172 84L190 84Q173 100 212 114T180 169H112Q217 129 181 117T172 84"/>
+    <path fill="none" stroke="#fff2be" stroke-width="4" d="M5 91H57M12 85H49M292 82H359M290 88H360"/>
+    <path fill="none" stroke="#fff2be" stroke-width="8" stroke-dasharray="4 9" d="M6 89H57M294 86H360"/>
+    <path fill="none" stroke="#478443" opacity=".48" stroke-width="2" d="M9 107l4 4 4-6m77 15l4 4 5-6m-48 -34l4 4 5-6m163 15l4 4 4-6m90 21l4 4 5-6m-193 9l4 4 5-6m-63 40l4 4 5-6m230 1l4 4 5-6"/>
+  ${has('水')?`<path fill="#62d4fc" stroke="#42bcb8" stroke-width="3" d="M293 62Q250 87 292 98T252 167H309Q374 114 317 98T301 62"/><path stroke="#d3f8ff" stroke-width="2" d="M306 111h12m-32-23h9m-3 66h15m-13-50h5"/>`:''}
+  ${has('花')?Array.from({length:11},(_,i)=>`<circle cx="${(i*77)%358+3}" cy="${149+i*17%14}" r="3.6" fill="${['#ff8896','#ffdf4c','#fff'][i%3]}"/>`).join(''):''}
+  </svg>`;
+  if(has('田'))html+=art('house3',56,36,22,44,'田');
+  if(has('木'))html+=art('parts/配置用_広葉樹',3,45,16,37,'木');
+  if(has('林'))html+=art('parts/配置用_広葉樹',17,47,13,32,'林');
+  if(has('森'))html+=art('parts/配置用_広葉樹',8,39,19,41,'森')+'<svg class="qvs-birds" viewBox="0 0 54 20"><path d="M2 10q6-1 10 6q4-8 11-8M29 5q7 0 10 6q5-8 12-9" stroke="#245866" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+  html+='<div class="'+(school?'':'qvs-dormant')+'">'+art('school',28,38,39,59,'一')+'</div>';
+  if(has('花'))html+=art('parts/さくら',76,38,24,45,'花');
+  if(has('駅'))html+=art('station',3,16,37,47,'駅');
+  if(all('水車'))html+='<div class="qvs-wheel"><i></i></div>';
+  if(has('音'))html+='<div class="qvs-notes">♪　♫</div>';
+  if(has('車')||has('駅')){
+    html+='<div class="qvs-track"></div>';
+    if(train||cart)html+=`<div class="${train?'mv-train':'mv-cart'} qvs-ride" style="--duration:${has('速')?3:6}s;--end:${train?390:710}%"><i></i>${train?'<i></i>':''}</div>`;
+  }
+  if(all('花火'))html+='<div class="qvFire"><span></span><span></span><span></span></div>';
+  if(fresh)html+='<div class="qvs-flash">✦</div>';
+  return html+'</div>';
+};
+
 const Q=(()=>{
  const fresh=()=>({version:2,recent:[],weak:{},seen:{},asked:{},streak:0,done:[],pics:[],limit:1,stage:1,runs:{},short:false,training:true,joined:0});
  let d=fresh(),retrySave=null;
@@ -12984,7 +13105,7 @@ const Q=(()=>{
   const current=main(),r=d.runs[current];
   display('<h2>ひとやすみ</h2><p>なかまは ぼうけんでも つかえるよ</p>'+
    (current?btn('つづき　'+stageName(current),'Q.play()',true):'')+
-   q.restTools()+'<div class="qr">'+btn('たびの え','Q.book()')+btn('ばしょ','Q.areas()')+btn('ずかん','Q.zukan()')+btn('てもち','Q.party()')+
+   villageRest()+q.restTools()+'<div class="qr">'+btn('たびの え','Q.book()')+btn('ばしょ','Q.areas()')+btn('ずかん','Q.zukan()')+btn('てもち','Q.party()')+
    btn('しゅじんこう','Q.hero()')+btn('なまえ','Q.name()')+'</div>'+btn('はじまりの おはなし','Q.watch()')+
    '<label><input type="checkbox" '+(d.short?'checked':'')+' onchange="Q.shorten(this.checked)"> えんしゅつを みじかく</label>'+
    (r?btn('この ばしょを はじめから','Q.askReset()'):'')+btn('タイトル・せってい','Q.home()'),home)
@@ -13013,6 +13134,109 @@ const Q=(()=>{
   let a=album();display('<h2>たびの え　'+a.length+' / 8</h2><div class="qbook">'+Array.from(signs,(c,i)=>a.includes(i+1)?'<button onclick="Q.replay('+(i+1)+')">'+card(i+1)+'</button>':'<span class="qtile locked">'+stageName(i+1)+'</span>').join('')+'</div><p>'+(a.length?'えを おすと もういちど みられるよ':'クリアして えを あつめよう')+'</p>'+btn('もどる','Q.home()',true),home)
  }
  q.replay=n=>result(n,true);
+ // A visit never advances a battle or consumes the pending clear.
+ const town=()=>window.MuraTown?.quick;
+ const openVillage=()=>limit()>8&&town()&&window.qVillageScene;
+ const villageArt=(chars,fresh='')=>'<div class="qvArt" aria-hidden="true">'+window.qVillageScene(chars,fresh)+'</div>';
+ const villageYear=n=>GRADE_ZONES.find(z=>z.to===n)?.grade;
+ function villageDue(n){
+   if(n<9||stone[n]||[24,45,84].includes(n))return false;
+   if(n<25)return [9,12,15,18,21,23].includes(n);
+   // Space out visits around graduation and other unlocks.
+   const zone=GRADE_ZONES.find(z=>n>=z.from&&n<=z.to);
+   return !!zone&&(zone.to===n||(n-zone.from)%3===1&&zone.to-n>=2);
+ }
+ function villageOffer(n,replay){
+   if(replay||!d.result?.first||d.result.sn!==n)return '';
+   if(n===4&&limit()<=8)return mail('村から おてがみ','おじいさんから とどいたよ',true);
+   if(!openVillage())return '';
+   const year=villageYear(n);
+   const medal=year===1?'<div class="qvFestival">★ １年生 しゅうりょう ★<br>「ひとやすみ」で 村へ いけるよ</div>':year?'<div class="qvFestival"><b>★ '+year+'年生 しゅうりょう ★</b>'+villageArt(town().chars())+'</div>':'';
+   if(!villageDue(n)||d.result.villageDone)return medal;
+   const task=town().next();
+   return medal+(task?mail(task.snack?'村の りんご':'村の おてつだい',task.request,false):'');
+ }
+ function mail(title,line,letter){
+   return '<button class="qvMail" id="qVillageMail" onclick="Q.village('+letter+')"><img src="images/mura-npc-daiku.webp" alt=""><span>'+title+'<small>'+line+'</small></span><b>›</b></button>';
+ }
+ function villageRest(){
+   return openVillage()?'<button class="qvMail" id="qVillageOpen" onclick="Q.village(false)"><img src="images/mura-npc-daiku.webp" alt=""><span>かんじの村　'+town().chars().length+'人<small>むらを みにいく</small></span><b>›</b></button>':'';
+ }
+ const villageBack=()=>d.result?result(d.result.sn):pause();
+ const powerInfo=(count='')=>'<p class="qvCount">'+(count?'<span>村人 '+count+'人</span>':'')+(village.power===0?'村の力 0　りんごで かいふく！':'村の力　あと '+(village.power??10)+' 回')+'</p>';
+ const later=()=>btn('あとで','Q.villageBack()');
+ q.villageBack=villageBack;
+ const walkFiles=/*KM_WALK_FILES*/null;
+ let walkingLoad;
+ function villageWalk(){
+   const dialog=document.createElement('dialog');dialog.id='kmWalk';
+   dialog.setAttribute('aria-label','かんじの村');
+   dialog.innerHTML='<div class="kmNote">村へ いくよ…</div><div class="kmDock"><button>もどる</button></div>';
+   document.body.append(dialog);dialog.showModal();
+   let stop;
+   function leave(){if(!dialog.isConnected)return;stop?.();dialog.close();dialog.remove()}
+   const back=()=>{leave();villageBack()};
+   dialog.oncancel=e=>{e.preventDefault();back()};dialog.querySelector('button').onclick=back;
+   const flat=()=>{if(dialog.isConnected){leave();q.village(false,true)}};
+   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','walk.js'].map(n=>'village/'+n)).map(src=>new Promise((ok,no)=>{
+     const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)
+   }))).catch(e=>{walkingLoad=null;throw e});
+   const timer=setTimeout(flat,9000);
+   walkingLoad.then(()=>{
+     if(!dialog.isConnected)return;
+     const r=d.result;
+     stop=window.kanjiWalk(dialog,{
+       api:town(),back,flat,
+       next:r?(r.sn<STAGE_COUNT?'つぎへ　'+stageName(r.sn+1):'たびの きろく'):'',
+       advance(){leave();if(!r)pause();else if(r.sn<STAGE_COUNT)q.next(r.sn+1);else q.finish()},
+       power:()=>village.power??10,
+       join(t){
+         const old=r?.villageDone;
+         if(r)r.villageDone=true;
+         if(town().join(t.char,!!t.snack)){sfxLevelup();return true}
+         if(r)r.villageDone=old;
+         return false;
+       }
+     });
+   }).catch(flat).finally(()=>clearTimeout(timer));
+ }
+ q.village=(letter,flat=false)=>{
+   if(letter){
+     display('<h2>村からの おてがみ</h2>'+villageArt('')+'<p>がっこうの かんばんから<br>字が きえて しまったんじゃ。</p><p>２年生に なったら、なかまと<br>たすけに きて おくれ！</p>'+btn('わかった！','Q.villageBack()',true),villageBack);
+     return;
+   }
+   if(!openVillage())return villageBack();
+   if(!flat)return villageWalk();
+   const task=town().next(),chars=town().chars();
+   const head='<h2>かんじの村　'+chars.length+'人</h2>'+villageArt(chars)+powerInfo();
+   if(!task)return display(head+'<p>なかまが ふえたら また きてね！</p>'+btn('もどる','Q.villageBack()',true),villageBack);
+   const question=()=>{
+     display('<h2>'+task.request+'</h2>'+villageArt(chars)+'<strong class="qvWord">'+task.word+'</strong><p id="qvHint" role="status">なんて よむ？</p><div id="qVillageChoices"></div>'+later(),villageBack);
+     const list=$('qVillageChoices');
+     for(const choice of task.choices){
+       const b=document.createElement('button');b.className='btn btn-ghost';b.textContent=choice;list.append(b);
+       b.onclick=()=>{
+         if(!b.isConnected||b.disabled)return;
+         if(choice!==task.reading){
+           b.disabled=true;$('qvHint').textContent='さいしょは「'+task.reading[0]+'」。もういちど！';return;
+         }
+         const r=d.result;if(r)r.villageDone=true;
+         if(!town().join(task.char,!!task.snack)){
+           if(r)delete r.villageDone;
+           $('qvHint').textContent='きろく できなかったよ。もういちど！';return;
+         }
+         const now=town().chars();
+         const more=r?(r.sn<STAGE_COUNT?btn('つぎへ　'+stageName(r.sn+1),'Q.next('+(r.sn+1)+')',true):btn('たびの きろく','Q.finish()',true)):btn('ひとやすみ','Q.villageBack()',true);
+         display('<div class="qhead">'+(task.snack?'りんごで かいふく！':'「'+task.char+'」が 村に きた！')+'</div>'+villageArt(now,task.snack?'':task.char)+'<h2>'+task.word+'（'+task.reading+'）</h2><p>'+task.result+'</p>'+powerInfo(now.length)+more+(r?btn('クリアに もどる','Q.villageBack()'):btn('つぎの おてつだい','Q.village(false)')),villageBack);
+         sfxLevelup();
+       };
+     }
+   };
+   if(d.result)return question();
+   display(head+'<p>'+task.request+'</p><button class="btn btn-primary" id="qVillageStart">'+(task.snack?'りんごで かいふく':task.char+'で おてつだい')+'</button>'+later(),villageBack);
+   $('qVillageStart').onclick=question;
+ };
+
  function result(n,replay=false){
   q.started=performance.now();const data=d.result||{},a=album(),first=replay||data.first;
   const still=d.short||!first||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13020,7 +13244,7 @@ const Q=(()=>{
   const line=replay?labels[n-1]:first&&q.line(n)?q.line(n):n===8&&a.length===8?'とうきょう　８まい そろった！':data.joined?'あたらしい なかま　'+data.joined+'たい':n<=8?labels[n-1]:'よく がんばったね！';
   display('<div class="qhead">'+(replay?'たびの え':n===STAGE_COUNT?'ぜんステージ クリア！':'クリア！')+'</div><h2>'+stageName(n)+'</h2>'+
    (n<=8?'<div class="qpic qp'+n+(still?' still':'')+'" style="background-image:url('+art(n)+')">'+Q.scene(n)+'<strong>'+signs[n-1]+'</strong><span class="qseal">東京　'+n+'</span></div>':'')+
-   '<p>'+line+'</p>'+(replay?'':recap(n))+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
+   '<p>'+line+'</p>'+(replay?'':recap(n))+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+villageOffer(n,replay)+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
  }
  q.finish=()=>{d.result=null;write(()=>{home();book()})};
  Object.assign(q,{play,title,setup,limit,has,pause,home,book,mark});
@@ -13032,7 +13256,9 @@ const Q=(()=>{
  };
  q.preview=(box,n)=>{
   const body=box.firstChild;box.className='qwait';
-  body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2><i style="background-image:url('+heroSheetUrl()+')"></i>');
+  const villageView=openVillage()&&town().chars();
+  if(villageView)body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2>'+villageArt(villageView));
+  else body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2><i style="background-image:url('+heroSheetUrl()+')"></i>');
   if(ZONE_FULLART[n-1])box.style.backgroundImage='linear-gradient(#10283f22,#10283fb0),url('+field(n)+')';
   const reveal=()=>box.classList.add('show');
   box.addEventListener('focusin',reveal);setTimeout(reveal,250);
