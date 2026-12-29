@@ -225,13 +225,16 @@ window.kanjiLand = function(THREE, scene, chars='',plantings=[],words=[]) {
     }
   }
   box(0,-.18,0,85,.36,85,0x90c867);
+  // Leave space behind the south playground for the camera when zooming in.
   for(let i=0;i<28;i++){
-    const a=i*2*pi/28,r=31+rand()*6,h=6+rand()*10;
+    const edge=8*Math.max(0,Math.min(1,sin(i*pi/14)*3));
+    const a=i*2*pi/28,r=31+edge+rand()*6,h=6+rand()*10;
     blob(cos(a)*r,-.8,sin(a)*r,18,h*1.9,16,i%2?0x6db8a2:0x659faf);
-    blob(cos(a)*25,-.4,sin(a)*25,12,5+rand()*5,10,0x7bbe6c);
+    blob(cos(a)*(25+edge),-.4,sin(a)*(25+edge),12,5+rand()*5,10,0x7bbe6c);
     for(let j=0;j<2;j++){
       const t=a+j*.1;
-      tree(cos(t)*19,sin(t)*19,1+rand()*.55);
+      const radius=19+10*Math.max(0,Math.min(1,sin(t)*3));
+      tree(cos(t)*radius,sin(t)*radius,1+rand()*.55);
     }
     if(i%4===0)for(let j=-1;j<=1;j++)blob(28*cos(a)+j*2,10+rand()*3,28*sin(a),7,3,5,0xfffdf0);
   }

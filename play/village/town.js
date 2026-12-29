@@ -944,6 +944,37 @@
       if(!quickReady()||!this.puzzles().some(r=>r.w===w))return false;
       return this.album().includes(w)||store(people,plots,power(),shown(),{walkWords:[...this.album(),w]})
     },
+    collection(){
+      const list=Array.isArray(village.parkItems)?village.parkItems:[];
+      const ids=[...new Set(list.filter(i=>Number.isInteger(i)&&i>=0&&i<36))];
+      const plots=[];
+      for(const p of Array.isArray(village.parkPlots)?village.parkPlots:[]){
+        if(Array.isArray(p)&&p.length===3&&ids.includes(p[0])&&p.slice(1).every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)&&!plots.some(q=>q[0]===p[0])&&plots.length<12)plots.push(p)
+      }
+      const actions=[...new Set((Array.isArray(village.parkActions)?village.parkActions:[]).filter(k=>ids.some(i=>i%12===k)))];
+      return {ids,plots,actions,boxes:Math.max(0,Math.min(36,new Set(this.album()).size)-ids.length),residents:byChar.size}
+    },
+    openGift(){
+      if(!quickReady())return null;
+      const {ids,boxes}=this.collection();if(!boxes)return null;
+      // Four distinct prizes per set, with a guaranteed landmark at the end.
+      const n=ids.length,base=n-n%4;
+      const pool=[base,base+1,base+2].filter(i=>!ids.includes(i));
+      const id=n===0?0:n%4===3?base+3:pool[Math.floor(Math.random()*pool.length)];
+      if(!Number.isInteger(id)||ids.includes(id))return null;
+      return store(people,plots,power(),shown(),{parkItems:[...ids,id]})?id:null
+    },
+    placeGift(id,x,z){
+      if(!quickReady())return false;
+      const state=this.collection(),next=state.plots.filter(p=>p[0]!==id);
+      if(!state.ids.includes(id))return false;
+      if(x!==null){
+        if(next.length>=12||![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)||next.some(p=>Math.hypot(x-p[1],z-p[2])<3.55))return false;
+        next.push([id,x,z]);
+        if(!state.actions.includes(id%12))state.actions.push(id%12)
+      }
+      return store(people,plots,power(),shown(),{parkPlots:next,parkActions:state.actions})
+    },
     homes(){return village.walkHomes||{}},
     move(c,x,z){
       if(!quickReady()||!has(c)||![x,z].every(v=>Number.isFinite(v)&&Math.abs(v)<=17))return false;

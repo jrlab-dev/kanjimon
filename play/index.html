@@ -4113,7 +4113,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <script src="bond/book.js?v=20261227-quick"></script>
 <link rel="stylesheet" href="village/town.css?v=20261221-bond">
 <script src="village/words.js?v=20261221-bond" defer></script>
-<script src="village/town.js?v=20261229-village" defer></script>
+<script src="village/town.js?v=20261230-park" defer></script>
 <style>#qPanel{border:0;border-radius:25px;color:#394561;background:#fff8e6;margin:auto;width:min(94vw,430px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 50px #10203670;text-align:center;padding:16px;font-family:inherit;touch-action:pan-y}
 #qPanel[open]{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 #qPanel::backdrop{background:#142842ad}
@@ -4249,6 +4249,29 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 #kmWalk .kmTray button[data-c]{width:min(17vw,74px)}
 #kmWalk .kmDock button{touch-action:manipulation}
 #kmWalk .kmDock button[data-c]{touch-action:none}
+
+#kmWalk .kmGold{background:linear-gradient(#fff0a1,#ffb22e);color:#653709;box-shadow:0 4px #b9680f,inset 0 0 0 2px #fff2ab}
+#kmWalk .kmCase{position:absolute;left:50%;top:47%;translate:-50% -50%;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(89%,370px,50vh);padding:12px;background:#10444cfa;border:3px solid #ffe29f;border-radius:26px;box-shadow:0 6px #7b422a,0 12px 36px #11282980}
+#kmWalk .kmHeading{grid-column:1/-1;color:#fff5c6;font-size:clamp(12px,3.65vw,16px)}
+#kmWalk .kmTile{padding:4px;background:#fff4d8;display:grid;justify-items:center;line-height:1.24;font-size:clamp(12px,3.7vw,16px);border:2px solid #ffc44d;box-shadow:0 3px #cc883f}
+#kmWalk .kmTile canvas{width:min(13vh,26vw,115px);height:auto;border-radius:14px}
+#kmWalk .kmTile small{font-size:.82em;color:#126e63}
+#kmWalk .kmTile:disabled{opacity:1;color:#45606c;border-color:#cfe1d9;background:#e3ebe2;box-shadow:0 3px #90aaac}
+#kmWalk .kmTile:disabled canvas{filter:none}
+#kmWalk .kmTile:disabled small{color:#8c5816}
+#kmWalk.kmShowcase #kmLook,#kmWalk.kmShowcase .kmLens,#kmWalk:has(.kmCase:not([hidden])) .kmLens,#kmWalk:has(.kmCase:not([hidden])) #kmLook{visibility:hidden}
+#kmWalk.kmShowcase .kmNote{border:3px solid #ffe9a1;font-size:1.12em;color:#723509}
+#kmWalk .kmDock:has(button:nth-child(5)) button:not([data-c]){font-size:clamp(13px,3.55vw,16px);padding:7px 10px}
+@media(max-height:670px){
+ #kmWalk .kmCase{padding:6px;gap:5px;top:48%;width:min(84%,340px)}
+ #kmWalk .kmTile{padding:2px;font-size:12px}
+ #kmWalk .kmTile canvas{width:9vh}
+ #kmWalk .kmDock{gap:5px}
+ #kmWalk .kmDock button{font-size:13px;padding:5px 8px}
+}
+
+#kmWalk .kmDock .kmPage{min-width:44px;font-size:22px;padding:4px}
+#kmWalk .kmCase:not([hidden])~.kmLens{visibility:hidden}
 
 #imageLoading.qwait{background-size:cover!important;background-position:center!important;opacity:0}
 #imageLoading.qwait.show{opacity:1}
@@ -13178,7 +13201,7 @@ const Q=(()=>{
    const back=()=>{leave();villageBack()};
    dialog.oncancel=e=>{e.preventDefault();back()};dialog.querySelector('button').onclick=back;
    const flat=()=>{if(dialog.isConnected){leave();q.village(false,true)}};
-   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','walk.js'].map(n=>'village/'+n)).map(src=>new Promise((ok,no)=>{
+   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','park.js','walk.js'].map(n=>'village/'+n+'?v=20261230-park')).map(src=>new Promise((ok,no)=>{
      const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)
    }))).catch(e=>{walkingLoad=null;throw e});
    const timer=setTimeout(flat,9000);
