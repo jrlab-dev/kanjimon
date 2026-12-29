@@ -1086,6 +1086,50 @@
   @keyframes peReject{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
   /* ===== しんか演出（点滅式）＝しんか・変身(たましい合体/ひらがな→かんじ)共用 ===== */
+.qread{color:#156338;font-weight:900}
+.qcall{position:fixed;z-index:560;pointer-events:none;background:#fff3cf;color:#733916;border-radius:1em;font-size:14px;padding:3px 8px;line-height:1.2;font-weight:900;box-shadow:0 2px 5px #6737004a}
+#evoOverlay .qskip{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 16px;min-height:44px;font:inherit;font-weight:800;border:2px solid white;border-radius:24px;color:white;background:#26305c;cursor:pointer}
+#qPanel .qprize{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 13px;background:#fff1c5;color:#743412;padding:7px;border-radius:12px;font-weight:800;font-size:15px}
+.qprize b{width:100%}.qprize strong{color:#8b4505}
+#qPanel:has(.qprize) .qpic{height:min(32dvh,310px)}
+#qPanel:has(.peCompare) .qpic{height:min(22dvh,240px)}
+.peCompare{font-size:14px;line-height:1.4;color:#526065}
+.peCompare b{color:#155e59}
+#peMoves{border-radius:14px;background:#e1f5ee;margin:5px 0;padding:4px 8px;text-align:left}
+#peMoves summary{cursor:pointer;font-size:15px;font-weight:900;color:#126556;padding:8px 2px}
+#peMoves>div{overflow:auto}
+#peMoves>div>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #afd7cb;padding:6px 0;gap:4px}
+#peMoves button{font:inherit;font-size:13px;font-weight:800;border:none;border-radius:12px;background:#08766a;color:white;min-height:44px;padding:6px;cursor:pointer;flex:0 0 65px;white-space:nowrap}
+#peMoves button:disabled{color:#435d59;background:#cce2da}
+
+#partyEditOverlay .panel:has(#peMoves) .pe-slots{gap:4px;flex-wrap:nowrap}
+#partyEditOverlay .panel:has(#peMoves) .pe-slots .pbtn{min-width:0}
+#partyEditOverlay .panel:has(#peMoves){padding:14px 12px 10px;max-height:88dvh}
+#partyEditOverlay .panel:has(#peMoves) h3{font-size:20px;margin-bottom:10px}
+#partyEditOverlay .panel:has(#peMoves) h3+p{display:none}
+#partyEditOverlay .panel:has(#peMoves) .btn-primary{margin:0;min-height:44px;padding:8px 10px}
+#partyEditOverlay .panel:has(#peMoves) .pe-hint{font-size:13px;margin:14px 0 4px}
+#partyEditOverlay .panel:has(#peMoves) #peGrid{margin:6px 0;max-height:clamp(68px,calc(50dvh - 199px),168px)}
+#peMoves>div{max-height:clamp(120px,28dvh,270px)}
+
+.peCompare span,.peCompare b{display:inline-block}
+.peCompare strong{color:#963c18}
+@media(max-height:650px){
+ #partyEditOverlay:has(#peMoves){padding:6px}
+ #partyEditOverlay .panel:has(#peMoves){padding:9px 10px;max-height:85dvh}
+ #partyEditOverlay .panel:has(#peMoves) h3{font-size:17px;margin-bottom:6px}
+ #peMoves>div{max-height:122px}
+ #peMoves summary{padding:4px 0}
+ #peMoves .peCompare{font-size:13px}
+}
+
+#partyEditOverlay:has(#peMoves) .panel{display:flex;flex-direction:column}
+#partyEditOverlay:has(#peMoves) .panel>*:not(#peGrid){flex-shrink:0}
+#partyEditOverlay:has(#peMoves) #peGrid{min-height:58px}
+#partyEditOverlay:has(#peMoves:not([open])) #peGrid{max-height:35dvh}
+#partyEditOverlay:has(#peMoves) .pe-hint{line-height:1.2}
+@media(max-height:560px){#partyEditOverlay:has(#peMoves) h3{display:none}#peMoves>div{max-height:94px}}
+
   .evo-overlay{background:rgba(20,24,60,.82);padding:0;z-index:250}
   /* 追加発注OP5b§3：演出中心を画面中央よりやや上へ移動。
      align-items:flex-start（縦方向を上寄せ）にした上で、.evo-stage側に
@@ -12825,7 +12869,29 @@ const Q=(()=>{
   tryStartStage(sn)
  }
  q.team=(n,a)=>{party=a;partyTutorialDone=true;play(n)};
+ let prize=null,journey=new Map();
+ q.prize=(att,amount)=>{
+   prize=null;
+   if(!journey.has(att))journey.set(att,{att,before:levelOf(att)});
+   if(enemyPos===queue.length-1&&!enemyShiny&&!isIntruder&&!isReviewIntruder)
+     prize={sn:curStage,seq:spawnSeq,att,amount,before:levelOf(att),foe:enemyIdx};
+ };
+ q.grew=(att,i)=>{
+   if(att!==i&&journey.has(att)){journey.set(i,journey.get(att));journey.delete(att)}
+   if(prize?.seq===spawnSeq){
+     prize.to=i;prize.after=levelOf(i);
+     if(prize.before===prize.after&&journey.has(i))Object.assign(prize,journey.get(i));
+   }
+ };
+ function recap(n){
+   if(!prize||prize.result!==d.result||prize.sn!==n)return '';
+   const {att,to,before,after,amount,foe,joined}=prize;
+   const growth=to!=null&&(att!==to||after>before)?K[att].c+' Lv'+before+' → '+(att===to?'':K[to].c+' ')+'Lv'+after:'';
+   return '<div class="qprize">'+(joined?'<b>「'+K[foe].c+'」が なかまに！</b>':'')+
+     (growth?'<span>'+growth+'</span>':'')+(amount?'<strong>＋'+amount+'円</strong>':'')+'</div>'
+ }
  function setup(sn){
+  prize=null;journey.clear();
   const r=d.runs[sn];
   if(r){
     if(difficulty==='writing')delete r.bonus;
@@ -12873,6 +12939,7 @@ const Q=(()=>{
      done();return
    }
    const isNew=!caught.has(idx)&&!separated.has(idx);
+   if(prize?.seq===seq)prize.joined=isNew;
    if(isNew){
      prepareNewCompanion(idx);addCaughtExclusive(idx);
      if(firstBodyIdx===idx){firstBodyIdx=null;forceTamashiiNext=false}
@@ -12890,6 +12957,7 @@ const Q=(()=>{
    if(sn<=8&&!d.pics.includes(sn))d.pics.push(sn);
    d.limit=Math.max(d.limit,Math.min(STAGE_COUNT,sn+1));
    d.result={sn,first,joined:d.runs[sn]?.joined||0};
+   if(prize?.sn===sn&&prize.seq===spawnSeq)prize.result=d.result;
    delete d.runs[sn];if(first&&sn<STAGE_COUNT)d.stage=sn+1;
  }
  q.countWritten=()=>{if(d.runs[curStage])d.runs[curStage].joined++};
@@ -12952,7 +13020,7 @@ const Q=(()=>{
   const line=replay?labels[n-1]:first&&q.line(n)?q.line(n):n===8&&a.length===8?'とうきょう　８まい そろった！':data.joined?'あたらしい なかま　'+data.joined+'たい':n<=8?labels[n-1]:'よく がんばったね！';
   display('<div class="qhead">'+(replay?'たびの え':n===STAGE_COUNT?'ぜんステージ クリア！':'クリア！')+'</div><h2>'+stageName(n)+'</h2>'+
    (n<=8?'<div class="qpic qp'+n+(still?' still':'')+'" style="background-image:url('+art(n)+')">'+Q.scene(n)+'<strong>'+signs[n-1]+'</strong><span class="qseal">東京　'+n+'</span></div>':'')+
-   '<p>'+line+'</p>'+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
+   '<p>'+line+'</p>'+(replay?'':recap(n))+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
  }
  q.finish=()=>{d.result=null;write(()=>{home();book()})};
  Object.assign(q,{play,title,setup,limit,has,pause,home,book,mark});
@@ -12970,7 +13038,7 @@ const Q=(()=>{
   box.addEventListener('focusin',reveal);setTimeout(reveal,250);
   new MutationObserver((_,o)=>{if(!box.isConnected||!$('imageLoadingRetry')?.hidden){reveal();o.disconnect()}}).observe(box,{attributes:true,subtree:true,attributeFilter:['hidden']})
  };
- q.scope=()=>q.inLab||q.demo||quickJa&&battleSource==='quick'&&$('screen-battle').classList.contains('active');
+ q.scope=()=>q.previewing||q.inLab||q.demo||quickJa&&battleSource==='quick'&&$('screen-battle').classList.contains('active');
  q.labReady=()=>has(24)||jukugoFuseUnlocked;
  const owned=q.owned=i=>caught.has(i)&&!separated.has(i)&&!bodies.has(i);
  const reads=i=>K[i].y.split('／').map(kata2hira);
@@ -13122,7 +13190,7 @@ const Q=(()=>{
   let html=stone[n]?demoBtn(stone[n]):n===24?act('はじめての じっけん','enterLab()'):n>=29&&n<=44&&jukugo.has('電光')&&jukugo.has('石火')&&!yoji.has('電光石火')?act('電光石火を つくる','lab()'):n===45?act('ことばを うらがえす','pairs()'):n===84?act('もくひょうを えらぶ','goals()'):'';
   if(!replay&&d.compare&&n===d.until)html+=comparison(d.compare);
   if(n>=84&&d.goal)html+=goalText();
-  if(stone[n]&&eligible(stone[n])&&!pair(stone[n]).every(i=>party.includes(i)))html='<div class="qr">'+html+act(stone[n]+'を てもちに','equip('+quote(stone[n])+')')+'</div>';
+  if(stone[n]&&eligible(stone[n])&&!pair(stone[n]).every(i=>party.includes(i)))html=q.compare(stone[n],party,[...new Set([...pair(stone[n]),...party])].slice(0,4))+'<div class="qr">'+html+act(stone[n]+'を てもちに','equip('+quote(stone[n])+')')+'</div>';
   return html
  };
  q.restTools=()=>{
@@ -13164,12 +13232,73 @@ const Q=(()=>{
   };
   display('<h2>'+(loan?'かりて じっけん':'わざの れんしゅう')+'</h2>'+scenePair(w)+'<p id="qhelp">'+w+'　なんて よむ？</p>'+choices.join('')+act('もどる','leave()'),leave)
  };
+ // Use the same move list and alternate-reading requirements as combat.
+ q.compare=(w,old,team)=>{
+   const gone=old.filter(i=>!team.includes(i)).map(i=>K[i].c);
+   const need=q.needForms(w,true),move=Kizuna.word(w);
+   const {TeamSkill,Bond}=KizunaArt;
+   const group=TeamSkill.inspect(w,team.map(i=>K[i].c),c=>levelOf(IDX[c]));
+   const rank=Bond.tier(move,bondLearned,JUKUGO_REVERSE_PAIR);
+   const power=rank>=2?'いちげき':'攻撃 '+quickSkill(group.level,rank,0);
+   return '<div class="peCompare"><b>'+q.formLabel(w)+' → '+w+'</b> <span>（'+move.y+'）</span>'+
+     (need.length?'<br>'+q.needText(need):'<br><strong>'+power+'</strong>　きずな '+Bond.cost[rank])+
+     (gone.length&&!need.length?'<br>はずれる　'+gone.join('・'):'')+'</div>'
+ };
+ q.commitPreview=()=>{
+   const w=q.pendingWord;
+   if(w&&pair(w).every(i=>party.includes(i))&&!q.needForms(w,true).length){
+     d.equipped=w;q.equipReadings(w);
+   }else if(d.equipped&&!pair(d.equipped).every(i=>party.includes(i)))delete d.equipped;
+   q.pendingWord=null
+ };
+ q.teamPreview=(grid,arr)=>{
+   const last=$('peMoves'),opened=last?.open;
+   last?.remove();
+   if(window.KanjimonGameI18n?.active||!window.Kizuna||!has(8))return;
+   if(q.pendingWord&&!pair(q.pendingWord).every(i=>arr.includes(i)))q.pendingWord=null;
+   let words;
+   q.previewing=true;
+   try{words=[...Kizuna.known()].filter(w=>Kizuna.word(w)&&eligible(w))}finally{q.previewing=false}
+   if(!words.length)return;
+   const box=document.createElement('details'),head=document.createElement('summary'),list=document.createElement('div');
+   box.id='peMoves';box.open=opened??true;box.append(head,list);grid.before(box);
+   const cards=words.map(w=>{
+     const team=[...new Set([...pair(w),...arr])].slice(0,4);
+     const need=q.needForms(w,true),adds=team.filter(i=>!arr.includes(i));
+     return {w,team,need,adds}
+   }).sort((a,b)=>a.need.length-b.need.length||a.adds.length-b.adds.length);
+   head.textContent='わざで えらぶ（'+cards.filter(c=>!c.need.length).length+'）';
+   let shown=0;
+   function more(){
+     list.querySelector('.peMore')?.remove();
+     for(const {w,team,need,adds} of cards.slice(shown,shown+12)){
+       const row=document.createElement('div');
+       row.innerHTML=q.compare(w,arr,team);
+       const action=document.createElement('button');
+       action.type='button';
+       action.textContent=need.length?'まだ':q.pendingWord===w?'えらんだ':adds.length?'いれる':'つかう';
+       action.setAttribute('aria-label',w+' '+action.textContent);
+       action.disabled=!!need.length||q.pendingWord===w;
+       action.onclick=()=>{
+         q.pendingWord=w;partyEditSel=new Set(team);renderPartyEdit();
+         $('peHint').textContent=w+' の くみあわせ。「とじる」で きめるよ';
+       };
+       row.append(action);list.append(row)
+     }
+     shown+=12;
+     if(shown<cards.length){
+       const b=document.createElement('button');b.className='peMore';b.textContent='もっと みる';b.onclick=more;list.append(b)
+     }
+   }
+   more()
+ };
+
  q.equip=w=>{
   if(!eligible(w))return;
   if(q.needForms(w,true).length)return q.formHelp(w,()=>q.needForms(w,true).length?back():q.equip(w),true);
   const team=[...new Set([...pair(w),...party])].slice(0,4);
   q.confirmTeam=()=>{d.oldParty??=[...party];d.equipped=w;party=team;q.equipReadings(w);write(back)};
-  display('<h2>てもちを かえる？</h2><p>'+q.formLabel(w)+team.slice(2).map(i=>'　'+K[i].c).join('')+'</p>'+(q.formLabel(w).includes('✨')?'<p>✨の こうげきは ８わり。<br>わざの つよさは おなじ。</p>':'')+'<p>１もん よんで、きずなを ためると わざが つかえるよ。ひとやすみで もどせるよ</p>'+act('これに する','confirmTeam()',true)+act('やめる','back()'),back)
+  display('<h2>てもちを かえる？</h2>'+q.compare(w,party,team)+'<p>'+q.formLabel(w)+team.slice(2).map(i=>'　'+K[i].c).join('')+'</p>'+(q.formLabel(w).includes('✨')?'<p>✨の こうげきは ８わり。<br>わざの つよさは おなじ。</p>':'')+'<p>１もん よんで、きずなを ためると わざが つかえるよ。ひとやすみで もどせるよ</p>'+act('これに する','confirmTeam()',true)+act('やめる','back()'),back)
  };
  q.pin=i=>quickMatch()&&d.equipped?.includes(K[i].c)&&pair(d.equipped).every(j=>party.includes(j))&&pair(d.equipped).some(j=>genkiOf(j)>GENKI_TIRED);
  q.restore=()=>{party=d.oldParty.filter(i=>owned(i)&&!retiredPartnerForm(i));delete d.oldParty;delete d.equipped;delete d.altParty;write(pause)};
@@ -17866,6 +17995,7 @@ function playAttackDash(attackerIdx,onContact){
   const dy=(er.top+er.height/2)-(sr.top+sr.height/2);
   const clone=charEl.cloneNode(true);
   clone.classList.add('dash-char-clone');
+  clone.querySelector('.qpower')?.remove();
   clone.style.left=(sr.left+sr.width/2)+'px';
   clone.style.top=(sr.top+sr.height/2)+'px';
   document.body.appendChild(clone);
@@ -17911,7 +18041,22 @@ function onCorrectParty(btn){
   if(!Q.practice())genkiSpendAttack(att);   // 弾3-11§4：攻撃（正解）でげんきを消費
 
   const attRead=Q.usingAlt(att)?altReadingOf(att):K[att].y.split('／')[0];
-  setMsg('<span class="bubble">『'+K[att].c+'』 '+attRead+'ー！</span>');
+  if(quickMatch()){
+    const prompt=$('bMsg').textContent.match(/『([^』]+)』/);
+    const label=prompt?prompt[1]:K[enemyIdx].c;
+    setMsg('<span class="qread">◎ '+label+'（'+btn.textContent.trim()+'）</span>');
+    const actor=$('partyRow').querySelector('[data-idx="'+att+'"] .pc');
+    if(actor){
+      const box=actor.getBoundingClientRect(),call=document.createElement('span');
+      call.className='qcall';call.textContent=attRead+'ー！';
+      document.body.appendChild(call);
+      call.style.left=Math.max(5,Math.min(innerWidth-call.offsetWidth-5,box.left+(box.width-call.offsetWidth)/2))+'px';
+      const notice=$('kbNotice')?.getBoundingClientRect();
+      const top=notice&&notice.top<box.top&&notice.bottom>box.top-call.offsetHeight-4?notice.top:box.top;
+      call.style.top=Math.max(0,top-call.offsetHeight-5)+'px';
+      setTimeout(()=>call.remove(),570);
+    }
+  }else setMsg('<span class="bubble">『'+K[att].c+'』 '+attRead+'ー！</span>');
   if(critical){ $('app').classList.add('shake'); setTimeout(()=>$('app').classList.remove('shake'),500); }
 
   // 接触瞬間に発動するダメージ本体（突進→接触→ダメージ→戻る の順になる）
@@ -17934,8 +18079,8 @@ function onCorrectParty(btn){
         renderEnemyHp();
         renderParty(); updateBattleHud();   // 弾3-11§5：げんきバー・数字表示を更新
         cheerParty(att,'wink',1000);   // 手直し(表情システム弾)§3：正解した攻撃した味方＝wink 1秒
-        if(aff>=2){ $('goodFlash').classList.add('on'); setTimeout(()=>$('goodFlash').classList.remove('on'),500); setMsg('<span class="good">あいしょう バッチリ！</span>'); }
-        else if(aff<1){ setMsg('<span class="bad">いまいち…</span>'); }
+        if(aff>=2){ $('goodFlash').classList.add('on'); setTimeout(()=>$('goodFlash').classList.remove('on'),500); if(!quickMatch())setMsg('<span class="good">あいしょう バッチリ！</span>'); }
+        else if(aff<1&&!quickMatch()){ setMsg('<span class="bad">いまいち…</span>'); }
       },360);
       // 攻撃を受けた「いたい顔」は0.6秒で戻す（HP1ならピンチ顔）
       setTimeout(()=>{
@@ -18116,7 +18261,9 @@ function onEnemyDefeated(att){
     triggerHeroVictoryPose();   // 弾R-2：勝利メッセージが出るこの瞬間に後ろ姿→勝利ポーズへ
     if(Q.practice()){Q.finishPractice(seq);return;}
     if(quickJa&&battleSource==='quick')Q.batch=true;
-    const coinHtml=awardCoinsHtml(battleYen(enemyIsBoss));   // 乱入は通常戦の基本額。敵レベルと難易度で報酬を決める。
+    const previousCoins=coins;
+    const coinHtml=awardCoinsHtml(battleYen(enemyIsBoss));
+    if(quickMatch())Q.prize(att,coins-previousCoins);   // 乱入は通常戦の基本額。敵レベルと難易度で報酬を決める。
     // 手直し(7/18朝)：はかせの手引き済みフラグはフィールドで1回勝った時点で立てる（onCorrectSimple側と同じ直し）
     const firstFieldWin=(!firstFieldBattleHelped && battleSource==='field');
     if(firstFieldWin){ firstFieldBattleHelped=true; save(); }
@@ -18208,6 +18355,7 @@ function afterEnemyDefeatedProgress(att, seq){
     else{ lastPlain=r; }
   }
   const evo = shownEvo || lastPlain;
+  if(quickMatch())Q.grew(att,cur);
   if(quickJa&&battleSource==="quick")Q.commitWin(!!shownEvo);
   setTimeout(()=>{
     if(seq!==spawnSeq) return;   // 手直し(2026-07-04・積み残し解消①)：しんか/レベルアップ演出直前に「おわる」→無効化
@@ -18245,6 +18393,23 @@ function playEvolution(fromIdx,toIdx,after){
   const ov=$('evoOverlay'), ch=$('evoChar'), ctx=$('evoCharText'),
         face=$('evoFace'), msg=$('evoMsg'), flash=$('evoFlash');
   // 1. しんか前の漢字を中央に大きく（顔つき・ふつう顔）
+  const skip=document.createElement('button');
+  let skipped=false;
+  const detachSkip=()=>{ov.removeEventListener('click',shorten);skip.remove()};
+  function shorten(e){
+    e.stopPropagation();
+    if(!evoLock||skipped||!ov.classList.contains('show'))return;
+    skipped=true;detachSkip();evoClearTimers();seStop('drumroll');
+    flash.classList.remove('on');ch.classList.remove('silhouette');
+    ctx.textContent=K[toIdx].c;ch.style.color=K[toIdx].cl;face.className='face doya';
+    msg.textContent=K[fromIdx].c+' → '+K[toIdx].c+'（'+K[toIdx].y+'）に しんか！';
+    evoAfterglowLock=false;bgmResume();
+    evoTimeout(()=>{ov.classList.remove('show');evoLock=false;if(after)after()},720);
+  }
+  if(quickMatch()){
+    skip.className='qskip';skip.type='button';skip.textContent='しんかの けっかへ »';
+    ov.appendChild(skip);ov.addEventListener('click',shorten);
+  }
   ctx.textContent=K[fromIdx].c;
   ch.className='evo-char face-host';
   ch.style.color=K[fromIdx].cl;
@@ -18271,6 +18436,7 @@ function playEvolution(fromIdx,toIdx,after){
         seStop('drumroll');
         sfxEvoend();
         evoAfterglowLock=true;   // 余韻のあいだ、他所からのbgmPlayでも鳴らさせない（wantedだけ更新）
+        skip.textContent='つぎへ »';
         ctx.textContent=K[toIdx].c;
         ch.style.color=K[toIdx].cl;
         face.className='face doya';   // 手直し(表情システム弾)§3：しんか完了＝doya（余韻の間・旧にこにこから変更）
@@ -18283,6 +18449,7 @@ function playEvolution(fromIdx,toIdx,after){
         evoTimeout(()=>{ sndCry(typeOf(toIdx)); },500);
         evoTimeout(()=>{ evoAfterglowLock=false; bgmResume(); },EVO_AFTERGLOW_MS);   // 余韻の終わりでBGMを続きから再開
         const finishEvolution=()=>{
+          detachSkip();
           ov.classList.remove('show');
           evoLock=false;
           if(after) after();
@@ -19520,6 +19687,7 @@ function showToast(msg){
 let partyEditSel=new Set();
 function openPartyEdit(){
   if($('screen-battle').classList.contains('active')) return;   // バトル中は開けない
+  Q.pendingWord=null;
   partyEditSel=new Set(party);
   renderPartyEdit();
   $('partyEditOverlay').classList.add('show');
@@ -19527,7 +19695,8 @@ function openPartyEdit(){
 }
 function closePartyEdit(){
   $('partyEditOverlay').classList.remove('show');
-  party=[...partyEditSel].filter(i=>caught.has(i));    // 整合して保存
+  party=[...partyEditSel].filter(i=>caught.has(i));
+  Q.commitPreview();    // 整合して保存
   save();
   if($('screen-field').classList.contains('active')){ autoPaused=false; afterFieldRender(); } // オート再開
 }
@@ -19558,6 +19727,7 @@ function renderPartyEdit(){
     slots.appendChild(b);
   }
   const g=$('peGrid'); g.innerHTML='';
+  Q.teamPreview(g,arr);
   let any=false;
   K.forEach((k,i)=>{
     if(!caught.has(i)) return;
