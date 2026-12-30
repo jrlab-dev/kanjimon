@@ -117,9 +117,17 @@
     function bossNow() {
       return g(function () { return (fieldIsBoss || isJukugoBoss || isTwinBoss) ? 1 : 0; }, 0);
     }
+    // 12/29：名前を決めずにすぐ戦いから始まる形になったので、はじめての子は最初の戦いが始まった時を game_start(new) とする
+    function firstStart() {
+      if (startAt || g(function () { return hadSaveAtBoot; }, true)) return;
+      send('game_start', { type: 'new' });
+      kmStarted('new');
+    }
     function battleStarted(zone) {
+      firstStart();
       nBattle++;
       var p = zinfo(zone);
+      p.battle_src = g(function () { return battleSource; }, '');
       p.boss = bossNow();
       p.nth = nBattle > 20 ? '21+' : String(nBattle);
       if (nBattle <= 60) send('battle_start', p);
@@ -136,6 +144,12 @@
           battleStarted(g(function () { return curStage; }, 0));
         }
       });
+    });
+    // 12/29：クイックバトル（日本語版）は敵が1体出るごとに1戦
+    wrap('spawnEnemy', null, function () {
+      if (g(function () { return quickJa && battleSource === 'quick' && document.getElementById('screen-battle').classList.contains('active'); }, false)) {
+        battleStarted(g(function () { return curStage; }, 0));
+      }
     });
     ['onWrongSimple', 'onWrongParty'].forEach(function (fn) { wrap(fn, null, function () { nWrong++; }); });
     // 8：戦いに負けた（ちからつきた／てもちが全員つかれて家へ帰された）
@@ -286,7 +300,7 @@
     // 2：ゲーム開始（新しく名前を入れた／セーブがある状態で開いた）
     // 12/15：タイトルからの名前の変え直し（nmRename）は始めた数に入れない（それまでは new として数えていた）
     wrap('nmOk', function () { return g(function () { return nmStep === 'ask' && nmVal.length > 0 && !nmRename; }, false); },
-      function (ok) { if (ok) { send('game_start', { type: 'new' }); kmStarted('new'); } });
+      function (ok) { if (ok && startType !== 'new') { send('game_start', { type: 'new' }); kmStarted('new'); } });
     if (g(function () { return hadSaveAtBoot; }, false)) {
       send('game_start', { type: 'continue', kanji: g(function () { return caught.size; }, 0) });
       kmStarted('continue');
