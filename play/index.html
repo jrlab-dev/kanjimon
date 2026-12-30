@@ -5244,17 +5244,20 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
   <div class="ps-talk" id="psTalk"></div>
   <button id="psSkip">とばす ▶</button>
 </div>
-<script src="data/kakitori-strokes.js?v=20261105-sync" defer></script>
-<script src="writing/strokes-extra.js?v=20261105-sync" defer></script>
+<!-- 2026-12-30：記録のない端末（はじめて遊ぶ）では、書きとり用のデータを起動の後（soonAssets）に読む。記録のある端末は今までどおり。 -->
+<script data-boot>(function(){var u=['data/kakitori-strokes.js?v=20261105-sync','writing/strokes-extra.js?v=20261105-sync'];
+try{window.kmBootFresh=gameStorage.getItem('kanjimon-save')===null;}catch(e){window.kmBootFresh=false;}
+window.kmLateScripts=window.kmBootFresh?u.concat('writing/questions-all.js?v=20261105-sync','writing/story-battle.js?v=20261205-dai5'):[];
+if(!window.kmBootFresh)u.forEach(function(s){document.write('<script src="'+s+'" defer><\/script>');});})();</script>
 <script src="writing/recognizer.js?v=20261205-dai5" defer></script>
 <script src="writing/ink-pad.js?v=20261105-sync" defer></script>
 <script src="writing/questions-zone1.js?v=20261105-sync" defer></script>
 <script src="writing/questions-zone2.js?v=20261105-sync" defer></script>
-<script src="writing/questions-all.js?v=20261105-sync" defer></script>
+<script data-boot>if(!window.kmBootFresh)document.write('<script src="writing/questions-all.js?v=20261105-sync" defer><\/script>');</script>
 <script src="writing/story-transaction.js?v=20261105-sync" defer></script>
 <script src="writing/story-questions.js?v=20261105-sync" defer></script>
 <script src="writing/story-outcome.js?v=20261227-quick" defer></script>
-<script src="writing/story-battle.js?v=20261205-dai5" defer></script>
+<script data-boot>if(!window.kmBootFresh)document.write('<script src="writing/story-battle.js?v=20261205-dai5" defer><\/script>');</script>
 <link rel="stylesheet" href="writing/prototype.css?v=20261105-sync">
 <link rel="stylesheet" href="writing/story.css?v=20261105-sync">
 
@@ -13596,14 +13599,14 @@ const Q=(()=>{
  q.warm=n=>{
   if(!n||n>STAGE_COUNT||warmSet.has(n))return;
   warmSet.add(n);sceneImages.warm('quick:'+n);
-  if(ZONE_FULLART[n-1])sceneImages.load(field(n),true)
+  if(ZONE_FULLART[n-1]&&(!window.kmBootFresh||lateAssets.started))sceneImages.load(field(n),true)   // はじめての最初の戦いでは、まだ使わない物語のマップを読まない
  };
  q.preview=(box,n)=>{
   const body=box.firstChild;box.className='qwait';
   const villageView=openVillage()&&town().chars();
   if(villageView)body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2>'+villageArt(villageView));
-  else body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2><i style="background-image:url('+heroSheetUrl()+')"></i>');
-  if(ZONE_FULLART[n-1])box.style.backgroundImage='linear-gradient(#10283f22,#10283fb0),url('+field(n)+')';
+  else body.insertAdjacentHTML('afterbegin','<h2>'+stageName(n)+'</h2>'+(heroCharImgOK()?'<i style="background-image:url('+heroSheetUrl()+')"></i>':''));
+  if(ZONE_FULLART[n-1]&&sceneImages.ready([[field(n)]]))box.style.backgroundImage='linear-gradient(#10283f22,#10283fb0),url('+field(n)+')';
   const reveal=()=>box.classList.add('show');
   box.addEventListener('focusin',reveal);setTimeout(reveal,250);
   new MutationObserver((_,o)=>{if(!box.isConnected||!$('imageLoadingRetry')?.hidden){reveal();o.disconnect()}}).observe(box,{attributes:true,subtree:true,attributeFilter:['hidden']})
@@ -15105,6 +15108,17 @@ const lateAssets=(()=>{
   }
   return {add,start,get started(){return started;}};
 })();
+/* 2026-12-30：はじめて遊ぶ端末だけ、最初の戦いに要らない読み込み（歩く絵・はかせ・けんきゅうじょ・1面のタイル・書きとりのデータ）を
+   ここへ預ける。最初の戦いの絵がそろった後か、タイトルを開いて少したった時に読む。記録のある端末では、その場で読む。 */
+const soonAssets=(()=>{
+  let queue=window.kmBootFresh?[]:null;
+  function add(fn){if(queue)queue.push(fn);else fn();}
+  function start(){const list=queue;queue=null;if(list)list.forEach(fn=>{try{fn();}catch(e){}});}
+  function idle(){if(!queue)return;if(sceneImages.pending)setTimeout(idle,1500);else start();}
+  if(queue){lateAssets.add(start);window.addEventListener('load',()=>setTimeout(idle,1500));}
+  return {add};
+})();
+soonAssets.add(()=>(window.kmLateScripts||[]).forEach(src=>{const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);}));
 /* 2026-12-05 起動を軽くする：後回しの絵は new Image() で一度に読まず、lateImage() で sceneImages の待ち行列
    （同時に4枚・低い優先度）に並べる。場面に入る時の絵（gate）は列の前に割り込むので、遅い回線でも場面の絵を邪魔しない。
    onload / onerror / src の使い方は Image と同じ（読めた・読めなかったを呼ぶだけ。絵の大きさは持たない）。 */
@@ -15473,7 +15487,7 @@ const sceneImages=(()=>{
   function assets(key){
     if(typeof key==='string'&&key.startsWith('quick:')){
       const z=+key.slice(6);
-      return [...core(),...heroWearAssets(),['images/battle-tate/'+(BATTLE_BG_FILE[z]||'stage'+z+'.webp'),()=>battleTateOK.add(z)]];
+      return [...heroWearAssets(),['images/battle-tate/'+(BATTLE_BG_FILE[z]||'stage'+z+'.webp'),()=>battleTateOK.add(z)]];
     }
     if(Array.isArray(key))return key.flatMap(assets);
     const list=core(),add=(url,ready=()=>{})=>{if(url)list.push([url,ready]);};
@@ -20820,11 +20834,11 @@ let worldmapChubuImgOK=false;   // 弾4-6§7: images/worldmap-chubu.webp（ち�
 let worldmapTohokuImgOK=false;  // 弾5-6§8: images/worldmap-tohoku.webp（ちず背景・トウホク。弾5-4未制作＝常にfalseのまま＝クリームフォールバック）
 let worldmapKyushuImgOK=false;  // 弾6-7§1: images/worldmap-kyushu.webp（ちず背景・チュウゴク/キュウシュウ/オキナワ。弾6-4未制作＝クリームフォールバック）
 let worldmapNipponImgOK=false;  // 弾3-4: images/worldmap-nippon.webp（にほんぜんたい図の背景）
-(function(){
+soonAssets.add(function(){
   const h=new Image(); h.onload=()=>{heroImgOK=true;}; h.onerror=()=>{}; h.src='images/sprites/hero.webp?walk=20261003d';
   const g=new Image(); g.onload=()=>{ heroGirlImgOK=true; if(typeof updateTitle==='function') updateTitle(); };
               g.onerror=()=>{}; g.src='images/sprites/hero-girl.webp?walk=20261003d';   // 無ければ選択機能ごと出さない（§2）
-})();
+});
 /* 2026-12-05 起動を軽くする：ちずの背景はちずを開く前（後回しの読み込み）で足りる */
 lateAssets.add(function(){
   const w=lateImage(); w.onload=()=>{worldmapImgOK=true;wmApplyBg();}; w.onerror=()=>{}; w.src='images/worldmap.webp';
@@ -20883,7 +20897,7 @@ const ZONE_TILESET=['z1',null,null,null,null,null,null,null,
 function tilesetOf(zone){ return ZONE_TILESET[zone-1]; }
 /* §3/第19弾§6: images/tiles/<タイルセット名>/ の各タイル画像。セット別にOKフラグを持つ（無ければfalseのまま＝フォールバック維持） */
 const TILESET_IMG_OK={};
-(function(){
+soonAssets.add(function(){
   const files=[['tree1','tree1.webp'],['tree2','tree2.webp'],['spot','spot.webp'],
     ['start','start.webp'],['gateClosed','gate-closed.webp'],['gateOpen','gate-open.webp'],
     ['edge','edge.webp'],['edgeNub','edge-nub.webp'],
@@ -20901,7 +20915,7 @@ const TILESET_IMG_OK={};
       im.src=base+file;
     });
   });
-})();
+});
 /* 手直し 道順フィールド試作：fullart一枚絵をやめてタイル描画（木・岩の画像タイル／画像が無ければ絵文字
    フォールバック＝下のタイルセット描画ロジックがそのまま担当）に切り替えるゾーンの一覧。
    この配列に足す/外すだけで対象ゾーンを1か所で切替できる（現在はゾーン1のみ試作）。 */
@@ -28790,16 +28804,16 @@ const parallaxBgOK=new Set();
 /* 手直し はかせトーク2§3-3：はかせ2枚（フィールド全身／会話ウィンドウの顔）。hero-girl方式のプリロード判定流儀＝
    無ければフラグfalseのまま＝絵文字フォールバックで全機能成立（画像が後から置かれたら次回ロードで自動的に画像表示） */
 let hakaseImgOK=false, hakaseFaceImgOK=false;
-(function(){
+soonAssets.add(function(){
   const a=new Image(); a.onload=()=>{hakaseImgOK=true;}; a.onerror=()=>{}; a.src='images/sprites/hakase.webp';
   const b=new Image(); b.onload=()=>{hakaseFaceImgOK=true;op1SetManaFace();}; b.onerror=()=>{}; b.src='images/sprites/hakase-face.webp';
-})();
+});
 /* 手直し(けんきゅうじょ画像組み込み)：images/lab.webp（512×512・実在）。hero-girl方式のプリロード判定流儀＝
    無ければフラグfalseのまま＝現行表示（絵文字🔬等）のみで全機能成立。適用箇所はrenderLab()とshowLabOpenOverlay() */
 let labImgOK=false;
-(function(){
+soonAssets.add(function(){
   const im=new Image(); im.onload=()=>{labImgOK=true;}; im.onerror=()=>{}; im.src='images/lab.webp';
-})();
+});
 /* §3: 座標からtree1/tree2を選ぶ（決定論的） */
 function z1TreeIsTwo(x,y){ return ((x*3+y*7)%2)===1; }
 /* §4: 外周Tの決定論的揺らぎ（大きさ1.2〜1.6倍・反転・縦±4px）。内側Tにも同じ式を使う */
@@ -38971,6 +38985,7 @@ function kakitoriSelfTest(){
 }
 /* 筆順データの収録率チェック（KAKITORI_STROKESはdeferで読み込むため、全リソース読み込み後に確認する） */
 window.addEventListener('load',()=>{
+  if(!window.KAKITORI_STROKES&&window.kmBootFresh) return;   // 起動の後に読む端末
   if(!window.KAKITORI_STROKES){ console.log('[kakitoriDataCheck] FAIL  KAKITORI_STROKESが読み込まれていません'); return; }
   const missing=K.filter(k=>!window.KAKITORI_STROKES[k.c]).map(k=>k.c);
   console.log('[kakitoriDataCheck] '+(missing.length?('FAIL  未収録:'+missing.join('')):'OK  K配列'+K.length+'字ぶん すべて筆順データあり'));
@@ -42032,7 +42047,7 @@ $('soundBtn').textContent=soundOn?'🔊':'🔇';
   ];
   const roll=Math.random();
   const i=roll<0.15?0:roll<0.30?1:roll<0.45?2:roll<0.60?3:roll<0.75?4:5;
-  hero.querySelector('.title-art').style.backgroundImage="url('images/title/"+HEROES[i].file+"?v=20260928')";
+  hero.querySelector('.title-art').style.backgroundImage="url('images/title/"+HEROES[i].file+"?v=20261230')";
   hero.dataset.hero=HEROES[i].key;
 })();
 bindFieldControls();   // 第4弾：フィールドの十字ボタン・スワイプ操作バインド

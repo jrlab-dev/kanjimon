@@ -465,7 +465,10 @@
       entryOpened();
     }else{
       // 日本語：すぐ押せる。assets.json は裏で読み、届いたら言語の設定欄などを用意する
+      // 2026-12-30：自動で始めるときは、ゲームの通信をじゃましないよう少し後（または設定を開いた時）に読む
+      const later=autoStart;
       entryOpened();
+      if(later)await new Promise(resolve=>{setTimeout(resolve,25000);$('settings').addEventListener('toggle',resolve,{once:true});});
       await fetchManifest();
       if(manifest)await L.connect?.(manifest,canChangeLanguage);
       readyStatus();refresh();
