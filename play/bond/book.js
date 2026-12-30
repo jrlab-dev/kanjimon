@@ -268,5 +268,6 @@ function act(name,arg){
  }
 }
 B.book=()=>{place=false;queue=[];page=scroll=0;query='';tab=!early()&&bondReview.size?3:0;library()};
+B.followStone=w=>{const r=rowOf(w);if(!r||!B.rewards().rows.includes(r))return;place=true;area=r.area;queue=[];scroll=0;detail(w)};
 B.stones=(i,won=[])=>{place=true;area=i;queue=won.slice();scroll=0;if(queue.length)detail(B.fourById[queue[0]],true);else stoneList()};
 })();

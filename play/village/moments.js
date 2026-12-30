@@ -1,28 +1,8 @@
 // 小さな舞台でその時の仲間と遊具を再現する。端末のカメラ・画像保存は使わない。
 window.kanjiMoments=function(T,actors,park){
- const pages=['なかまの 一日','あそびの 大はっけん','きらめく コレクション'];
- // id 0..8 は遊具の色を問わない。終盤の3組は指定色をそろえる。
- const book=[
-   ['ひなたぼっこ',1,[],'ぽかぽかの おひるね'],
-   ['おいかけっこ',2,[],'まて まて！'],
-   ['くるりん ダンス',3,[],'３人で ポーズ！'],
-   ['空で タッチ',2,[0,2],'とんだり ゆれたり'],
-   ['光の ふんすい',2,[1,3],'水と 大きな わっか'],
-   ['花の ふとん',2,[4,5],'花に つつまれて ひとやすみ'],
-   ['くるくる 行進',2,[6,7],'まわるもの どうし'],
-   ['空まで ジャンプ',2,[2,9],'ジャンプで 空の のりものへ'],
-   ['風の パレード',2,[10,11],'風に なびく はた'],
-   ['夕やけ ブランコ',2,[0,12],'２色で いっしょに ゆらゆら'],
-   ['星の 大回転',2,[3,27],'にじと 星を むすぶ わっか'],
-   ['ふたごの 王国',3,[23,35],'夕やけと 星ぞらの 王さま']
- ].map(([title,n,pair,clue],id)=>({id,title,n,pair,clue}));
- const fits=(r,k,id)=>r.id>=9?id===r.pair[k]:id%12===r.pair[k];
- function pairAt(r,plots,area,ride){
-   if(!r.pair.length)return [];
-   for(const a of plots)if((area==null||a[3]===area)&&fits(r,0,a[0]))
-     for(const b of plots)if(a[3]===b[3]&&fits(r,1,b[0])&&(ride==null||a[0]===ride||b[0]===ride)&&Math.hypot(a[1]-b[1],a[2]-b[2])<=6.25)return [a[0],b[0]];
-   return null
- }
+ const pages=['なかまの 一日','あそびの 大はっけん','きらめく コレクション','よぞらの たび'];
+ // id 0..8 は遊具の色を問わない。後半の組は指定色をそろえる。
+ const {book,fits,pairAt}=window.MuraTown.quick.photoRules;
  function records(list,chars,ids){
    const result=new Map();
    if(Array.isArray(list))for(const item of list){
@@ -35,7 +15,7 @@ window.kanjiMoments=function(T,actors,park){
  }
  function diorama(entry){
    const {id,who,rides}=entry,scene=new T.Scene(),cam=new T.OrthographicCamera(-4,4,4,-4,.1,80);
-   const night=[4,10,11].includes(id),dusk=[5,8,9].includes(id),life=id<3;
+   const night=[4,10,11,14,15].includes(id),dusk=[5,8,9,12,13].includes(id),life=id<3;
    const pi=Math.PI,{sin,cos}=Math;
    // A sky painted only once for this scene, behind the moving models.
    const sky=document.createElement('canvas');sky.width=512;sky.height=768;
@@ -131,10 +111,24 @@ window.kanjiMoments=function(T,actors,park){
        place(id===7?0:1,from+(to-from)*f,1.14+2.7*h+f*(id===7?1.05:1),.87,.38*sin(t*2.4));
        if(id===3)place(0,-1.73+.89*f,1.3+.79*f,.9,-.3*f)
      }
+     if(id===12){
+       place(1,1.73+.86*sin(t*1.2),1.26+.14*cos(t*3),1.32,.12*cos(t*2));
+       const flight=(1-cos(2.35*t))*.5;
+       place(0,-1.73+2.38*flight,1.1+2.6*4*flight*(1-flight)+flight,1.04,.47*sin(2.35*t))
+     }
+     if(id===13)place(1,1.72-1.7*(.5-.5*cos(t*1.8)),1.42+1.34*Math.abs(sin(.9*t)),1.2,.27*sin(t*2));
+     if(id===14)for(let k=0;k<2;k++)place(k,parts[k].position.x+.83*sin(t*2+k*pi),1.34+.37*cos(t*2),1.04,.24*sin(3*t+k*pi),1.05);
+     if(id===15){
+       place(1,1.78+.58*cos(t*1.6),1.42+.29*sin(t*2.1),1.48,.17*sin(t*2));
+       place(2,.36*sin(t*1.6),1.85+1.28*Math.abs(sin(t*2)),1.25,.29*cos(t*3));
+     }
      if(id===11)place(2,0,.94+.58*Math.abs(sin(pulse)),1.24,.2*cos(pulse));
      for(let i=0;i<56;i++){
        const f=(i/56+t*.42)%1,a=i*2.4;let x,y,z,s=.078;
        if(id===0){x=.72+f+sin(a)*.13;y=1.2+f*1.7;z=-.2;s=i%5?0:.09*(1-f)}
+       else if(id===15){x=4.6-f*6+(i%7)*.22;y=5.7-f*4.7+(i%5)*.15;z=1.2*sin(a);s=.09*(1-f)}
+       else if(id===14){x=3.33*cos(a+t);y=2.6+1.4*sin(a*2+t);z=.4*sin(a+t);s=.052+.05*Math.abs(sin(a+2*t))}
+       else if(id===12||id===13){x=3.6-7.2*f;y=2+sin(a)*1.38+.62*cos(t*2+f*5);z=sin(a);s=.083*sin(f*pi)}
        else if(id===4||id===10||id===11){
          const j=i%2,g=(t*.62+j*.5)%1;
          x=(j?1.61:-1.61)+1.55*cos(a)*g;y=3.58+1.66*sin(a)*g-.85*g*g;z=-.4+.48*cos(i);s=.135*(1-g*g)

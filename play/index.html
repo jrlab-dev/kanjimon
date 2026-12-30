@@ -4110,10 +4110,10 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <link rel="stylesheet" href="bond/skills.css?v=20261221-library">
 <script src="bond/art.js?v=20261222-notes"></script>
 <script src="bond/skills.js?v=20261227-quick"></script>
-<script src="bond/book.js?v=20261227-quick"></script>
+<script src="bond/book.js?v=20261230-loop"></script>
 <link rel="stylesheet" href="village/town.css?v=20261221-bond">
 <script src="village/words.js?v=20261221-bond" defer></script>
-<script src="village/town.js?v=20261230-story3d" defer></script>
+<script src="village/town.js?v=20261230-loop" defer></script>
 <style>#qPanel{border:0;border-radius:25px;color:#394561;background:#fff8e6;margin:auto;width:min(94vw,430px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 50px #10203670;text-align:center;padding:16px;font-family:inherit;touch-action:pan-y}
 #qPanel[open]{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 #qPanel::backdrop{background:#142842ad}
@@ -4247,6 +4247,27 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
  #freeOverlay:has(#qFieldStone) .btn{padding-block:7px;min-height:40px}
  #qPanel:has(.qvStone) .qvFestival{padding-block:3px}
 }
+#qPanel .qvWish{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 12px;font-size:14px;line-height:1.3;background:#f3ecff;color:#4a316e;border:2px solid #c9afec;border-radius:15px;box-shadow:0 3px #b69cd6;text-align:left}
+#qPanel .qvWish b{font-size:13px;text-align:right}
+#qPanel .qvWordReady{color:#164460;background:#e5f5ff;border-color:#90c3e1;box-shadow:0 3px #87b3cc}
+#qPanel .qvNext{display:block;font:800 13px/1.4 system-ui,sans-serif;margin-top:3px;color:#622f0b;text-shadow:none}
+#qPanel button:has(.qvNext){padding:8px 6px;background:linear-gradient(115deg,#f36a3e 0%,#fc8b30 100%)}
+#qPanel button:has(.qvNext) .qvNext{background:#fff1c8;border-radius:20px;width:fit-content;max-width:100%;margin:4px auto 0;padding:2px 13px}
+#qPanel:has(.qp8):has(.qvStone) .qvFestival{font-size:13px;line-height:1.32;padding-block:4px}
+#qPanel:has(.qp8):has(.qvStone) .qpic{height:clamp(78px,calc(100dvh - 514px),225px)}
+@media(max-height:700px){
+ #qPanel:has(.qvStone) .qvWish{padding:5px 7px;font-size:13px;min-height:42px}
+ #qPanel:has(.qvStone) .qvFestival .qvArt{--qvs-height:54px}
+ #qPanel:has(.qp8):has(.qvStone){gap:5px;padding:9px}
+ #qPanel:has(.qp8):has(.qvStone) .qprize{padding:3px;font-size:13px;line-height:1.25}
+ #qPanel:has(.qp8):has(.qvStone) p{font-size:13px}
+ #qPanel:has(.qp8):has(.qvStone) .btn{padding-block:5px;min-height:40px}
+}
+
+#qPanel .qvWish b{flex:none;white-space:nowrap}
+#qPanel .qvWish span{text-wrap:balance;line-break:strict}
+#qPanel .qvWordReady span{display:grid;gap:1px;line-height:1.2;font-size:13px}
+#qPanel .qvWordReady strong{font-size:16px;letter-spacing:.07em}
 
 #kmWalk{padding:0;margin:auto;width:100%;height:100%;max-width:100%;max-height:100%;border:0;background:#97d8ff;color:#183f47;overscroll-behavior:none;overflow:hidden;touch-action:none;font:900 clamp(15px,4vw,18px)/1.35 system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
 #kmWalk::backdrop{background:#132834}
@@ -4405,6 +4426,26 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
  #kmWalk .kmAlbum{top:53%;width:85%;grid-template-columns:repeat(4,1fr);max-height:calc(100% - 172px)}
  #kmWalk .kmAlbum.kmClue{grid-template-columns:repeat(2,1fr)}
  #kmWalk .kmPrint canvas,#kmWalk .kmPrint small{height:15vh}
+}
+
+/* The newly earned tablets light up in the village without covering the next battle button. */
+#kmWalk .kmNote.kmStones{background:linear-gradient(110deg,#103d51,#204966 54%,#14304d);color:#fff9dc;border:2px solid #ffdb70;padding:6px 8px 8px;line-height:1.18;font-size:clamp(16px,4.5vw,20px);box-shadow:0 3px 0 #853f16,0 6px 18px #0b222748}
+#kmWalk .kmStones small{color:#ffe884;line-height:1.35}
+#kmWalk .kmStones div{display:flex;justify-content:center;gap:clamp(3px,1vw,6px);margin:5px 0 0}
+#kmWalk .kmStones i{width:clamp(11px,3.6vw,17px);height:12px;border-radius:3px;border:1px solid #7598b2;background:#0e2738}
+#kmWalk .kmStones i.lit{border-color:#fff5bf;background:linear-gradient(140deg,#fff5b5 44%,#f4ad36 45%);box-shadow:0 1px 0 #a5651b}
+#kmWalk .kmStones i.fresh{box-shadow:0 0 6px #ffce46}
+#kmWalk:has(.kmStones) .kmCamera{top:calc(154px + env(safe-area-inset-top))}
+@media(min-height:571px) and (max-height:660px){
+ #kmWalk .kmCamera{top:calc(138px + env(safe-area-inset-top))}
+}
+@media(max-height:660px){
+ #kmWalk .kmNote.kmStones{font-size:15px;padding:4px 8px 6px}
+ #kmWalk:has(.kmStones) .kmCamera{top:calc(141px + env(safe-area-inset-top))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #kmWalk .kmStones i.fresh{animation:kmEarn .58s backwards ease-out}
+ @keyframes kmEarn{0%{scale:.45;opacity:.3}65%{scale:1.35;translate:0 -3px;box-shadow:0 0 12px 3px #fff9ae}100%{scale:1;translate:0 0}}
 }
 
 #imageLoading.qwait{background-size:cover!important;background-position:center!important;opacity:0}
@@ -13235,7 +13276,7 @@ const Q=(()=>{
    if(sn<=8&&!d.pics.includes(sn))d.pics.push(sn);
    d.limit=Math.max(d.limit,Math.min(STAGE_COUNT,sn+1));
    d.result={sn,first,joined:d.runs[sn]?.joined||0};
-   if(Number.isInteger(d.runs[sn]?.villageFriend))d.result.villageFriend=d.runs[sn].villageFriend;
+   if(d.runs[sn]?.tabletWord)d.result.tabletWord=d.runs[sn].tabletWord;
    if(prize?.sn===sn&&prize.seq===spawnSeq)prize.result=d.result;
    delete d.runs[sn];if(first&&sn<STAGE_COUNT)d.stage=sn+1;
  }
@@ -13296,7 +13337,20 @@ const Q=(()=>{
  const town=()=>window.MuraTown?.quick;
  // A single unmet village job per quick-battle run. No reading, answer or random draw.
  let villagePick;
- const invited=()=>Number.isInteger(d.result?.villageFriend)?K[d.result.villageFriend]?.c:'';
+ const invited=()=>town()?.pending()||'';
+ const villagePriority=i=>{
+   if(!K[i]||caught.has(i)||separated.has(i)||bodies.has(i))return 0;
+   const role=town().role(K[i].c);
+   return role?role.priority+1:0;
+ };
+ function nominee(list){
+   let pick=null,best=0;
+   for(const i of list){
+     const priority=villagePriority(i);
+     if(priority>best){pick=i;best=priority}
+   }
+   return pick
+ }
  q.villageStart=sn=>{
    const pick=d.runs[sn]?.villagePick;
    villagePick=Number.isInteger(pick)&&K[pick]?pick:undefined;
@@ -13308,33 +13362,74 @@ const Q=(()=>{
    if(!villageReady()||enemyShiny||isIntruder||isReviewIntruder||battleMode!=='party'||caught.has(idx)||separated.has(idx)||bodies.has(idx))return;
    const quick=battleSource==='quick';
    if(!quick&&battleSource!=='field')return;
-   const priority=i=>!K[i]||caught.has(i)||separated.has(i)||bodies.has(i)?0:town().role(K[i].c)?.priority||0;
    if(quick&&villagePick===undefined){
-     let best=0;villagePick=null;
-     for(const i of queue.slice(enemyPos)){
-       const p=priority(i);
-       if(p>best){best=p;villagePick=i}
-     }
+     const rest=queue.slice(enemyPos);
+     const word=tabletFor(rest.filter(i=>villagePriority(i)>0));
+     villagePick=word?[...rest].reverse().find(i=>villagePriority(i)&&word.includes(K[i].c)):nominee(rest);
      if(villagePick!==null&&d.runs[curStage])d.runs[curStage].villagePick=villagePick;
    }
-   if((quick&&idx!==villagePick)||!priority(idx))return;
+   if((quick&&idx!==villagePick)||!villagePriority(idx))return;
    const tag=document.createElement('span');tag.id='qVillageNeed';
-   tag.innerHTML=villageIcon+'村で さがし中';
+   const key=quick&&tabletFor([idx]);
+   if(invited()&&!key)return;
+   tag.innerHTML=key?'◆ 石板の なかま':villageIcon+'村で さがし中';
+   tag.dataset.foe=String(idx);
    $('eType').append(tag)
  };
  q.villageGot=idx=>{
    if(!villageReady()||!caught.has(idx))return;
    const c=K[idx].c,role=town().role(c);if(!role)return;
-   const chosen=battleSource==='quick'&&villagePick===idx;
    const run=battleSource==='quick'&&d.runs[curStage];
-   if(run&&(chosen||run.villageFriend==null))run.villageFriend=idx;
+   if(run&&!run.tabletWord&&!enemyShiny){
+     const word=tabletFor([idx],true);
+     if(word)run.tabletWord=word
+   }
+   if(enemyShiny||isIntruder||isReviewIntruder||$('qVillageNeed')?.dataset.foe!==String(idx))return;
+   if(battleSource==='quick'&&villagePick!==idx)return;
+   const key=run&&run.tabletWord;
+   if(!key&&!invited())village.pendingFriend=c;
    $('qVillageNeed')?.remove();$('qVillageGain')?.remove();
    const tag=document.createElement('div');tag.id='qVillageGain';tag.setAttribute('role','status');
    tag.innerHTML='<b>'+villageIcon+'村の しごと</b><span></span>';
-   tag.lastChild.textContent='「'+c+'」で '+role.job;
-   const compact=$('enemyInfo').offsetHeight&&matchMedia('(max-height:720px), (max-width:355px)').matches;
+   if(key){tag.firstChild.textContent='◆ 村の 石板';tag.lastChild.textContent=key+'　字が そろった！'}
+   else tag.lastChild.textContent='「'+c+'」で '+role.job;
+   const compact=$('enemyInfo').offsetHeight&&matchMedia('(max-height:810px), (max-width:375px)').matches;
    $(compact?'eType':'bScene').append(tag);
    setTimeout(()=>tag.remove(),2100)
+ };
+ // Read-only preview. No drops, random draws or save changes during rendering.
+ function tabletFor(next,earned=false){
+   if(!window.Kizuna||!next.length)return '';
+   const targets=new Set(next);
+   for(const row of Kizuna.rewards().rows){
+     const w=Kizuna.fourById[row.id];
+     if(!w||bondLearned.has(w))continue;
+     const ids=Array.from(new Set([...w].map(c=>IDX[c])));
+     if(!ids.some(i=>targets.has(i)))continue;
+     if(ids.every(i=>owned(i)||(!earned&&targets.has(i)&&villagePriority(i))))return w
+   }
+   return ''
+ }
+ function nextGlimpse(n,target,first){
+   if(!first||n<9||!target||target!==n+1||!openVillage()||has(target)||d.runs[target])return '';
+   const a=town().collection(),gate=a.gates.find(g=>g>a.stage);
+   const incoming=stageKanji(target).filter(i=>villagePriority(i)>0),pick=nominee(incoming);
+   let line='';
+   if(tabletFor(incoming))line='石板の 字が そろうかも！';
+   else if(gate&&a.stage===target&&gate-target<=3&&a.saved){
+     line='あと '+(gate-target)+'面で たからばこ ×'+Math.min(4,a.saved);
+   }else if(!invited()&&pick!=null){
+     const job=town().role(K[pick].c).job;
+     // No target glyph or reading is revealed.
+     if(!job.includes(K[pick].c))line=job+' 子を さがそう';
+   }else if(gate&&a.stage===target&&gate-target<=2){
+     line='あと '+(gate-target)+'面で あそびが ふえるよ';
+   }
+   return line?'<small class="qvNext">'+line+'</small>':''
+ }
+ q.tabletDetail=()=>{
+   const w=d.result?.tabletWord;
+   if(w&&Kizuna.rewards().rows.some(r=>Kizuna.fourById[r.id]===w))Kizuna.followStone(w)
  };
  function stoneLine(g){
    if(g.done)return 'ぜんぶ そろった！';
@@ -13345,12 +13440,11 @@ const Q=(()=>{
    const g=town()?.stoneGoal();if(!g)return '';
    return '<button class="qvStone" onclick="Q.stoneTrip()"><b>◆ 石板 '+g.count+'/'+g.total+'</b><span>'+stoneLine(g)+'</span><i>›</i></button>'
  }
- q.stoneTrip=()=>{
+ q.stoneTrip=(story=false)=>{
    const g=town()?.stoneGoal();
-   if(!g||g.done||g.left||!town().accepted())return q.village(false);
-   villageWalk(false,g.area)
+   if(g)villageWalk(story,!g.done&&!g.left&&town().accepted()?g.area:'','stone')
  };
-
+ q.trip=purpose=>villageWalk(false,'',purpose);
  const openVillage=()=>limit()>8&&town()&&window.qVillageScene;
  const villageArt=(chars,fresh='')=>'<div class="qvArt" aria-hidden="true">'+window.qVillageScene(chars,fresh)+'</div>';
  const villageYear=n=>GRADE_ZONES.find(z=>z.to===n)?.grade;
@@ -13366,20 +13460,31 @@ const Q=(()=>{
    if(!d.result.first)return openVillage()?stoneLink():'';
    if(n===4&&limit()<=8)return mail('村から おてがみ','おじいさんから とどいたよ',true);
    if(!openVillage())return '';
-   const year=villageYear(n);
-   const medal=stoneLink()+(year===1?'<div class="qvFestival">★ １年生 しゅうりょう ★<br>「ひとやすみ」で 村へ いけるよ</div>':year?'<div class="qvFestival"><b>★ '+year+'年生 しゅうりょう ★</b>'+villageArt(town().chars())+'</div>':'');
+   const word=d.result.tabletWord;
+   const found=word&&Kizuna.rewards().rows.some(r=>Kizuna.fourById[r.id]===word)&&[...word].every(c=>owned(IDX[c]));
+   const year=villageYear(n),a=town().collection(),pin=town().photoHint();
+   const medal=stoneLink()+(year===1?'<div class="qvFestival">★ １年生 しゅうりょう！ 村へ いけるよ</div>':year?'<div class="qvFestival"><b>★ '+year+'年生 しゅうりょう ★</b>'+villageArt(town().chars())+'</div>':'');
    const notice=town().arrival(n);
-   if(notice&&!d.result.villageDone)return medal+mail('村に あたらしい 箱！',notice,false);
-   if(!villageDue(n)||d.result.villageDone)return medal;
+   if(notice&&a.boxes&&!found)return medal+mail('村に あたらしい 箱！',notice,false,'box');
+   if(found)return medal+'<button class="qvWish qvWordReady" onclick="Q.tabletDetail()"><span><strong>◆ '+word+'</strong>字が そろった！</span><b>'+(q.needForms(word,true).length?'よみを 見る':'石板を 見る')+' ›</b></button>';
+   if(pin)return medal+photoCard(pin);
+   if(notice&&!d.result.villageDone&&!invited())return medal+mail('村の あそび',notice,false);
+   if((!villageDue(n)||d.result.villageDone)&&!(n===9&&invited()&&town().chars().length))return medal;
    const task=town().next(invited());
    return medal+(task?mail(task.snack?'村の りんご':'村の おてつだい',task.request,false):'');
  }
- function mail(title,line,letter){
-   return '<button class="qvMail" id="qVillageMail" onclick="Q.village('+letter+')"><img src="images/mura-npc-daiku.webp" alt=""><span>'+title+'<small>'+line+'</small></span><b>›</b></button>';
+ function photoCard(pin){
+   return '<button class="qvWish" onclick="Q.trip(&quot;photo&quot;)"><span>★ '+pin.title+'</span><b>'+pin.line+' ›</b></button>'
+ }
+ function mail(title,line,letter,intent=''){
+   const go=intent?"Q.trip('"+intent+"')":'Q.village('+letter+')';
+   return '<button class="qvMail" id="qVillageMail" onclick="'+go+'"><img src="images/mura-npc-daiku.webp" alt=""><span>'+title+'<small>'+line+'</small></span><b>›</b></button>';
  }
  function villageRest(){
-   const ready=openVillage()?town().collection().boxes:0;
-   return openVillage()?'<button class="qvMail" id="qVillageOpen" onclick="Q.village(false)"><img src="images/mura-npc-daiku.webp" alt=""><span>かんじの村　'+town().chars().length+'人<small>'+(ready?'たからばこ ×'+ready:'むらを みにいく')+'</small></span><b>›</b></button>':'';
+   if(!openVillage())return '';
+   const ready=town().collection().boxes,pin=town().photoHint(),c=invited();
+   const label=ready?'たからばこ ×'+ready+(c?'・「'+c+'」の しごと':''):c?'「'+c+'」の しごと':'むらを みにいく';
+   return '<button class="qvMail" id="qVillageOpen" onclick="'+(ready?"Q.trip('box')":"Q.village(false)")+'"><img src="images/mura-npc-daiku.webp" alt=""><span>かんじの村　'+town().chars().length+'人<small>'+label+'</small></span><b>›</b></button>'+(pin?photoCard(pin):'');
  }
  const villageBack=()=>d.result?result(d.result.sn):pause();
  const powerInfo=(count='')=>'<p class="qvCount">'+(count?'<span>村人 '+count+'人</span>':'')+(village.power===0?'村の力 0　りんごで かいふく！':'村の力　あと '+(village.power??10)+' 回')+'</p>';
@@ -13387,17 +13492,17 @@ const Q=(()=>{
  q.villageBack=villageBack;
  const walkFiles=/*KM_WALK_FILES*/null;
  let walkingLoad;
- q.fieldVillage=view=>villageWalk(true,view);
+ q.fieldVillage=(view,intent='')=>villageWalk(true,view,intent);
  q.fieldStone=()=>{
    $('qFieldStone')?.remove();
    if(window.KanjimonGameI18n?.active||!muraUnlocked()||!town())return;
    const goal=town().stoneGoal();if(!goal)return;
    const b=document.createElement('button');b.className='qvStone';b.id='qFieldStone';
    b.innerHTML='<b>◆ 石板 '+goal.count+'/'+goal.total+'</b><span>'+stoneLine(goal)+'</span><i>›</i>';
-   b.onclick=()=>q.fieldVillage(!goal.done&&!goal.left&&town().accepted()?goal.area:'');
+   b.onclick=()=>q.stoneTrip(true);
    $('freeTamaGuide').after(b)
  };
- function villageWalk(story=false,view=''){
+ function villageWalk(story=false,view='',intent=''){
    if($('kmWalk')||$('muraTown')?.open)return;
    const dialog=document.createElement('dialog');dialog.id='kmWalk';
    dialog.setAttribute('aria-label','かんじの村');
@@ -13405,10 +13510,19 @@ const Q=(()=>{
    document.body.append(dialog);dialog.showModal();
    let stop;
    function leave(){if(!dialog.isConnected)return;stop?.();dialog.close();dialog.remove()}
-   const back=()=>{leave();if(story){updateTownFieldInfo();return}villageBack()};
+   const back=()=>{leave();if(story){
+     updateTownFieldInfo();
+     if($('qFieldStone'))q.fieldStone();
+     const gift=$('kmNewSet');
+     if(gift?.dataset.zone){
+       const notice=town().arrival(+gift.dataset.zone);
+       if(!notice)gift.remove();else gift.textContent='★ 村へ　'+notice
+     }
+     return
+   }villageBack()};
    dialog.oncancel=e=>{e.preventDefault();back()};dialog.querySelector('button').onclick=back;
    const flat=()=>{if(dialog.isConnected){leave();if(story)MuraTown.open(view);else q.village(false,true)}};
-   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','park.js','moments.js','walk.js'].map(n=>'village/'+n+'?v=20261230-story3d')).map(src=>new Promise((ok,no)=>{
+   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','park.js','moments.js','walk.js'].map(n=>'village/'+n+'?v=20261230-loop')).map(src=>new Promise((ok,no)=>{
      const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)
    }))).catch(e=>{walkingLoad=null;throw e});
    const timer=setTimeout(flat,9000);
@@ -13416,7 +13530,7 @@ const Q=(()=>{
      if(!dialog.isConnected)return;
      const r=story?null:d.result;
      stop=window.kanjiWalk(dialog,{
-       api:r&&invited()?{...town(),next:()=>town().next(invited())}:town(),back,flat,story,view,
+       api:town(),back,flat,story,view,intent,
        next:r?(r.sn<STAGE_COUNT?'つぎへ　'+stageName(r.sn+1):'たびの きろく'):'',
        advance(){leave();if(!r)pause();else if(r.sn<STAGE_COUNT)q.next(r.sn+1);else q.finish()},
        power:()=>village.power??10,
@@ -13474,7 +13588,7 @@ const Q=(()=>{
   const line=replay?labels[n-1]:first&&q.line(n)?q.line(n):n===8&&a.length===8?'とうきょう　８まい そろった！':data.joined?'あたらしい なかま　'+data.joined+'たい':n<=8?labels[n-1]:'よく がんばったね！';
   display('<div class="qhead">'+(replay?'たびの え':n===STAGE_COUNT?'ぜんステージ クリア！':'クリア！')+'</div><h2>'+stageName(n)+'</h2>'+
    (n<=8?'<div class="qpic qp'+n+(still?' still':'')+'" style="background-image:url('+art(n)+')">'+Q.scene(n)+'<strong>'+signs[n-1]+'</strong><span class="qseal">東京　'+n+'</span></div>':'')+
-   '<p>'+line+'</p>'+(replay?'':recap(n))+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+villageOffer(n,replay)+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
+   '<p>'+line+'</p>'+(replay?'':recap(n))+(replay?btn('えらびなおす','Q.book()',true):btn(target?(first?'つぎへ　':'たびの つづき　')+stageName(target)+nextGlimpse(n,target,first):'たびの きろく',target?'Q.next('+target+')':'Q.finish()',true)+(!first?btn('もういちど','Q.next('+n+')'):'')+villageOffer(n,replay)+btn('ひとやすみ','Q.pause()'))+q.tools(n,replay),replay?book:pause);if(n===6)q.train()
  }
  q.finish=()=>{d.result=null;write(()=>{home();book()})};
  Object.assign(q,{play,title,setup,limit,has,pause,home,book,mark});
@@ -19420,7 +19534,7 @@ function showFreeTamaGuide(zone){
     const message=zone===8?'かんじの村に いってみよう！':MuraTown.quick.arrival(zone);
     if(message){
       const button=document.createElement('button');button.id='kmNewSet';
-      button.textContent=(zone===8?'★ ':'★ 村へ　')+message;button.onclick=()=>Q.fieldVillage();
+      button.textContent=(zone===8?'★ ':'★ 村へ　')+message;if(zone!==8)button.dataset.zone=zone;button.onclick=()=>Q.fieldVillage('',zone!==8&&MuraTown.quick.collection().boxes?'box':'');
       $('freeTamaGuide').after(button)
     }
   }
@@ -19864,8 +19978,7 @@ function onTamashiiCorrect(btn, idx, seq, onDone){
       prepareNewCompanion(idx);
       // 序盤改善 第4弾 H0：分かれていた子は、caught に加える前に separated・soulZone から外す（重なったまま保存すると止まる）。
       // げんきはgenkiOfの遅延初期化で自動的に満タン
-      addCaughtExclusive(idx); save();
-      if(!wasSeparated)Q.villageGot(idx);
+      addCaughtExclusive(idx); if(!wasSeparated)Q.villageGot(idx);save();
       autoJoinParty(idx);   // 弾3-0：なかまの自動てもち入り
       // 序盤改善 B3/B4：チュートリアルの たましいで仲間が増えた回数。仲間が3体そろったら、自動こうたいを1行で伝える
       let tutSwapLine=false;

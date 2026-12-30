@@ -183,7 +183,7 @@ window.kanjiWalk=function(root,opts){
  }
  function offerPhoto(ride=null){
    const taken=snapshots(),available=moments.book.filter(r=>!taken.has(r.id)&&ready(r,ride));
-   const next=available.find(r=>r.pair.length)||available[0];
+   const next=available.find(r=>r.id===api.photoPin?.())||available.find(r=>r.pair.length)||available[0];
    if(!next&&(ride!==null||phase==='done'))return;
    cameraButton.hidden=false;cameraButton.classList.toggle('lit',!!next);
    cameraButton.textContent=next?'とれるよ！':'おもいで';
@@ -259,10 +259,13 @@ window.kanjiWalk=function(root,opts){
  }
  function photoName(id,series=false){return (series?park.series[Math.floor(id/12)]+'の ':'')+nameOf(id)}
  function photoBook(page=albumPage){
-   reset('case');albumPage=(page+3)%3;
-   const taken=snapshots();
+   const taken=snapshots(),count=state().stage>=35||[...taken.keys()].some(id=>id>=12)?4:3;
+   reset('case');albumPage=(page+count)%count;
+   const special=albumPage===3,number=[...taken.keys()].filter(k=>(k>=12)===special).length;
    popup.classList.add('kmAlbum');popup.hidden=false;
-   hint('おもいで ずかん　'+taken.size+' / 12',taken.size===12?'ぜんぶ そろった！　村の 写真家':moments.pages[albumPage]+'　'+(albumPage+1)+' / 3');
+   const label=special?'おまけの 写真　'+number+' / 4':'おもいで ずかん　'+number+' / 12';
+   const won=special?number===4:number===12;
+   hint(label,won?(special?'★ ４まい そろった！':'ぜんぶ そろった！　村の 写真家'):moments.pages[albumPage]+'　'+(albumPage+1)+' / '+count);
    for(const r of moments.book.slice(albumPage*4,albumPage*4+4)){
      const item=document.createElement('button'),entry=taken.get(r.id),ok=ready(r);
      item.className='kmPrint';item.dataset.moment=r.id;
@@ -272,6 +275,7 @@ window.kanjiWalk=function(root,opts){
        const clue=document.createElement('small');clue.textContent=chars.length<r.n?'村人 '+r.n+'人から':r.clue;
        item.classList.add(ok?'found':'secret');item.append(clue)
      }
+     if(!entry&&api.photoPin?.()===r.id)label.textContent='★ '+(ok?'とれるよ！':'ねらい中');
      item.append(label);item.onclick=()=>entry||ok?shoot(r,entry):photoHint(r);
      popup.append(item)
    }
@@ -303,7 +307,24 @@ window.kanjiWalk=function(root,opts){
        popup.append(b)
      }
    }
-   but('おもいで',()=>photoBook());but('村を みる',explore)
+   but('おもいで',()=>photoBook());but('村を みる',explore);
+   if(api.pinPhoto&&!snapshots().has(r.id)){
+     const pinned=api.photoPin()===r.id;
+     but(pinned?'★ めじるしを はずす':'☆ この１まいを ねらう',()=>{
+       if(api.pinPhoto(r.id))photoHint(r);
+       else hint('きろく できなかったよ','もういちど ためしてね')
+     },pinned?'kmTeal':'kmGold')
+   }
+ }
+ function pinnedPhoto(r){
+   albumPage=Math.floor(r.id/4);
+   if(snapshots().has(r.id))return photoBook();
+   if(chars.length>=r.n){
+     const pair=moments.pairAt(r,state().plots,null);
+     if(pair?.length)switchTo(state().plots.find(p=>p[0]===pair[0])[3])
+   }
+   if(ready(r))shoot(r);
+   else photoHint(r)
  }
  function shoot(r,entry=null){
    const pair=entry?.rides||ready(r,phase==='ride'?rideId:null);
@@ -320,8 +341,10 @@ window.kanjiWalk=function(root,opts){
        const saved=[...snapshots().values(),data];
        if(!api.savePhotos(saved))return hint('きろく できなかったよ','もういちど パシャ！');
        shutter.remove();film.pause=data.at;
+       const extra=r.id>=12,number=saved.filter(a=>(a.id>=12)===extra).length;
        const complete=saved.filter(a=>Math.floor(a.id/4)===albumPage).length===4;
-       hint(saved.length===12?'★ ぜんぶ そろった！':complete?'★ このページが そろった！':'★ '+r.title+' を とったよ！','おもいで　'+saved.length+' / 12');
+       hint(!extra&&number===12?'★ ぜんぶ そろった！':complete?'★ このページが そろった！':'★ '+r.title+' を とったよ！',
+         extra?'おまけの 写真　'+number+' / 4':'おもいで　'+number+' / 12');
        if(!reduce)burst({x:canvas.clientWidth/2,y:canvas.clientHeight*.46})
      },'kmGo kmShutter');
      shutter.dataset.shot=r.id
@@ -477,6 +500,23 @@ window.kanjiWalk=function(root,opts){
    for(let i=0;i<24;i++){ctx.translate(256,256);ctx.rotate(Math.PI/12);ctx.translate(-256,-256);ctx.beginPath();ctx.moveTo(256,256);ctx.lineTo(228,-170);ctx.lineTo(283,-170);ctx.fill()}
    const map=new T.CanvasTexture(bg);map.colorSpace=T.SRGBColorSpace;promo.scene.background=map
  }
+ // A visit from the chest card never spends a box before the player opens it.
+ function chestLobby(){
+   const {boxes,ids}=state();
+   reset('sealed');root.classList.add('kmShowcase');rewardStage(-1);boxTime=time;
+   hint('たからばこ ×'+boxes, 'あと '+(4-ids.length%4)+'こで '+eventsList[Math.floor(ids.length/4)+1]+'！');
+   but('１つ あける！',openChest,'kmGold');
+   const pending=api.pending();
+   if(pending&&chars.length)but('「'+pending+'」の しごと',()=>begin(),'kmTeal');
+   but('村を みる',explore);nextBattle()
+ }
+ // The large chest is also a touch target. Tapping the sky cannot spend it.
+ canvas.addEventListener('click',event=>{
+   if(phase!=='sealed'||!promo)return;
+   const r=canvas.getBoundingClientRect();
+   ray.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},promo.cam);
+   if(ray.intersectObject(promo.model,true).length)openChest()
+ },{signal:events.signal});
  function openChest(){
    if(phase==='gift'&&promo?.id===-1)return;
    const id=api.openGift();if(id===null)return hint('たからばこを ひらけなかったよ');
@@ -484,7 +524,7 @@ window.kanjiWalk=function(root,opts){
    hint('たからばこ','なにが でるかな？');rewardStage(-1);promo.prize=id
  }
  function renderPrize(){
-   const t=reduce?2:time-boxTime;
+   const t=phase==='sealed'?0:reduce?2:time-boxTime;
    if(t>=1.1&&promo.id===-1){
      const id=promo.prize;promo.scene.background.dispose();rewardStage(id);
      const {ids,boxes}=state(),count=ids.length;
@@ -498,7 +538,7 @@ window.kanjiWalk=function(root,opts){
    const half=(small?1.86:Math.max(2.2,m.userData.height*.66))/Math.min(1,canvas.clientWidth/canvas.clientHeight*1.17);
    const w=half*canvas.clientWidth/canvas.clientHeight;
    Object.assign(c,{left:-w,right:w,top:half,bottom:-half});c.updateProjectionMatrix();
-   m.userData.motion(reduce?0:t,Math.min(1,Math.max(0,(t-.47)*2.45)));
+   m.userData.motion(reduce?0:phase==='sealed'?time-boxTime:t,Math.min(1,Math.max(0,(t-.47)*2.45)));
    if(!small){m.rotation.y=reduce?-.3:-.28+.38*Math.sin(t*1.52);m.scale.setScalar(reduce?1:Math.min(1,.24+(t-1.1)*3))}
    renderer.render(promo.scene,c)
  }
@@ -605,7 +645,7 @@ window.kanjiWalk=function(root,opts){
    drag=null;pair=null;ghost.hidden=true;ring.material.color.set(0xffeb43);if(!mission())ring.visible=false;beacon.classList.remove('hit');contacts.clear()
  }
  function reset(mode){
-   tween=null;restorePark();endShow();abandon();phase=mode;selected='';dock.replaceChildren();beacon.hidden=true;ring.visible=false;
+   note.classList.remove('kmStones');tween=null;restorePark();endShow();abandon();phase=mode;selected='';dock.replaceChildren();beacon.hidden=true;ring.visible=false;
    el('#kmLook').textContent=mission()?'おねがいへ':'みわたす'
  }
  function cards(letters,pages=false){
@@ -754,7 +794,8 @@ window.kanjiWalk=function(root,opts){
    target(!first);
    ring.position.copy(mark());ring.visible=true;beacon.hidden=false;
    beacon.textContent=task.snack?'りんご':'おてつだい';
-   hint(task.request,'ひかる ばしょを タップ！');
+   const goal=opts.intent==='stone'&&api.stoneGoal();
+   hint(task.request,goal?.left&&!task.snack?'◆ 石板 '+goal.count+'/'+goal.total+'　あと '+goal.left+'人'+(goal.flag?' ＋ '+goal.flag+'の はた':''):'ひかる ばしょを タップ！');
    giftButton();but('村を みる',explore);but('おてつだい',choose,'kmTeal');
    if(chars)but('村の しごと',()=>openDesk())
  }
@@ -772,17 +813,44 @@ window.kanjiWalk=function(root,opts){
    }
    but('あとで',explore)
  }
+ function seeStones(goal){
+   // The book can send a player to another district. Keep the desk active for that link.
+   if(!goal.done)openDesk(goal.area);
+   window.Kizuna.stones(goal.area??0)
+ }
+ function celebrateStones(before,goal){
+   const gain=goal.count-before.count;
+   const title='石板 ＋'+gain+'　'+goal.count+'/'+goal.total;
+   hint(title,goal.done?'★ ぜんぶ そろった！ ★':task.word+'（'+task.reading+'）');
+   note.classList.add('kmStones');
+   const band=document.createElement('div');band.setAttribute('aria-hidden','true');
+   for(let i=0;i<goal.total;i++){
+     const tile=document.createElement('i');
+     if(i<goal.count)tile.className='lit';
+     if(i>=before.count&&i<goal.count){
+       tile.classList.add('fresh');tile.style.animationDelay=(i-before.count)*.11+'s'
+     }
+     band.append(tile)
+   }
+   note.append(band)
+ }
  function finish(){
+   const before=api.stoneGoal();
    if(!opts.join(task))return hint('きろく できなかったよ','もういちど ためしてね');
    reset('done');rebuild(task.char);start=time;target();offerPhoto();
    burst(project(mark()));
-   hint(task.result,task.word+'（'+task.reading+'）'+(state().boxes?'　★ たからばこ！':''));
-   giftButton();
+   const goal=api.stoneGoal(),won=goal&&before&&goal.count>before.count;
+   const pending=api.pending?.(),retained=pending&&!chars.includes(pending);
+   const flag=goal&&!goal.done&&!goal.left&&goal.flag;
+   if(won)celebrateStones(before,goal);
+   else hint(task.result,task.word+'（'+task.reading+'）'+(retained?'　つぎは「'+pending+'」！':state().boxes?'　★ たからばこ！':''));
+   if(won&&window.Kizuna?.stones)but('◆ 石板を みる',()=>seeStones(goal),'kmTeal');
+   else if(flag)but('⚑ '+flag+'の はたへ',()=>openDesk(goal.area),'kmTeal');
+   else if(retained)but('「'+pending+'」の しごと',()=>begin(),'kmTeal');
    if(opts.next)but(opts.next,opts.advance,'kmGo').id='kmNext';
-   but('村を みる',explore,'kmTeal');
-   puzzleButton();
-   if(!opts.next&&api.next())but('つぎの おてつだい',()=>begin(),'kmGo');
-   but('村の しごと',()=>openDesk())
+   else if(!retained&&api.next())but('つぎの おてつだい',()=>begin(),'kmGo');
+   giftButton();but('村を みる',explore);
+   if(!won&&!flag&&!retained){puzzleButton();but('村の しごと',()=>openDesk())}
  }
  function explore(){
    reset('free');
@@ -979,7 +1047,14 @@ window.kanjiWalk=function(root,opts){
  canvas.onwebglcontextlost=e=>{e.preventDefault();opts.flat()};
  try{
    api.next();rebuild();
-   if(Number.isInteger(opts.view)||opts.story&&(opts.view==='shop'||!api.accepted()))openDesk(opts.view);
+   const pin=opts.intent==='photo'&&moments.book.find(r=>r.id===api.photoPin?.());
+   const stone=opts.intent==='stone'&&api.stoneGoal();
+   if(pin)pinnedPhoto(pin);
+   else if(opts.intent==='box'&&state().boxes)chestLobby();
+   else if(stone?.done&&window.Kizuna?.stones){explore();seeStones(stone)}
+   else if(stone?.flag&&!stone.left&&api.accepted())openDesk(stone.area);
+   else if(stone?.left&&(!opts.story||api.accepted()))begin(true);
+   else if(Number.isInteger(opts.view)||opts.story&&(opts.view==='shop'||!api.accepted()))openDesk(opts.view);
    else if(opts.story){explore();focus(0,1,0,.77,false)}
    else begin(true);
    render(performance.now())

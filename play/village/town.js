@@ -352,6 +352,7 @@
       if(!unlockedGift(id,people)&&unlockedGift(id,next))visible.add(id);
     }
     village={...prev,...award,joined:[...next].join(''),plots:layout,season,power:energy,shown:[...visible]};
+    if(next.has(village.pendingFriend))delete village.pendingFriend;
     if(save()){people=next;plots=layout;return true;}
     village=prev;
     if(!dlg?.open)return false;
@@ -935,7 +936,69 @@
     return desk&&a.boxes?btn('chest','★ '+finding.walkWords.slice(-1)[0]+' はっけん！　たからばこを あける','mv-deliver'):
       '<p class="mv-progress">★ ことばを 記録したよ！ '+(a.saved?'つぎの 箱に とっておくよ':'')+'</p>'
   }
+  // One catalogue for the 3D scene and the lightweight battle menu.
+  const photoRules=(()=>{
+ const book=[
+   ['ひなたぼっこ',1,[],'ぽかぽかの おひるね'],
+   ['おいかけっこ',2,[],'まて まて！'],
+   ['くるりん ダンス',3,[],'３人で ポーズ！'],
+   ['空で タッチ',2,[0,2],'とんだり ゆれたり'],
+   ['光の ふんすい',2,[1,3],'水と 大きな わっか'],
+   ['花の ふとん',2,[4,5],'花に つつまれて ひとやすみ'],
+   ['くるくる 行進',2,[6,7],'まわるもの どうし'],
+   ['空まで ジャンプ',2,[2,9],'ジャンプで 空の のりものへ'],
+   ['風の パレード',2,[10,11],'風に なびく はた'],
+   ['夕やけ ブランコ',2,[0,12],'２色で いっしょに ゆらゆら'],
+   ['星の 大回転',2,[3,27],'にじと 星を むすぶ わっか'],
+   ['ふたごの 王国',3,[23,35],'夕やけと 星ぞらの 王さま'],
+   ['夕やけ サーカス',2,[14,19],'木馬へ ひとっとび'],
+   ['風と ききゅう',2,[21,22],'風に のって 西の 空へ'],
+   ['星の お茶会',2,[30,31],'星ぞらの まわる ふたり'],
+   ['流れ星の おしろ',3,[25,35],'おしろに 星の あめ']
+ ].map(([title,n,pair,clue],id)=>({id,title,n,pair,clue}));
+ const fits=(r,k,id)=>r.id>=9?id===r.pair[k]:id%12===r.pair[k];
+ function pairAt(r,plots,area,ride){
+   if(!r.pair.length)return [];
+   for(const a of plots)if((area==null||a[3]===area)&&fits(r,0,a[0]))
+     for(const b of plots)if(a[3]===b[3]&&fits(r,1,b[0])&&(ride==null||a[0]===ride||b[0]===ride)&&Math.hypot(a[1]-b[1],a[2]-b[2])<=6.25)return [a[0],b[0]];
+   return null
+ }
+
+    return {book,fits,pairAt};
+  })();
   const quick={
+    photoRules,
+    pending(){
+      const c=village.pendingFriend;
+      return typeof c==='string'&&c.length===1&&owned(c)&&!separated.has(IDX[c])&&!bodies.has(IDX[c])&&this.role(c)?c:''
+    },
+    photoPin(){
+      const id=village.photoGoal;
+      return Number.isInteger(id)&&photoRules.book[id]&&!(Array.isArray(village.parkPhotos)&&village.parkPhotos.some(p=>p?.id===id))?id:null
+    },
+    pinPhoto(id){
+      if(!Number.isInteger(id)||!photoRules.book[id]||!quickReady())return false;
+      const prev=village;
+      village={...prev,photoGoal:this.photoPin()===id?null:id};
+      if(save())return true;
+      village=prev;return false
+    },
+    photoHint(){
+      const r=photoRules.book[this.photoPin()];if(!r)return null;
+      const a=this.collection(),need=r.n-this.chars().length;
+      let line;
+      if(need>0)line='村人 あと'+need+'人';
+      else if(photoRules.pairAt(r,a.plots,null))line='いま とれるよ！';
+      else{
+        const missing=r.pair.filter((_,k)=>!a.ids.some(id=>photoRules.fits(r,k,id)));
+        if(!missing.length)line='となりに おこう';
+        else{
+          const first=Math.min(...missing),gate=gates[Math.floor(first/4)];
+          line=gate>a.stage?gate+'面からの 箱':a.boxes?'箱を あけよう':'ことばを さがそう'
+        }
+      }
+      return {title:r.clue,line}
+    },
     desk:open,accepted:()=>muraAccepted,
     // 新しく依頼を受けたときと初参加のときは更新の案内を省く。両入口で一つの記録。
     welcomeDue:()=>!village.welcome3D&&!!(muraAccepted||village.joined),
@@ -978,7 +1041,7 @@
     chars(){
       return typeof village.joined==='string'?village.joined:'';
     },
-    next(preferred=''){
+    next(preferred=this.pending()){
       if(!quickReady())return null;
       const chosen=preferred&&byChar.has(preferred)&&owned(preferred)&&!has(preferred)&&people.size>0;
       const task=chosen?{c:preferred,label:'「'+preferred+'」で '+this.role(preferred).job}:has('花')&&owned('火')&&!has('火')&&people.size>=10?{c:'火',label:'「火」で よぞらを かざろう'}:suggest();
@@ -1028,9 +1091,10 @@
     },
     photos(){return village.parkPhotos},
     savePhotos(list){
-      if(!quickReady()||!Array.isArray(list)||list.length>12)return false;
+      if(!quickReady()||!Array.isArray(list)||list.length>photoRules.book.length)return false;
       const prev=village;
       village={...prev,parkPhotos:list};
+      if(list.some(p=>p.id===prev.photoGoal))delete village.photoGoal;
       if(save())return true;
       village=prev;
       return false
