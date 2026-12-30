@@ -3,7 +3,7 @@ window.kanjiWalk=function(root,opts){
  const T=window.THREE, api=opts.api;
  root.innerHTML='<canvas aria-label="村の ちず。なぞって うごかす"></canvas><div class="kmBar"><button id="kmBack">もどる</button><span class="kmCount"></span><button id="kmLook">みわたす</button></div><div class="kmNote" role="status"></div><button id="kmBeacon">ここへ！</button><div class="kmLens"><button aria-label="拡大">＋</button><button aria-label="縮小">−</button></div><div class="kmDock"></div>';
  const el=s=>root.querySelector(s),canvas=el('canvas'),dock=el('.kmDock'),note=el('.kmNote'),beacon=el('#kmBeacon');
- el('#kmBack').onclick=opts.back;
+ el('#kmBack').onclick=opts.back;el('#kmBack').textContent=opts.story?'ぼうけんへ':'村を 出る';
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(51,1,.08,150);
@@ -41,17 +41,318 @@ window.kanjiWalk=function(root,opts){
  }
  const park=window.kanjiPark(T),state=()=>api.collection(),nameOf=id=>park.names[id%12];
  let installations=[],placing=null,preview=null,rideId=null,boxTime=0,pageNo=0,promo=null;
+ // The field and the quick battle use the same renderer, inventory and missions.
+ let district=null;
+ function openDesk(view=''){
+   reset('jobs');area=0;
+   let fingerprint='',lastArea=-1;
+   const bridge={
+     draw(map,data){
+       if(disposed)return;
+       const key=JSON.stringify([data,api.chars(),api.album().length]);
+       if(canvas.parentNode!==map)map.replaceChildren(canvas);
+       else for(const c of [...map.children])if(c!==canvas)c.remove();
+       if(fingerprint!==key){
+         fingerprint=key;district=data;level=earned();
+         endShow();rebuild(data.active);
+         if(lastArea!==data.area||data.active){
+           lastArea=data.area;
+           const p=data.area?[0,data.area===3?-1.54:-2.24]:points[data.active]||[0,-.7];
+           focus(p[0],p[1],0,data.area?(data.area===3?.61:.56):.66,false)
+         }
+       }
+       if(data.weather)map.insertAdjacentHTML('beforeend','<div class="mv-sky '+(data.weather==='雨'?'rain':'snow')+'">'+Array.from({length:28},(_,i)=>'<i style="left:'+(i*27)%100+'%;animation-delay:-'+(i*.23)+'s"></i>').join('')+'</div>');
+       canvas.onpointerdown=e=>{
+         const p=e.clientX,y=e.clientY,from=heading;
+         canvas.setPointerCapture(e.pointerId);
+         canvas.onpointermove=ev=>{heading=from+(ev.clientX-p)*.008};
+         canvas.onpointerup=ev=>{
+           canvas.onpointermove=null;
+           if(Math.hypot(ev.clientX-p,ev.clientY-y)<9)world.play?.('pet',time)
+         }
+       };
+       canvas.onpointercancel=()=>canvas.onpointermove=null
+     },
+     play(kind){world.play?.(kind,time)},
+     resume(to){
+       canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=null;
+       root.prepend(canvas);district=null;
+       if(disposed)return;
+       if(!api.accepted()&&opts.story)return opts.back();
+       reset('free');level=earned();rebuild();focus(0,1,0,.78,false);
+       if(to==='start')begin(true);
+       else if(to==='chest'&&state().boxes)openChest();
+       else explore()
+     }
+   };
+   api.desk(view,bridge)
+ }
+
+ const regions=['かんじの村','うみの島','空中ていえん','天空のしろ'];
+ const eventsList=['','こうえんびらき','ふうせんパレード','うみの島','夕やけまつり','よるのいち','空中ていえん','星のひろば','オーロラ','天空のしろ'];
+ const earned=()=>Math.floor(state().ids.length/4),unlocked=()=>Math.floor(earned()/3);
+ let area=0,level=earned(),vacancy=null;
+ function gateName(n){
+   const grade=n<25?2:n<45?3:n<65?4:n<84?5:6;
+   return grade+'年生・'+n+'面'
+ }
+ function progress(){
+   const {ids,boxes,saved,nextGate,stage}=state(),n=ids.length;
+   if(n===36)return '36しゅるい コンプリート！';
+   const goal=eventsList[Math.floor(n/4)+1];
+   if(nextGate>stage)return gateName(nextGate)+'で あと'+(4-n%4)+'こ'+(saved?'（★'+saved+' 保管中）':'');
+   return goal+'まで あと '+(4-n%4)+'箱'+(boxes?'':' ・ ことばを さがそう')
+ }
+ function switchTo(zone,step=earned()){
+   if(zone>unlocked()||step>earned())return;
+   reset('free');
+   if(area!==zone||level!==step){area=zone;level=step;rebuild()}
+   focus(0,area?-2:1,0,area?.53:.77,false)
+ }
+ function lighting(){
+   const dusk=area===1&&level===4,night=area===1&&level>=5||area===2&&level>=7;
+   scene.background.set(night?0x242255:dusk?0xff997c:area===3?0xffcca5:0x81dfff);
+   scene.fog.color.set(night?0x494289:dusk?0xffb187:area===3?0xffead8:0xbceafd);
+   sky.color.set(night?0xa7b9ff:dusk?0xffaa85:0xfffaff);
+   sun.intensity=night?.89:dusk?1.8:2.46;sky.intensity=night?1.43:1.55;fill.intensity=night?.46:.68
+ }
+ function atlas(id=null){
+   reset('case');popup.hidden=false;popup.classList.add('kmAtlas');
+   hint(id===null?'マップ　'+state().plots.length+'こ おいたよ':nameOf(id)+' を どこに おく？',progress());
+   const all=state().plots;
+   for(let i=0;i<4;i++){
+     const go=document.createElement('button'),num=all.filter(p=>p[3]===i).length;
+     go.className='kmLand';go.disabled=i>unlocked();
+     go.textContent=regions[i];
+     const badge=document.createElement('small');
+     badge.textContent=go.disabled?(state().gates[i*3-1]>state().stage?gateName(state().gates[i*3-1])+'〜':i*12+'しゅるいで ひらく'):num+' / 12'+(i===area?'　いまここ':'');
+     go.append(badge);popup.append(go);
+     go.onclick=()=>{switchTo(i);if(id===null)explore();else positionGift(id)}
+   }
+   if(id===null){
+     const title=document.createElement('div');title.className='kmHeading';title.textContent='おいわいを みる　'+earned()+' / 9';popup.append(title);
+     const grid=document.createElement('div');grid.className='kmSteps';popup.append(grid);
+     for(let i=1;i<=9;i++){
+       const b=document.createElement('button');b.disabled=i>earned();b.textContent=eventsList[i];
+       const small=document.createElement('small');small.textContent=(b.disabled&&state().stage<state().gates[i-1]?state().gates[i-1]+'面〜 ':b.disabled?'':'✓ ')+i*4+'こ';b.prepend(small);
+       b.onclick=()=>celebrate(i);grid.append(b)
+     }
+   }
+   but('マップを とじる',()=>id===null?explore():positionGift(id));but('ずかん',()=>catalog(id??undefined),'kmTeal')
+ }
+ function celebrate(step,id=null){
+   switchTo(Math.floor(step/3),step);explore();
+   focus(0,area?(area===3?-10:-8.65):1.8,0,area===3?.49:area?.51:.78,false);
+   hint('★ '+step*4+'しゅるい　'+eventsList[step]+'！',step%3===0?'ここにも 12こ おけるよ！':progress());
+   burst({x:canvas.clientWidth*.5,y:canvas.clientHeight*.44});
+   if(id!==null)dock.prepend(but(nameOf(id)+'を おく',()=>positionGift(id),'kmGo'))
+ }
+ function exchange(id){
+   reset('case');popup.hidden=false;popup.classList.add('kmSwap');
+   hint(nameOf(id)+' と いれかえる？','えらんだ ものは ずかんに しまうよ');
+   for(const {id:old,x,z} of installations){
+     const b=document.createElement('button');b.className='kmTile';b.dataset.swap=old;
+     b.append(portraitOf(old,true),nameOf(old));popup.append(b);
+     b.onclick=()=>{
+       const first=!state().actions.includes(id%12);
+       if(!api.placeGift(id,x,z,area,old))return hint('きろく できなかったよ');
+       rebuild();visitRide(id,first)
+     }
+   }
+   if(!installations.length){popup.hidden=true;hint('あいた ばしょが ないよ','にわの 木を すこし へらしてね')}
+   but('ずかん',()=>catalog(id));if(unlocked())but('ほかの マップ',()=>atlas(id),'kmTeal')
+ }
+
  const popup=document.createElement('div');popup.className='kmCase';popup.hidden=true;root.append(popup);
  const thumbnails=new Map();
+ // 思い出。道具・熟語とは別に、保存するのは出演者と撮影の瞬間だけ。
+ const moments=window.kanjiMoments(T,actors,park);
+ const snapshots=()=>moments.records(api.photos(),chars,state().ids);
+ let film=null,albumPage=0,activityAt=0,targets=[],sparkPair=null;
+ const cameraButton=document.createElement('button');
+ cameraButton.className='kmCamera';cameraButton.hidden=true;root.append(cameraButton);
+ const sparkle=document.createElement('span');sparkle.className='kmPair';sparkle.hidden=true;sparkle.textContent='✦  ✦';root.append(sparkle);
+ function ready(r,ride=null){
+   if(chars.length<r.n||ride!==null&&!r.pair.length)return null;
+   return moments.pairAt(r,state().plots,area,ride)
+ }
+ function disposeFilm(){
+   if(film){releaseSet(film);film=null}
+   targets=[];cameraButton.onclick=null;
+   cameraButton.hidden=sparkle.hidden=true;sparkPair=null;root.classList.remove('kmShooting')
+ }
+ function offerPhoto(ride=null){
+   const taken=snapshots(),available=moments.book.filter(r=>!taken.has(r.id)&&ready(r,ride));
+   const next=available.find(r=>r.pair.length)||available[0];
+   if(!next&&(ride!==null||phase==='done'))return;
+   cameraButton.hidden=false;cameraButton.classList.toggle('lit',!!next);
+   cameraButton.textContent=next?'とれるよ！':'おもいで';
+   cameraButton.setAttribute('aria-label',next?'おもいでを とる':'おもいで ずかん');
+   cameraButton.onclick=()=>next?shoot(next):photoBook();
+   sparkPair=null;sparkle.hidden=true;
+   if(next?.pair.length){
+     const pair=ready(next,ride);
+     sparkPair=installations.filter(o=>pair.includes(o.id))
+   }
+ }
+ // A calm stroll, naps, and a little chase. Saved positions always stay put.
+ function planStroll(){
+   activityAt=time;
+   const homes=api.homes();let runners=0;
+   const free=cast.slice(0,Math.max(0,Math.min(area?4:12,cast.length-installations.length)));
+   targets=free.map(({m,x,z,c},i)=>{
+     // The central school path is for unassigned residents. A placed friend keeps its own spot.
+     if(!area&&!homes[c]&&runners<3){
+       const j=runners++;
+       return {m,x:0,z:2.77,i,runner:j}
+     }
+     const r=.54+i%3*.11,angle=i*2.4;
+     let dx=r*Math.cos(angle),dz=r*Math.sin(angle);
+     if(!valid(x+dx,z+dz)||!valid(x-dx,z-dz)){dx=0;dz=0}
+     return {m,x,z,dx,dz,i}
+   })
+ }
+ function villageLife(){
+   if(sparkPair?.length===2){
+     const [a,b]=sparkPair,p=project(new T.Vector3((a.x+b.x)/2,2.8,(a.z+b.z)/2));
+     sparkle.hidden=p.depth>1||p.x<32||p.x>canvas.clientWidth-32||p.y<143||p.y>canvas.clientHeight-100;
+     sparkle.style.left=p.x+'px';sparkle.style.top=p.y+'px'
+   }
+   if(phase!=='free'||drag||!targets.length)return;
+   const t=time-activityAt;
+   for(const {m,x,z,dx,dz,i,runner} of targets){
+     if(runner!==undefined){
+       const face=m.children[0];
+       const u=reduce?0:t%18,rest=Math.min(1,Math.max(0,Math.min(u-11,18-u)));
+       const a=(reduce?0:Math.floor(t/18)*11+Math.min(11,u))*1.23+runner*2.094;
+       const px=1.66*Math.sin(a+.4),pz=z+1.06*Math.cos(a+.4);
+       if(valid(px,pz))m.position.set(px,0,pz);
+       face.scale.setScalar(1.52);
+       if(!reduce){
+         face.position.y=.98+.38*Math.abs(Math.sin(t*4-runner))*(1-rest)-rest*.24;
+         face.material.rotation=-.21*Math.cos(a)*(1-rest)+rest*1.24
+       }
+       continue
+     }
+     if(reduce)continue;
+     const u=(t+i*3)%15,f=m.children[0];
+     if(u<9){
+       const a=Math.sin(u*Math.PI/9)*Math.sin(u*1.86);
+       m.position.set(x+dx*a,0,z+dz*a);f.position.y+=.17*Math.abs(Math.sin(u*4.8));f.material.rotation+=.13*Math.sin(u*4.8)
+     }else{
+       m.position.set(x,0,z);
+       const nap=Math.min(1,u-9,15-u);
+       f.material.rotation=nap*1.23;f.position.y=.84-nap*(.23+.055*Math.cos(t*3))
+     }
+   }
+ }
+ function releaseSet(p){p.dispose();free(p.scene)}
+ function framePhoto(entry){
+   const p=moments.diorama(entry),img=document.createElement('canvas');
+   const w=152,h=110,d=renderer.getPixelRatio();
+   img.width=228;img.height=165;
+   p.tick(entry.at,w/h);renderer.setViewport(0,0,w,h);renderer.render(p.scene,p.cam);
+   const sw=Math.floor(w*d),sh=Math.floor(h*d);
+   img.getContext('2d').drawImage(canvas,0,canvas.height-sh,sw,sh,0,0,img.width,img.height);
+   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);releaseSet(p);
+   return img
+ }
+ function photoName(id,series=false){return (series?park.series[Math.floor(id/12)]+'の ':'')+nameOf(id)}
+ function photoBook(page=albumPage){
+   reset('case');albumPage=(page+3)%3;
+   const taken=snapshots();
+   popup.classList.add('kmAlbum');popup.hidden=false;
+   hint('おもいで ずかん　'+taken.size+' / 12',taken.size===12?'ぜんぶ そろった！　村の 写真家':moments.pages[albumPage]+'　'+(albumPage+1)+' / 3');
+   for(const r of moments.book.slice(albumPage*4,albumPage*4+4)){
+     const item=document.createElement('button'),entry=taken.get(r.id),ok=ready(r);
+     item.className='kmPrint';item.dataset.moment=r.id;
+     const label=document.createElement('span');label.textContent=entry?r.title:ok?'とれるよ！':'？？？';
+     if(entry)item.append(framePhoto(entry));
+     else{
+       const clue=document.createElement('small');clue.textContent=chars.length<r.n?'村人 '+r.n+'人から':r.clue;
+       item.classList.add(ok?'found':'secret');item.append(clue)
+     }
+     item.append(label);item.onclick=()=>entry||ok?shoot(r,entry):photoHint(r);
+     popup.append(item)
+   }
+   but('‹',()=>photoBook(albumPage-1),'kmPage').ariaLabel='まえの おもいで';
+   but('村を みる',explore,'kmTeal');but('›',()=>photoBook(albumPage+1),'kmPage').ariaLabel='つぎの おもいで';
+   nextBattle()
+ }
+ function photoHint(r){
+   const all=state();
+   reset('case');popup.hidden=false;popup.classList.add('kmAlbum','kmClue');
+   const heading=document.createElement('div');heading.className='kmHeading';
+   const other=moments.pairAt(r,all.plots,null);
+   if(chars.length<r.n){
+     hint(r.clue,'村人が '+r.n+'人に なると とれるよ');
+     heading.textContent='あと '+(r.n-chars.length)+'人！　村の おてつだいを しよう';popup.append(heading);
+     if(api.next())but('おてつだい',()=>{if(area)switchTo(0);begin()},'kmTeal')
+   }else if(other){
+     const target=all.plots.find(p=>p[0]===other[0])[3];
+     hint(r.clue,'ほかの マップで みつけたよ！');heading.textContent=regions[target];popup.append(heading);
+     but('見に いく',()=>{switchTo(target);explore();shoot(r)},'kmGo')
+   }else{
+     hint(r.clue,'この ふたつを となりに おこう');
+     for(let k=0;k<2;k++){
+       const here=all.plots.find(p=>p[3]===area&&moments.fits(r,k,p[0]));
+       const have=here?.[0]??all.ids.find(id=>moments.fits(r,k,id)),id=have??r.pair[k];
+       const b=document.createElement('button');b.className='kmTile';b.append(portraitOf(id,have!==undefined),photoName(id,r.id>=9));
+       const tag=document.createElement('small');tag.textContent=have===undefined?'ずかんへ':here?'いどう':'ここに おく';
+       b.append(tag);b.onclick=()=>{if(have===undefined)return catalog(id);positionGift(id,r)};
+       popup.append(b)
+     }
+   }
+   but('おもいで',()=>photoBook());but('村を みる',explore)
+ }
+ function shoot(r,entry=null){
+   const pair=entry?.rides||ready(r,phase==='ride'?rideId:null);
+   if(!pair)return photoBook();
+   reset('photo');root.classList.add('kmShooting');albumPage=Math.floor(r.id/4);
+   const data=entry||{id:r.id,rides:pair,who:cast.slice(0,r.n).map(c=>c.c).join(''),at:0};
+   film=moments.diorama(data);film.start=time;film.at=entry?.at??1.15;
+   const names=[...data.who].join('・');
+   hint(r.title,entry?names+' の おもいで':names+' を とってみよう！');
+   if(!entry){
+     const shutter=but('パシャ！',()=>{
+       if(!film||snapshots().has(r.id))return;
+       data.at=film.now??film.at;
+       const saved=[...snapshots().values(),data];
+       if(!api.savePhotos(saved))return hint('きろく できなかったよ','もういちど パシャ！');
+       shutter.remove();film.pause=data.at;
+       const complete=saved.filter(a=>Math.floor(a.id/4)===albumPage).length===4;
+       hint(saved.length===12?'★ ぜんぶ そろった！':complete?'★ このページが そろった！':'★ '+r.title+' を とったよ！','おもいで　'+saved.length+' / 12');
+       if(!reduce)burst({x:canvas.clientWidth/2,y:canvas.clientHeight*.46})
+     },'kmGo kmShutter');
+     shutter.dataset.shot=r.id
+   }
+   but('おもいで',()=>photoBook());but('村を みる',explore,'kmTeal');nextBattle()
+ }
+ function runFilm(){
+   camera();
+   film.now=film.pause??(film.at+(reduce?0:time-film.start));
+   film.tick(film.now,canvas.clientWidth/canvas.clientHeight);renderer.render(film.scene,film.cam)
+ }
+ function neighborSpot(id,r){
+   const k=moments.fits(r,0,id)?1:0;
+   for(const a of installations)if(moments.fits(r,k,a.id)){
+     for(const gap of [4.15,5.5])for(let i=0;i<16;i++){
+       const x=a.x+gap*Math.cos(i*Math.PI/8),z=a.z+gap*Math.sin(i*Math.PI/8);
+       if(canPlace(x,z))return {x,z}
+     }
+   }
+ }
+
  function restorePark(){
-   popup.hidden=true;popup.replaceChildren();root.classList.remove('kmShowcase');
+   disposeFilm();
+   popup.hidden=true;popup.className='kmCase';popup.replaceChildren();root.classList.remove('kmShowcase');
    if(preview){free(preview);preview=null}
    if(promo){promo.scene.background?.dispose();free(promo.scene);promo=null}
    for(const {m,x,z} of cast){m.position.set(x,0,z);m.children[0].scale.setScalar(1.19);m.children[1].visible=true}
    rideId=null;placing=null
  }
  function install(){
-   installations=state().plots.map(([id,x,z])=>{
+   installations=state().plots.filter(p=>p[3]===area).map(([id,x,z])=>{
      const obj=park.piece(id);obj.position.set(x,0,z);land.add(obj);return {id,x,z,obj}
    })
  }
@@ -64,7 +365,7 @@ window.kanjiWalk=function(root,opts){
      if(!obj.visible)continue;
      const t=reduce ? .7 : time+j*.74;obj.userData.motion(t);
      if(!playing||i>=cast.length)continue;
-     const {m}=cast[cast.length-1-i++],face=m.children[0];
+     const {m}=cast[cast.length-1-i++],face=m.children[0];m.visible=true;
      const [dx,y,dz,tilt,s=1]=obj.userData.seat(t);
      m.position.set(x+dx,y-.84+.28,z+dz);m.children[1].visible=false;
      face.position.y=.84;face.scale.setScalar(1.18*s);face.material.rotation=tilt
@@ -79,6 +380,7 @@ window.kanjiWalk=function(root,opts){
    }
  }
  function canPlace(x,z){
+   if(area)return valid(x,z)&&!installations.some(p=>p.id!==placing&&Math.hypot(x-p.x,z-p.z)<3.55);
    if(Math.abs(x)>15.3||Math.abs(z)>15.3||z< -9.8||Math.abs(x-8)<2.76)return false;
    if(Math.abs(x)<4.7&&z<5.65||Math.abs(x+6)<3.7&&Math.abs(z-6.4)<3.05)return false;
    if(Math.abs(x)>9&&z<4.65||Math.abs(x)<10&&z<1.65)return false;
@@ -88,7 +390,13 @@ window.kanjiWalk=function(root,opts){
    return valid(x,z)
  }
  function autoSpot(){
-   for(const z of [8,12,5,15.25])for(const x of [-.65,3.25,-4.55,-8.45,-12.35,11.25,15.1])if(canPlace(x,z))return {x,z};
+   if(vacancy&&vacancy.area===area&&canPlace(vacancy.x,vacancy.z))return vacancy;
+   if(area){
+     for(const z of [0,-4,4])for(const x of [2,-2,6,-6])if(canPlace(x,z))return {x,z};
+     for(let z=-4.8;z<=5;z+=.4)for(let x=-6.6;x<=6.6;x+=.4)if(canPlace(x,z))return {x,z};
+     return null
+   }
+   for(const z of [8,12,5,15.25])for(const x of [3.25,-.65,-4.55,-8.45,-12.35,11.25,15.1])if(canPlace(x,z))return {x,z};
    for(let z=15;z>1;z-=.65)for(let x=-15;x<15;x+=.65)if(canPlace(x,z))return {x,z};
    return null
  }
@@ -97,33 +405,35 @@ window.kanjiWalk=function(root,opts){
    const zoom=tall?(short ? .9 : 1.07):(short?1.18:1.41);
    focus(x,z-(tall?2.22:1.55),0,zoom,!reduce)
  }
- function positionGift(id){
+ function positionGift(id,preferred=null){
    reset('build');placing=id;
-   const saved=installations.find(p=>p.id===id),p=saved||autoSpot();
+   const saved=installations.find(p=>p.id===id),p=(preferred&&neighborSpot(id,preferred))||saved||autoSpot();
    if(!p||(!saved&&installations.length>=12)){
-     hint('おく ばしょが ないよ','ずかんで １つ しまってね');but('ずかん',()=>catalog(id));return
+     return exchange(id)
    }
    preview=park.piece(id);scene.add(preview);
    focus(p.x,p.z,0,.86,false);
    // Anchor the model under the target, not under the bottom controls.
    shift(new T.Vector3(p.x,0,p.z),{x:canvas.clientWidth*.5,y:canvas.clientHeight*.55});
-   hint(nameOf(id)+' を どこに おく？','地図を うごかして 黄色の わっかに おこう');
+   hint(nameOf(id)+' を どこに おく？','うしろの 地図を うごかして ばしょを きめよう');
    but('やめる',()=>catalog(id));but('ここに おく',()=>{
      const pick=floor({x:canvas.clientWidth*.5,y:canvas.clientHeight*.55});
      if(!pick)return;
      const {x,z}=pick;
      if(!canPlace(x,z)){hint('あいた 草はらを さがそう','「おすすめ」で あき地へ いけるよ');return}
      const first=!state().actions.includes(id%12);
-     if(!api.placeGift(id,x,z))return hint('きろく できなかったよ');
+     if(!api.placeGift(id,x,z,area))return hint('きろく できなかったよ');
      rebuild();visitRide(id,first)
    },'kmGo');
+   if(!saved&&installations.length)but('いれかえ',()=>exchange(id));
+   if(unlocked())but('ほかの マップ',()=>atlas(id));
    but('おすすめ',()=>{const p=autoSpot();if(p){focus(p.x,p.z,0,.86,false);shift(new T.Vector3(p.x,0,p.z),{x:canvas.clientWidth*.5,y:canvas.clientHeight*.55})}})
  }
  function visitRide(id,first=false){
    reset('ride');rideId=id;el('#kmLook').textContent='あそびへ';
    const p=installations.find(u=>u.id===id);
    if(!p)return explore();
-   installations.splice(installations.indexOf(p),1);installations.push(p);
+   installations.splice(installations.indexOf(p),1);installations.push(p);offerPhoto(id);
    centerRide(p.x,p.z,id);
    hint((first?'★ はっけん！ ':'')+park.acts[id%12],nameOf(id)+'　あそび '+state().actions.length+' / 12');
    if(first)burst({x:canvas.clientWidth/2,y:canvas.clientHeight*.47});
@@ -131,8 +441,9 @@ window.kanjiWalk=function(root,opts){
  }
  function nextBattle(){if(opts.next)but(opts.next,opts.advance,'kmGo')}
  function giftButton(){
-   const {boxes}=state();
-   if(boxes)but('たからばこ ×'+boxes,openChest,'kmGold')
+   const {boxes,saved,nextGate,ids}=state();
+   if(boxes)but('たからばこ ×'+boxes,openChest,'kmGold');
+   else if(saved&&phase!=='case')but(nextGate+'面で '+Math.min(saved,4-ids.length%4)+'箱・くわしく',()=>atlas())
  }
  function stage(id){
    const s=new T.Scene(),model=park.piece(id),key=new T.DirectionalLight(0xfff2d9,2.35);
@@ -169,7 +480,7 @@ window.kanjiWalk=function(root,opts){
  function openChest(){
    if(phase==='gift'&&promo?.id===-1)return;
    const id=api.openGift();if(id===null)return hint('たからばこを ひらけなかったよ');
-   reset('gift');boxTime=time;root.classList.add('kmShowcase');
+   reset('gift');if(earned()!==level){level=earned();rebuild()}boxTime=time;root.classList.add('kmShowcase');
    hint('たからばこ','なにが でるかな？');rewardStage(-1);promo.prize=id
  }
  function renderPrize(){
@@ -179,6 +490,7 @@ window.kanjiWalk=function(root,opts){
      const {ids,boxes}=state(),count=ids.length;
      hint('★'.repeat(park.rank[id%12])+'　'+nameOf(id)+'！',(count===36?'ぜんぶ そろった！':count%4===0?'４つ そろった！':park.series[Math.floor(id/12)])+'　'+count+' / 36');
      burst({x:canvas.clientWidth*.5,y:canvas.clientHeight*.52});
+     if(count%4===0)but(eventsList[count/4]+'へ',()=>celebrate(count/4,id),'kmGold');
      but('村に おく',()=>positionGift(id),'kmGo');but('ずかん',()=>catalog(id),'kmTeal');but('あとで',explore);
      if(boxes)giftButton();nextBattle()
    }
@@ -192,35 +504,41 @@ window.kanjiWalk=function(root,opts){
  }
 
  function catalog(id){
-   reset('case');if(Number.isInteger(id))pageNo=Math.floor(id/4);
+   reset('case');
+   const latest=state(),recent=latest.ids.slice(-1)[0];
+   const waiting=latest.ids.slice().reverse().find(i=>!latest.plots.some(p=>p[0]===i));
+   if(id===undefined)id=waiting??recent;
+   if(Number.isInteger(id))pageNo=Math.floor(id/4);
    const {ids,plots,boxes,actions,residents}=state(),n=ids.length,base=pageNo*4;
-   const next=n+(4-n%4);
-   hint('村の ずかん　'+n+' / 36',n===36?'ぜんぶ そろったよ！':nameOf(next-1)+'まで あと '+(next-n)+'箱');
+   const from=latest.gates[pageNo];
+   hint('村の ずかん　'+n+' / 36',from>latest.stage&&base>=n?gateName(from)+'で ひらくよ':progress());
    popup.hidden=false;
    const heading=document.createElement('div');heading.className='kmHeading';heading.textContent=(ids.filter(i=>i>=base&&i<base+4).length===4?'✓ ':'')+park.series[Math.floor(base/12)]+'　'+['こうえん','ひろば','ゆうえんち'][pageNo%3]+'　'+(pageNo+1)+' / 9';
    popup.append(heading);
    for(let i=base;i<base+4;i++){
-     const have=ids.includes(i),placed=plots.some(p=>p[0]===i);
+     const have=ids.includes(i),placed=plots.find(p=>p[0]===i);
      const item=document.createElement('button');item.className='kmTile';item.disabled=!have;item.dataset.item=i;
      const title=document.createElement('span');title.textContent=have?nameOf(i):'？？？';
-     const mark=document.createElement('small');mark.textContent=have?(placed?'村に ある':actions.includes(i%12)?park.acts[i%12]:'あそび ？'):'★'.repeat(park.rank[i%12]);
+     const mark=document.createElement('small');mark.textContent=have?(placed?regions[placed[3]]:actions.includes(i%12)?park.acts[i%12]:'あそび ？'):from>latest.stage?from+'面から':'★'.repeat(park.rank[i%12]);
      item.append(portraitOf(i,have),title,mark);popup.append(item);
-     item.onclick=()=>{if(!placed)return positionGift(i);reset('detail');hint(nameOf(i),park.acts[i%12]);
+     if(i===recent||i===waiting){const tag=document.createElement('b');tag.textContent=i===recent?'さいしん':'まだ おいてない';item.append(tag)}
+     item.onclick=()=>{if(!placed)return positionGift(i);switchTo(placed[3]);reset('detail');hint(nameOf(i),park.acts[i%12]);
        const p=plots.find(u=>u[0]===i);centerRide(p[1],p[2],i);
        but('あそぶ',()=>visitRide(i),'kmTeal');but('いどう',()=>positionGift(i));
-       but('しまう',()=>{if(api.placeGift(i,null)){rebuild();catalog(i)}else hint('きろく できなかったよ')});
+       but('しまう',()=>{if(api.placeGift(i,null)){vacancy={area,x:p[1],z:p[2]};rebuild();catalog(i)}else hint('きろく できなかったよ')});
        but('ずかん',()=>catalog(i))
      }
    }
    const score=document.createElement('div');score.className='kmHeading';score.textContent='村人 '+chars.length+'/'+residents+'　あそび '+actions.length+'/12';popup.append(score);
-   const turn=d=>{pageNo=(pageNo+d+9)%9;catalog()};
+   const turn=d=>{pageNo=(pageNo+d+9)%9;catalog(null)};
    but('‹',()=>turn(-1),'kmPage').ariaLabel='まえの ページ';but('村を みる',explore,'kmTeal');but('›',()=>turn(1),'kmPage').ariaLabel='つぎの ページ';
-   if(boxes)giftButton();nextBattle()
+   if(recent!==undefined&&Math.floor(recent/4)!==pageNo)but('さいしん',()=>catalog(recent));
+   but('おもいで',()=>photoBook(),'kmTeal');if(boxes)giftButton();nextBattle()
  }
  function rebuild(fresh){
    renderer.shadowMap.needsUpdate=true;
    if(land)free(land);
-   chars=api.chars();land=new T.Group();scene.add(land);world=window.kanjiLand(T,land,chars,api.garden(),api.album());
+   chars=api.chars();land=new T.Group();scene.add(land);world=window.kanjiLand(T,land,chars,api.garden(),api.album(),area,level,district||api.scenery());
    const board=document.createElement('canvas');board.width=256;board.height=96;
    const ctx=board.getContext('2d');ctx.fillStyle=chars.includes('一')?'#ffedb3':'#d7d0bf';ctx.fillRect(0,0,256,96);
    ctx.fillStyle='#4b301b';ctx.font='900 82px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -229,12 +547,12 @@ window.kanjiWalk=function(root,opts){
    const plate=new T.Mesh(new T.PlaneGeometry(1.14,.46),new T.MeshBasicMaterial({map:tex}));
    plate.position.set(0,2.19,-1.93);land.add(plate);land.userData.sign=plate;
    el('.kmCount').textContent='村人 '+chars.length+'人　力 '+opts.power();
-   install();cast=[];
+   if(district?.area)installations=[];else install();cast=[];
    const homes=api.homes();
    const shown=[...new Set([fresh,...Object.keys(homes).reverse(),'一','木','花','水',...[...chars].reverse()])].filter(c=>c&&chars.includes(c)).slice(0,12);
    shown.forEach((c,i)=>{
      const m=actors.mon(c),home=homes[c];
-     const [x,z]=ground(...(Array.isArray(home)&&home.length===2&&home.every(Number.isFinite)?home:points[c]||[Math.sin(i*4)*5,2+Math.cos(i*4)*4]));
+     const [x,z]=district?.area?[[0,1.21],[-2.86,1.22],[2.86,1.22],[0,2.6]][i%4]:area?[(i%2?1:-1)*(1.3+2.48*Math.floor(i%6/2)),-5.98+Math.floor(i/6)*12]:ground(...(Array.isArray(home)&&home.length===2&&home.every(Number.isFinite)?home:points[c]||[Math.sin(i*4)*5,2+Math.cos(i*4)*4]));
      m.userData.festive=api.album().some(w=>w.includes(c));land.add(m);cast.push({m,x,z,c});m.position.set(x,0,z)
    })
  }
@@ -269,14 +587,13 @@ window.kanjiWalk=function(root,opts){
 
  }
  function focus(x,z,yaw=0,zoom=1,animate=true){
-   if(!animate){center.set(x,0,z);heading=yaw;scale=zoom;camera();return}
+   if(!animate){tween=null;center.set(x,0,z);heading=yaw;scale=zoom;camera();return}
    tween={from:center.clone(),to:new T.Vector3(x,0,z),angle:heading,turn:Math.atan2(Math.sin(yaw-heading),Math.cos(yaw-heading)),old:scale,zoom,at:performance.now()}
  }
  function target(animate=true){
    const [x,z]=spot;if(phase==='word')return focus(x,z+.95,0,1,animate);const code=task.snack?'':task.char;
    if(code&&'駅電'.includes(code))focus(x-1,z-.4,1.02,1,animate);
    else if(code==='山')focus(9,-7,-.65,.8,animate);
-   else if(code==='力')focus(3,-9,.62,.8,animate);
    else focus(x,z+.85,0,1,animate)
  }
  function overview(){focus(0,0,0,.46)}
@@ -288,7 +605,7 @@ window.kanjiWalk=function(root,opts){
    drag=null;pair=null;ghost.hidden=true;ring.material.color.set(0xffeb43);if(!mission())ring.visible=false;beacon.classList.remove('hit');contacts.clear()
  }
  function reset(mode){
-   restorePark();endShow();abandon();phase=mode;selected='';dock.replaceChildren();beacon.hidden=true;ring.visible=false;
+   tween=null;restorePark();endShow();abandon();phase=mode;selected='';dock.replaceChildren();beacon.hidden=true;ring.visible=false;
    el('#kmLook').textContent=mission()?'おねがいへ':'みわたす'
  }
  function cards(letters,pages=false){
@@ -311,14 +628,19 @@ window.kanjiWalk=function(root,opts){
  }
  // Keep placed villagers where the player left them. Word play only borrows their portraits.
  let word,answerChar,deck=[],cursor=0;
+ // While a friend is walking the touch target follows the visible sprite.
+ function distanceToFriend(o,v){
+   const p=phase==='free'?o.m.position:o;
+   return Math.hypot(p.x-v.x,p.z-v.z)
+ }
  function available(c,v){
-   return valid(v.x,v.z)&&!installations.some(o=>Math.hypot(o.x-v.x,o.z-v.z)<1.9)&&!cast.some(m=>m.c!==c&&Math.hypot(m.x-v.x,m.z-v.z)<.85)
+   return valid(v.x,v.z)&&!installations.some(o=>Math.hypot(o.x-v.x,o.z-v.z)<1.9)&&!cast.some(m=>m.c!==c&&distanceToFriend(m,v)<.85)
  }
  function nearby(c,v){
    const seen=new Set(api.album()),words=api.puzzles().filter(r=>r.w.includes(c)&&!seen.has(r.w));
-   const neighbors=cast.filter(m=>m.c!==c).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));
+   const neighbors=cast.filter(m=>m.c!==c).sort((a,b)=>distanceToFriend(a,v)-distanceToFriend(b,v));
    for(const m of neighbors){
-     if(Math.hypot(m.x-v.x,m.z-v.z)>2.6)break;
+     if(distanceToFriend(m,v)>2.6)break;
      const match=words.find(r=>r.w.includes(m.c));if(match)return match
    }
  }
@@ -352,7 +674,8 @@ window.kanjiWalk=function(root,opts){
    if(night){fill.intensity=.08;sky.color.set(0x8597ff);sun.intensity=show==='水田'?.86:.18;sky.intensity=.64;scene.background.set(0x202250);scene.fog.color.set(0x42407a)}
    focus(x,z-(show==='水田'?1:0),showAngle(),show==='花火'?.91:1.13,!reduce);
    duo=[...show].map(c=>{const m=actors.mon(c);scene.add(m);return m});
-   hint((fresh?'★ ':'')+show+'（'+r.y+'）　'+label,r.mean);
+   const reward=state();
+   hint((fresh?'★ ':'')+show+'（'+r.y+'）　'+label,r.mean+(fresh&&reward.saved&&api.album().length<=36?'　★ 次の箱に 保管！':''));
    if(fresh)burst({x:canvas.clientWidth/2,y:canvas.clientHeight*.55});
    giftButton();nextBattle();
    if(deck.length>1)but('つぎの ことば',()=>{cursor=(cursor+1)%deck.length;puzzle()},'kmTeal');
@@ -432,7 +755,8 @@ window.kanjiWalk=function(root,opts){
    ring.position.copy(mark());ring.visible=true;beacon.hidden=false;
    beacon.textContent=task.snack?'りんご':'おてつだい';
    hint(task.request,'ひかる ばしょを タップ！');
-   giftButton();but('村を みる',explore);but('おてつだい',choose,'kmTeal')
+   giftButton();but('村を みる',explore);but('おてつだい',choose,'kmTeal');
+   if(chars)but('村の しごと',()=>openDesk())
  }
  function choose(){
    reset('choose');target();const t=task;
@@ -450,18 +774,24 @@ window.kanjiWalk=function(root,opts){
  }
  function finish(){
    if(!opts.join(task))return hint('きろく できなかったよ','もういちど ためしてね');
-   reset('done');rebuild(task.char);start=time;target();
+   reset('done');rebuild(task.char);start=time;target();offerPhoto();
    burst(project(mark()));
-   hint(task.result,task.word+'（'+task.reading+'）');
+   hint(task.result,task.word+'（'+task.reading+'）'+(state().boxes?'　★ たからばこ！':''));
+   giftButton();
    if(opts.next)but(opts.next,opts.advance,'kmGo').id='kmNext';
    but('村を みる',explore,'kmTeal');
    puzzleButton();
-   if(!opts.next&&api.next())but('つぎの おてつだい',()=>begin(),'kmGo')
+   if(!opts.next&&api.next())but('つぎの おてつだい',()=>begin(),'kmGo');
+   but('村の しごと',()=>openDesk())
  }
  function explore(){
    reset('free');
-   hint('かんじの村','１本で うごかす ・ ２本で ひろげる、まわす');
+   hint(regions[area]+'　'+installations.length+' / 12',state().ids.length?progress():'１本で うごかす ・ ２本で ひろげる、まわす');
+   planStroll();offerPhoto();
    giftButton();but('ずかん',()=>catalog());
+   but('マップ',()=>atlas(),'kmTeal');
+   if(area){but('村へ もどる',()=>{switchTo(0);explore()});nextBattle();return}
+   but('村の しごと',()=>openDesk(),'kmTeal');
    if(api.album().length)but('けしき',memories);
    puzzleButton();
    if(chars)but('なかまを おく',()=>{page=0;roster()},'kmTeal');
@@ -509,7 +839,7 @@ window.kanjiWalk=function(root,opts){
    if(match&&api.discover(match.w)){
      deck=[];rebuild(c);perform(match,true);return
    }
-   rebuild(c);hint('「'+c+'」を おいたよ！','なかまは ここで くらすよ')
+   rebuild(c);if(phase==='free'){planStroll();offerPhoto()}hint('「'+c+'」を おいたよ！','なかまは ここで くらすよ')
  }
  beacon.onclick=()=>{if(phase==='invite')choose();else if(selected)deliver(selected,project(mark()));else hint('下の なかまを えらぼう')};
  const pos=e=>({x:e.clientX,y:e.clientY});
@@ -529,19 +859,19 @@ window.kanjiWalk=function(root,opts){
  }
  function shift(anchor,p){
    const v=floor(p);if(!v||!anchor)return;
-   center.x=clamp(center.x+anchor.x-v.x,-16,16);center.z=clamp(center.z+anchor.z-v.z,-16,16);
+   const limit=area?9:16;center.x=clamp(center.x+anchor.x-v.x,-limit,limit);center.z=clamp(center.z+anchor.z-v.z,-limit,limit);
    camera()
  }
  root.onpointerdown=e=>{
    const card=e.target.closest('[data-c]');
    if((!card&&e.target!==canvas)||e.button!==0||contacts.size>=2)return;
-   if(promo||phase==='case')return;
+   if(promo||phase==='case'||phase==='photo')return;
    if(!card)tween=null;
    const p=pos(e);contacts.set(e.pointerId,p);if(e.isTrusted)root.setPointerCapture(e.pointerId);
    if(contacts.size===2){
      const g=pinch();pair={...g,scale,heading,anchor:floor(g.mid)};drag=null;ghost.hidden=true;if(!mission())ring.visible=false;beacon.classList.remove('hit');return
    }
-   const c=card?.dataset.c||resident(p);
+   const c=card?.dataset.c||(!area&&resident(p));
    drag={p,c,card,anchor:floor(p),moved:false};
    if(c){ghost.replaceChildren(actors.portrait(c));ghost.style.left=p.x+'px';ghost.style.top=p.y+'px'}
  };
@@ -594,39 +924,65 @@ window.kanjiWalk=function(root,opts){
  };
  root.onlostpointercapture=root.onpointercancel=e=>{if(contacts.has(e.pointerId)){abandon();if(!mission())ring.visible=false}};
  listen('blur',abandon);
- canvas.onwheel=e=>{e.preventDefault();tween=null;const p=pos(e),anchor=floor(p);scale=clamp(scale*Math.exp(-e.deltaY*.001),.4,1.85);camera();shift(anchor,p)};
+ canvas.onwheel=e=>{e.preventDefault();if(film)return;tween=null;const p=pos(e),anchor=floor(p);scale=clamp(scale*Math.exp(-e.deltaY*.001),.4,1.85);camera();shift(anchor,p)};
+ // Keep the mission hint intact and let the very first touch operate the map.
+ let welcomePending=api.welcomeDue?.();
+ function welcome(){
+   welcomePending=false;
+   const card=document.createElement('div');
+   card.className='kmNote kmWelcome';card.setAttribute('role','status');
+   card.innerHTML='<b>村が 大きくなったよ！</b><small></small>';
+   card.lastChild.textContent=chars?'おかえり！　村の なかま '+[...chars].length+'人が まってたよ':'おかえり！　ゆびで 村を みわたそう';
+   note.before(card);
+   const timer=setTimeout(hide,3400);
+   function hide(){clearTimeout(timer);card.remove();root.removeEventListener('pointerdown',hide,true)}
+   root.addEventListener('pointerdown',hide,{once:true,capture:true,signal:events.signal});
+   events.signal.addEventListener('abort',hide,{once:true});
+   api.rememberWelcome()
+ }
  function render(now){
    if(disposed)return;
    const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;
+   if(film){runFilm();frame=requestAnimationFrame(render);return}
    if(promo){camera();renderPrize();frame=requestAnimationFrame(render);return}
    if(tween){
      const f=clamp((now-tween.at)/560,0,1),u=f*f*(3-2*f);
      center.lerpVectors(tween.from,tween.to,u);scale=tween.old+(tween.zoom-tween.old)*u;heading=tween.angle+tween.turn*u;
      if(f===1)tween=null
    }
-   camera();world.tick(time,show==='電車'?time-showTime:null,show);land.userData.sign.visible=show!=='電車';
+   camera();world.tick(time,show==='電車'?time-showTime:null,show);land.userData.sign.visible=!area&&!district?.area&&show!=='電車';
 
    if(show)dance();
    cast.forEach(({m,c},i)=>{
-     m.visible=(!show||!show.includes(c))&&(ghost.hidden||drag?.c!==c);m.userData.tick(time,false);
+     m.visible=(!(area||district?.area)||i<(district?.area?3:4))&&(!show||!show.includes(c))&&(ghost.hidden||drag?.c!==c);m.userData.tick(time,false);
      if(!reduce&&m.userData.festive){
        const a=time*3+i*2;
        m.children[0].position.y+=.34*Math.max(0,Math.sin(a));
        m.children[0].material.rotation+=.15*Math.cos(a)
      }
-     m.scale.setScalar(phase==='done'&&i===0&&time-start<1?1+.42*Math.sin((time-start)*Math.PI):1)
+     m.scale.setScalar(district?.area?1.54:phase==='done'&&i===0&&time-start<1?1+.42*Math.sin((time-start)*Math.PI):1)
    });
-   playPark();ring.scale.setScalar(preview?3.15:1+.15*Math.sin(time*5));
+   playPark();villageLife();ring.scale.setScalar(preview?3.15:1+.15*Math.sin(time*5));
    if(mission()&&(phase==='word'||!task.snack||phase==='invite')){
      const q=project(mark());beacon.hidden=q.x<36||q.x>canvas.clientWidth-36||q.y<(phase==='word'?Math.min(88,canvas.clientHeight*.13)+120:138)||q.y>canvas.clientHeight-65||q.depth>1;
      beacon.style.left=q.x+'px';beacon.style.top=q.y-(phase==='word'?Math.min(88,canvas.clientHeight*.13):10)+'px'
    }
-   renderer.render(scene,cam);frame=requestAnimationFrame(render)
+   if(area)lighting();
+   if(district?.dark){sky.color.set(0xaaaaff);sun.intensity=.67;sky.intensity=1.25;scene.background.set(0x242453);scene.fog.color.set(0x495989)}
+   renderer.render(scene,cam);
+   if(welcomePending&&canvas.parentNode===root&&!document.hidden&&document.hasFocus()&&(phase==='free'||phase==='invite'))welcome();
+   frame=requestAnimationFrame(render)
  }
  function stop(){
    restorePark();disposed=true;events.abort();cancelAnimationFrame(frame);canvas.onwebglcontextlost=null;free(scene);sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
  }
  canvas.onwebglcontextlost=e=>{e.preventDefault();opts.flat()};
- try{rebuild();begin(true);render(performance.now())}catch(e){stop();throw e}
+ try{
+   api.next();rebuild();
+   if(Number.isInteger(opts.view)||opts.story&&(opts.view==='shop'||!api.accepted()))openDesk(opts.view);
+   else if(opts.story){explore();focus(0,1,0,.77,false)}
+   else begin(true);
+   render(performance.now())
+ }catch(e){stop();throw e}
  return stop
 };

@@ -4113,7 +4113,7 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 <script src="bond/book.js?v=20261227-quick"></script>
 <link rel="stylesheet" href="village/town.css?v=20261221-bond">
 <script src="village/words.js?v=20261221-bond" defer></script>
-<script src="village/town.js?v=20261230-park" defer></script>
+<script src="village/town.js?v=20261230-story3d" defer></script>
 <style>#qPanel{border:0;border-radius:25px;color:#394561;background:#fff8e6;margin:auto;width:min(94vw,430px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 50px #10203670;text-align:center;padding:16px;font-family:inherit;touch-action:pan-y}
 #qPanel[open]{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 #qPanel::backdrop{background:#142842ad}
@@ -4207,6 +4207,46 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 
 #qPanel .qvCount{display:flex;justify-content:space-evenly;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px}
 .qvCount span{white-space:nowrap}
+/* 村への誘導は変化中の敵HPや解答欄の寸法を変えない。 */
+#qVillageNeed,#qVillageGain{display:flex;align-items:center;justify-content:center;gap:4px;position:absolute;pointer-events:none;z-index:52;line-height:1.22;letter-spacing:0;text-shadow:none;border:2px solid #fff3ae;font-weight:900;box-shadow:0 2px 5px #14373169}
+#qVillageNeed{left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;color:#fffceb;background:#10685c;border-radius:16px;padding:3px 7px;font-size:clamp(12px,3.45vw,15px)}
+#qVillageGain{right:4%;top:89%;flex-direction:column;gap:0;transform:translateY(-50%);box-sizing:border-box;max-width:64%;color:#fffdf0;background:#104f49f5;padding:7px 10px;border-radius:14px;font-size:clamp(13px,3.75vw,16px);text-align:center;text-wrap:balance}
+#qVillageGain b{display:flex;align-items:center;gap:3px;font-size:12px;color:#fff4a6}
+#qVillageGain svg{width:16px;height:16px}
+#qVillageGain span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#qPanel .qvStone,#freeOverlay .qvStone{display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.27;border-radius:13px;background:#ecf8ed;color:#145848;border:1.5px solid #7eb998;box-shadow:0 2px 0 #679a82;padding:6px 8px;font:900 clamp(12px,3.55vw,15px)/1.3 system-ui,sans-serif;cursor:pointer;min-height:43px}
+.qvStone b{white-space:nowrap;color:#096651}
+.qvStone i{font:900 21px/1 system-ui}
+#freeOverlay .qvStone{margin:5px auto 8px;width:min(100%,325px)}
+#qPanel:has(.qvStone){gap:9px;max-height:95dvh;overflow-y:auto}
+@media(max-height:700px),(max-width:340px){
+ #qPanel:has(.qvStone){padding:10px;gap:6px}
+ #qPanel:has(.qvStone) .btn{padding-block:8px;min-height:42px}
+ #qPanel:has(.qvStone) .qvMail{padding:3px 8px;gap:4px}
+ #qPanel:has(.qvStone) .qvMail small{font-size:13px}
+ #qPanel:has(.qvStone) .qvFestival .qvArt{--qvs-height:66px}
+ #qPanel:has(.qvStone) .qvStone{padding:4px;font-size:12px}
+ #qVillageNeed{gap:2px;font-size:11px;padding:2px 4px}
+ #qVillageNeed svg{width:15px;height:15px}
+ #qVillageGain{padding:4px 7px;max-width:65%;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #qVillageGain{animation:qvGot .24s ease-out}
+ @keyframes qvGot{from{opacity:0;transform:translateY(-25%) scale(.94)}}
+}
+/* Short phones have room under the HP bar, above the party. */
+#eType #qVillageGain{right:0;top:calc(100% + 3px);width:max-content;max-width:49vw;transform:none;padding:3px 6px;font-size:12px;border-radius:10px;animation:none;display:flex;flex-direction:row;gap:4px}
+#eType #qVillageGain b{font-size:0;gap:0}
+#eType #qVillageGain svg{height:14px;width:14px}
+#freeOverlay:has(#qFieldStone) .panel{max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:720px),(max-width:355px){
+ #freeOverlay:has(#qFieldStone) .panel{padding:12px}
+ #freeOverlay:has(#qFieldStone) .allclear-emo{font-size:1.36rem}
+ #freeOverlay:has(#qFieldStone) h2{font-size:1.08rem!important;line-height:1.2;margin:5px 0!important}
+ #freeOverlay:has(#qFieldStone) p{font-size:.8rem!important;line-height:1.42!important;margin-bottom:6px!important}
+ #freeOverlay:has(#qFieldStone) .btn{padding-block:7px;min-height:40px}
+ #qPanel:has(.qvStone) .qvFestival{padding-block:3px}
+}
 
 #kmWalk{padding:0;margin:auto;width:100%;height:100%;max-width:100%;max-height:100%;border:0;background:#97d8ff;color:#183f47;overscroll-behavior:none;overflow:hidden;touch-action:none;font:900 clamp(15px,4vw,18px)/1.35 system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
 #kmWalk::backdrop{background:#132834}
@@ -4272,6 +4312,100 @@ html[lang="en"] #rotateNotice .rn-en{display:block}
 
 #kmWalk .kmDock .kmPage{min-width:44px;font-size:22px;padding:4px}
 #kmWalk .kmCase:not([hidden])~.kmLens{visibility:hidden}
+#kmWalk .kmTile{position:relative;min-width:0}
+#kmWalk .kmTile b{position:absolute;top:3px;left:3px;border-radius:15px;padding:2px 7px;background:#c63827;color:white;font-size:11px}
+#kmWalk .kmCase{max-height:calc(100% - 284px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#kmWalk .kmCase.kmSwap{grid-template-columns:repeat(3,1fr);width:min(90%,400px);max-height:calc(100% - 232px);top:52%}
+#kmWalk .kmSwap .kmTile{font-size:clamp(11px,3vw,14px);align-content:center}
+#kmWalk .kmSwap canvas{width:min(10vh,18vw)}
+#kmWalk .kmCase.kmAtlas{width:min(91%,392px);top:51%;max-height:calc(100% - 242px)}
+#kmWalk .kmSteps{display:grid;grid-column:1/-1;gap:6px;grid-template-columns:repeat(3,1fr)}
+#kmWalk .kmSteps button{border-radius:12px;padding:5px 1px;background:#ffe49a;color:#723316;font-size:clamp(11px,3.2vw,14px)}
+#kmWalk .kmSteps small{color:#16705e;font-size:12px}
+#kmWalk .kmLand{padding:8px 1px;border-radius:15px;border-bottom:4px solid #6eb963;background:linear-gradient(#fffde6,#c7f59d)}
+#kmWalk .kmLand:nth-child(2){background:linear-gradient(#f6ffee,#8ee8ff);border-color:#31a8d2}
+#kmWalk .kmLand:nth-child(3){background:linear-gradient(#fff,#e1baff);border-color:#b78ddd}
+#kmWalk .kmLand:nth-child(4){background:linear-gradient(#fff8cf,#ffbe72);border-color:#e38550}
+#kmWalk .kmAtlas button:disabled{background:#315b64;color:#dce6ec;border-color:#284e58;opacity:1}
+#kmWalk .kmAtlas button:disabled small{color:#bed3db}
+@media(max-height:710px){
+ #kmWalk .kmDock button{font-size:13px;padding:5px 9px}
+ #kmWalk .kmCase{top:48%;max-height:calc(100% - 245px)}
+ #kmWalk .kmCase.kmAtlas,#kmWalk .kmCase.kmSwap{max-height:calc(100% - 197px)}
+ #kmWalk .kmLand{font-size:13px;padding:3px}
+ #kmWalk .kmSwap canvas{width:8vh}
+}
+#muraTown.mvDesk .mv-map{width:100%!important;height:clamp(150px,33dvh,385px);aspect-ratio:auto;isolation:isolate;background:#97d8ff;max-width:none;flex-shrink:0}
+#muraTown.mvDesk .mv-map canvas{display:block;height:100%;width:100%;touch-action:none}
+#muraTown.mvDesk .mv-areas{display:flex}
+#muraTown.mvDesk .mv-areas:empty,#muraTown.mvDesk .mv-controls:empty{display:none}
+#muraTown.mvDesk .mv-areas button{padding:3px;font-size:clamp(12px,3.5vw,16px);min-height:38px}
+#muraTown.mvDesk header button{padding:4px 9px;font-size:13px}
+#muraTown.mvDesk .mv-controls{flex-wrap:wrap;padding:4px;gap:4px;justify-content:center}
+#muraTown.mvDesk .mv-controls button{min-height:36px;padding:5px;font-size:13px}
+#muraTown.mvDesk .mvLots{position:absolute;bottom:8px;inset-inline:4px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+#muraTown.mvDesk .mv-panel{padding-top:6px}
+#muraTown.mvDesk:has(.mv-answers,.mv-result,.mv-quest,.mv-menu) .mv-map{height:26dvh}
+@media(max-height:670px){#muraTown.mvDesk .mv-map{height:26dvh}
+#muraTown.mvDesk:has(.mv-answers,.mv-result,.mv-quest,.mv-menu) .mv-map{height:21dvh}
+#muraTown.mvDesk header strong{font-size:14px}#muraTown.mvDesk header{padding:4px 7px}}
+@media(orientation:landscape) and (max-height:450px){#muraTown.mvDesk .mv-map{height:100%!important}}
+@media(max-width:400px){
+ #kmWalk .kmBar{left:6px;right:6px;gap:3px}
+ #kmWalk .kmBar button{padding:6px 8px;white-space:nowrap;font-size:13px}
+ #kmWalk .kmBar .kmCount{font-size:12px;padding:8px 6px;white-space:nowrap}
+}
+#kmWalk .kmNote small{line-height:1.45}
+#kmWalk .kmSteps button:disabled small{color:#fff1b8}
+#kmWalk .kmAtlas .kmSteps button:disabled{color:#f0faff}
+#muraTown.mvDesk .mv-map .mv-sky{pointer-events:none}
+#kmNewSet{background:#ffec96;border:2px solid #ffbc4b;color:#664312;border-radius:18px;padding:9px 12px;display:block;margin:6px auto 12px;font-weight:900}
+#freeOverlay:has(#kmNewSet) .panel{max-height:96dvh;overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:690px){
+ #freeOverlay:has(#kmNewSet){padding:8px}
+ #freeOverlay:has(#kmNewSet) .panel{padding:12px}
+ #freeOverlay:has(#kmNewSet) .allclear-emo{font-size:1.5rem}
+ #freeOverlay:has(#kmNewSet) h2{font-size:1.16rem!important;line-height:1.23!important}
+ #freeOverlay:has(#kmNewSet) p{font-size:.85rem!important;line-height:1.38!important;margin-bottom:8px!important}
+}
+#kmWalk .kmWelcome{color:#164848;background:linear-gradient(115deg,#fff5be,#fffdea 55%,#ffefae);border:2px solid #ffdb72;box-shadow:0 3px 0 #a36522,0 6px 14px #22393142;font-size:clamp(15px,4.5vw,19px);text-align:center}
+#kmWalk .kmWelcome b:before,#kmWalk .kmWelcome b:after{content:"✦";color:#ce730c;margin:0 .38em}
+#kmWalk .kmWelcome small{font-size:clamp(12px,3.6vw,15px)}
+#kmWalk .kmWelcome+.kmNote{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #kmWalk .kmWelcome{animation:kmHomecoming .46s ease-out both}
+ @keyframes kmHomecoming{0%{opacity:0;transform:translateY(-10px) scale(.88)}65%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+}
+#kmWalk .kmCamera{position:absolute;top:calc(147px + env(safe-area-inset-top));left:9px;border:2px solid #fff9d8;background:#125961ed;color:#fff9dc;display:flex;align-items:center;gap:7px;padding:4px 10px;font-size:13px;border-radius:16px;box-shadow:0 3px 0 #06494e,0 6px 12px #22373042}
+#kmWalk .kmCamera:before{content:"";width:20px;height:14px;border-radius:4px;background:radial-gradient(circle,#15454d 0 20%,#fff9df 22% 33%,#15454d 35% 42%,transparent 44%),currentColor;box-shadow:0 -6px 0 -3px currentColor}
+#kmWalk .kmCamera.lit{background:#ffcf46;color:#563011;border-color:#fff8be;box-shadow:0 3px 0 #be6016,0 0 12px #ffe880}
+#kmWalk .kmPair{position:absolute;translate:-50% -50%;color:#ffde51;font-size:25px;-webkit-text-stroke:1px white;text-shadow:0 2px 6px #c87800;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #kmWalk .kmCamera.lit,#kmWalk .kmPair{animation:kmSnapGlow 1.9s ease-in-out infinite}
+ @keyframes kmSnapGlow{50%{filter:drop-shadow(0 0 6px #ffe773)}}
+}
+#kmWalk.kmShooting .kmLens,#kmWalk.kmShooting #kmLook{visibility:hidden}
+#kmWalk.kmShooting:after{content:"";position:absolute;inset:25% 3%;border-radius:16px;pointer-events:none;background:linear-gradient(white,white) left top,linear-gradient(white,white) left top,linear-gradient(white,white) right top,linear-gradient(white,white) right top,linear-gradient(white,white) left bottom,linear-gradient(white,white) left bottom,linear-gradient(white,white) right bottom,linear-gradient(white,white) right bottom;background-size:32px 4px,4px 32px;background-repeat:no-repeat;opacity:.82}
+#kmWalk .kmShutter{border:3px solid white;min-width:105px}
+#kmWalk .kmAlbum{background:#11595bfa;top:50%;width:min(88%,382px,57vh);max-height:calc(100% - 268px);overflow:auto;overscroll-behavior:contain;gap:10px;padding:12px;touch-action:pan-y}
+#kmWalk .kmPrint{color:#244449;background:#fffceb;padding:5px 5px 7px;display:grid;align-content:start;gap:4px;border-radius:7px;font:900 clamp(12px,3.4vw,16px)/1.3 system-ui;box-shadow:0 4px 0 #092e375e}
+#kmWalk .kmPrint:nth-child(odd){rotate:-1.5deg}
+#kmWalk .kmPrint:nth-child(even){rotate:1.5deg}
+#kmWalk .kmPrint canvas,#kmWalk .kmPrint small{width:100%;height:min(14vh,28vw,118px);display:grid;place-items:center;border-radius:3px}
+#kmWalk .kmPrint small{font-size:.95em;background:repeating-linear-gradient(135deg,#c4e2da,#c4e2da 6px,#d4eae3 6px,#d4eae3 13px);color:#1a5854}
+#kmWalk .kmPrint.found{background:#ffe680;color:#762509}
+#kmWalk .kmPrint.found small{background:radial-gradient(#fffce1,#ffbd41);color:#70300c}
+#kmWalk .kmClue small{color:#805024}
+#kmWalk .kmClue .kmTile{overflow-wrap:anywhere}
+@media(max-height:660px){
+ #kmWalk .kmCamera{top:calc(121px + env(safe-area-inset-top));font-size:12px;min-height:38px}
+ #kmWalk .kmAlbum{gap:6px;padding:8px;top:51%;max-height:calc(100% - 225px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #kmWalk .kmAlbum{top:53%;width:85%;grid-template-columns:repeat(4,1fr);max-height:calc(100% - 172px)}
+ #kmWalk .kmAlbum.kmClue{grid-template-columns:repeat(2,1fr)}
+ #kmWalk .kmPrint canvas,#kmWalk .kmPrint small{height:15vh}
+}
 
 #imageLoading.qwait{background-size:cover!important;background-position:center!important;opacity:0}
 #imageLoading.qwait.show{opacity:1}
@@ -13035,7 +13169,7 @@ const Q=(()=>{
      (growth?'<span>'+growth+'</span>':'')+(amount?'<strong>＋'+amount+'円</strong>':'')+'</div>'
  }
  function setup(sn){
-  prize=null;journey.clear();
+  q.villageStart(sn);prize=null;journey.clear();
   const r=d.runs[sn];
   if(r){
     if(difficulty==='writing')delete r.bonus;
@@ -13085,7 +13219,7 @@ const Q=(()=>{
    const isNew=!caught.has(idx)&&!separated.has(idx);
    if(prize?.seq===seq)prize.joined=isNew;
    if(isNew){
-     prepareNewCompanion(idx);addCaughtExclusive(idx);
+     prepareNewCompanion(idx);addCaughtExclusive(idx);q.villageGot(idx);
      if(firstBodyIdx===idx){firstBodyIdx=null;forceTamashiiNext=false}
      if(party.length<4&&!party.includes(idx))party.push(idx);
      if(d.runs[curStage])d.runs[curStage].joined++;
@@ -13101,10 +13235,11 @@ const Q=(()=>{
    if(sn<=8&&!d.pics.includes(sn))d.pics.push(sn);
    d.limit=Math.max(d.limit,Math.min(STAGE_COUNT,sn+1));
    d.result={sn,first,joined:d.runs[sn]?.joined||0};
+   if(Number.isInteger(d.runs[sn]?.villageFriend))d.result.villageFriend=d.runs[sn].villageFriend;
    if(prize?.sn===sn&&prize.seq===spawnSeq)prize.result=d.result;
    delete d.runs[sn];if(first&&sn<STAGE_COUNT)d.stage=sn+1;
  }
- q.countWritten=()=>{if(d.runs[curStage])d.runs[curStage].joined++};
+ q.countWritten=()=>{q.villageGot(enemyIdx);if(d.runs[curStage])d.runs[curStage].joined++};
  q.written=r=>{if(r.kind==='quick'){d.runs[r.stage]={...record(r.pos),count:r.intrudeCount}}};
  q.commitWin=(evolved=false)=>{
   q.batch=false;q.busy=true;
@@ -13159,6 +13294,63 @@ const Q=(()=>{
  q.replay=n=>result(n,true);
  // A visit never advances a battle or consumes the pending clear.
  const town=()=>window.MuraTown?.quick;
+ // A single unmet village job per quick-battle run. No reading, answer or random draw.
+ let villagePick;
+ const invited=()=>Number.isInteger(d.result?.villageFriend)?K[d.result.villageFriend]?.c:'';
+ q.villageStart=sn=>{
+   const pick=d.runs[sn]?.villagePick;
+   villagePick=Number.isInteger(pick)&&K[pick]?pick:undefined;
+ };
+ const villageReady=()=>!window.KanjimonGameI18n?.active&&window.MuraTown&&window.MuraWords&&(battleSource==='quick'?limit()>8:muraUnlocked());
+ const villageIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#ffcd55" d="M4 10h16v11H4z"/><path fill="#fffbe1" d="M2 10 12 1l10 9v2H2z"/><path fill="#235755" d="M10 14h5v7h-5zM6 13h2v3H6z"/></svg>';
+ q.villageMark=(idx)=>{
+   $('qVillageGain')?.remove();$('qVillageNeed')?.remove();
+   if(!villageReady()||enemyShiny||isIntruder||isReviewIntruder||battleMode!=='party'||caught.has(idx)||separated.has(idx)||bodies.has(idx))return;
+   const quick=battleSource==='quick';
+   if(!quick&&battleSource!=='field')return;
+   const priority=i=>!K[i]||caught.has(i)||separated.has(i)||bodies.has(i)?0:town().role(K[i].c)?.priority||0;
+   if(quick&&villagePick===undefined){
+     let best=0;villagePick=null;
+     for(const i of queue.slice(enemyPos)){
+       const p=priority(i);
+       if(p>best){best=p;villagePick=i}
+     }
+     if(villagePick!==null&&d.runs[curStage])d.runs[curStage].villagePick=villagePick;
+   }
+   if((quick&&idx!==villagePick)||!priority(idx))return;
+   const tag=document.createElement('span');tag.id='qVillageNeed';
+   tag.innerHTML=villageIcon+'村で さがし中';
+   $('eType').append(tag)
+ };
+ q.villageGot=idx=>{
+   if(!villageReady()||!caught.has(idx))return;
+   const c=K[idx].c,role=town().role(c);if(!role)return;
+   const chosen=battleSource==='quick'&&villagePick===idx;
+   const run=battleSource==='quick'&&d.runs[curStage];
+   if(run&&(chosen||run.villageFriend==null))run.villageFriend=idx;
+   $('qVillageNeed')?.remove();$('qVillageGain')?.remove();
+   const tag=document.createElement('div');tag.id='qVillageGain';tag.setAttribute('role','status');
+   tag.innerHTML='<b>'+villageIcon+'村の しごと</b><span></span>';
+   tag.lastChild.textContent='「'+c+'」で '+role.job;
+   const compact=$('enemyInfo').offsetHeight&&matchMedia('(max-height:720px), (max-width:355px)').matches;
+   $(compact?'eType':'bScene').append(tag);
+   setTimeout(()=>tag.remove(),2100)
+ };
+ function stoneLine(g){
+   if(g.done)return 'ぜんぶ そろった！';
+   if(!g.left)return g.flag+'の はたを とろう';
+   return 'あと '+g.left+'人'+(g.flag?' ＋ '+g.flag+'の はた':'')
+ }
+ function stoneLink(){
+   const g=town()?.stoneGoal();if(!g)return '';
+   return '<button class="qvStone" onclick="Q.stoneTrip()"><b>◆ 石板 '+g.count+'/'+g.total+'</b><span>'+stoneLine(g)+'</span><i>›</i></button>'
+ }
+ q.stoneTrip=()=>{
+   const g=town()?.stoneGoal();
+   if(!g||g.done||g.left||!town().accepted())return q.village(false);
+   villageWalk(false,g.area)
+ };
+
  const openVillage=()=>limit()>8&&town()&&window.qVillageScene;
  const villageArt=(chars,fresh='')=>'<div class="qvArt" aria-hidden="true">'+window.qVillageScene(chars,fresh)+'</div>';
  const villageYear=n=>GRADE_ZONES.find(z=>z.to===n)?.grade;
@@ -13170,20 +13362,24 @@ const Q=(()=>{
    return !!zone&&(zone.to===n||(n-zone.from)%3===1&&zone.to-n>=2);
  }
  function villageOffer(n,replay){
-   if(replay||!d.result?.first||d.result.sn!==n)return '';
+   if(replay||!d.result||d.result.sn!==n)return '';
+   if(!d.result.first)return openVillage()?stoneLink():'';
    if(n===4&&limit()<=8)return mail('村から おてがみ','おじいさんから とどいたよ',true);
    if(!openVillage())return '';
    const year=villageYear(n);
-   const medal=year===1?'<div class="qvFestival">★ １年生 しゅうりょう ★<br>「ひとやすみ」で 村へ いけるよ</div>':year?'<div class="qvFestival"><b>★ '+year+'年生 しゅうりょう ★</b>'+villageArt(town().chars())+'</div>':'';
+   const medal=stoneLink()+(year===1?'<div class="qvFestival">★ １年生 しゅうりょう ★<br>「ひとやすみ」で 村へ いけるよ</div>':year?'<div class="qvFestival"><b>★ '+year+'年生 しゅうりょう ★</b>'+villageArt(town().chars())+'</div>':'');
+   const notice=town().arrival(n);
+   if(notice&&!d.result.villageDone)return medal+mail('村に あたらしい 箱！',notice,false);
    if(!villageDue(n)||d.result.villageDone)return medal;
-   const task=town().next();
+   const task=town().next(invited());
    return medal+(task?mail(task.snack?'村の りんご':'村の おてつだい',task.request,false):'');
  }
  function mail(title,line,letter){
    return '<button class="qvMail" id="qVillageMail" onclick="Q.village('+letter+')"><img src="images/mura-npc-daiku.webp" alt=""><span>'+title+'<small>'+line+'</small></span><b>›</b></button>';
  }
  function villageRest(){
-   return openVillage()?'<button class="qvMail" id="qVillageOpen" onclick="Q.village(false)"><img src="images/mura-npc-daiku.webp" alt=""><span>かんじの村　'+town().chars().length+'人<small>むらを みにいく</small></span><b>›</b></button>':'';
+   const ready=openVillage()?town().collection().boxes:0;
+   return openVillage()?'<button class="qvMail" id="qVillageOpen" onclick="Q.village(false)"><img src="images/mura-npc-daiku.webp" alt=""><span>かんじの村　'+town().chars().length+'人<small>'+(ready?'たからばこ ×'+ready:'むらを みにいく')+'</small></span><b>›</b></button>':'';
  }
  const villageBack=()=>d.result?result(d.result.sn):pause();
  const powerInfo=(count='')=>'<p class="qvCount">'+(count?'<span>村人 '+count+'人</span>':'')+(village.power===0?'村の力 0　りんごで かいふく！':'村の力　あと '+(village.power??10)+' 回')+'</p>';
@@ -13191,32 +13387,43 @@ const Q=(()=>{
  q.villageBack=villageBack;
  const walkFiles=/*KM_WALK_FILES*/null;
  let walkingLoad;
- function villageWalk(){
+ q.fieldVillage=view=>villageWalk(true,view);
+ q.fieldStone=()=>{
+   $('qFieldStone')?.remove();
+   if(window.KanjimonGameI18n?.active||!muraUnlocked()||!town())return;
+   const goal=town().stoneGoal();if(!goal)return;
+   const b=document.createElement('button');b.className='qvStone';b.id='qFieldStone';
+   b.innerHTML='<b>◆ 石板 '+goal.count+'/'+goal.total+'</b><span>'+stoneLine(goal)+'</span><i>›</i>';
+   b.onclick=()=>q.fieldVillage(!goal.done&&!goal.left&&town().accepted()?goal.area:'');
+   $('freeTamaGuide').after(b)
+ };
+ function villageWalk(story=false,view=''){
+   if($('kmWalk')||$('muraTown')?.open)return;
    const dialog=document.createElement('dialog');dialog.id='kmWalk';
    dialog.setAttribute('aria-label','かんじの村');
    dialog.innerHTML='<div class="kmNote">村へ いくよ…</div><div class="kmDock"><button>もどる</button></div>';
    document.body.append(dialog);dialog.showModal();
    let stop;
    function leave(){if(!dialog.isConnected)return;stop?.();dialog.close();dialog.remove()}
-   const back=()=>{leave();villageBack()};
+   const back=()=>{leave();if(story){updateTownFieldInfo();return}villageBack()};
    dialog.oncancel=e=>{e.preventDefault();back()};dialog.querySelector('button').onclick=back;
-   const flat=()=>{if(dialog.isConnected){leave();q.village(false,true)}};
-   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','park.js','walk.js'].map(n=>'village/'+n+'?v=20261230-park')).map(src=>new Promise((ok,no)=>{
+   const flat=()=>{if(dialog.isConnected){leave();if(story)MuraTown.open(view);else q.village(false,true)}};
+   if(!walkingLoad)walkingLoad=Promise.all((walkFiles||['three-r160.min.js','land.js','actors.js','park.js','moments.js','walk.js'].map(n=>'village/'+n+'?v=20261230-story3d')).map(src=>new Promise((ok,no)=>{
      const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)
    }))).catch(e=>{walkingLoad=null;throw e});
    const timer=setTimeout(flat,9000);
    walkingLoad.then(()=>{
      if(!dialog.isConnected)return;
-     const r=d.result;
+     const r=story?null:d.result;
      stop=window.kanjiWalk(dialog,{
-       api:town(),back,flat,
+       api:r&&invited()?{...town(),next:()=>town().next(invited())}:town(),back,flat,story,view,
        next:r?(r.sn<STAGE_COUNT?'つぎへ　'+stageName(r.sn+1):'たびの きろく'):'',
        advance(){leave();if(!r)pause();else if(r.sn<STAGE_COUNT)q.next(r.sn+1);else q.finish()},
        power:()=>village.power??10,
        join(t){
          const old=r?.villageDone;
          if(r)r.villageDone=true;
-         if(town().join(t.char,!!t.snack)){sfxLevelup();return true}
+         if(town().join(t.char,!!t.snack,t.char==='一'?'一年':'')){sfxLevelup();return true}
          if(r)r.villageDone=old;
          return false;
        }
@@ -13230,7 +13437,7 @@ const Q=(()=>{
    }
    if(!openVillage())return villageBack();
    if(!flat)return villageWalk();
-   const task=town().next(),chars=town().chars();
+   const task=town().next(invited()),chars=town().chars();
    const head='<h2>かんじの村　'+chars.length+'人</h2>'+villageArt(chars)+powerInfo();
    if(!task)return display(head+'<p>なかまが ふえたら また きてね！</p>'+btn('もどる','Q.villageBack()',true),villageBack);
    const question=()=>{
@@ -13244,7 +13451,7 @@ const Q=(()=>{
            b.disabled=true;$('qvHint').textContent='さいしょは「'+task.reading[0]+'」。もういちど！';return;
          }
          const r=d.result;if(r)r.villageDone=true;
-         if(!town().join(task.char,!!task.snack)){
+         if(!town().join(task.char,!!task.snack,task.word)){
            if(r)delete r.villageDone;
            $('qvHint').textContent='きろく できなかったよ。もういちど！';return;
          }
@@ -17315,6 +17522,7 @@ function spawnEnemy(){
   $('bOptions').innerHTML='';
   updateBattleHud();
 
+  Q.villageMark(idx);
   if(tryStartWritingBattle())return;
   const enterMs=isBoss?BOSS_ENTRY_MS:ENTRY_MS;
   if(isBoss){   // ボスの着地で画面を短く揺らす（既存の .shake を流用）
@@ -19206,6 +19414,16 @@ function tamashiiGuideDue(zone){
   return zone>=2 && zone<=STAGE_COUNT && !isTownLike(zone) && freeZones.has(zone) && !tamashiiGuideZones.has(zone) && wanderingSoulsOf(zone).length>0;
 }
 function showFreeTamaGuide(zone){
+  Q.fieldStone();
+  $('kmNewSet')?.remove();
+  if(!window.KanjimonGameI18n?.active&&muraUnlocked()&&window.MuraTown){
+    const message=zone===8?'かんじの村に いってみよう！':MuraTown.quick.arrival(zone);
+    if(message){
+      const button=document.createElement('button');button.id='kmNewSet';
+      button.textContent=(zone===8?'★ ':'★ 村へ　')+message;button.onclick=()=>Q.fieldVillage();
+      $('freeTamaGuide').after(button)
+    }
+  }
   window.Kizuna?.showNewWord(zone);
   const box=$('freeTamaGuide'); if(!box) return;
   box.hidden=true;
@@ -19647,6 +19865,7 @@ function onTamashiiCorrect(btn, idx, seq, onDone){
       // 序盤改善 第4弾 H0：分かれていた子は、caught に加える前に separated・soulZone から外す（重なったまま保存すると止まる）。
       // げんきはgenkiOfの遅延初期化で自動的に満タン
       addCaughtExclusive(idx); save();
+      if(!wasSeparated)Q.villageGot(idx);
       autoJoinParty(idx);   // 弾3-0：なかまの自動てもち入り
       // 序盤改善 B3/B4：チュートリアルの たましいで仲間が増えた回数。仲間が3体そろったら、自動こうたいを1行で伝える
       let tutSwapLine=false;
@@ -30980,6 +31199,7 @@ function openMobTalk(a){
   return true;
 }
 function tryStep(dx,dy){
+  if($('kmWalk')?.open||$('muraTown')?.open)return;
   if(isAmamiEventField())return;
   if(isIceDungeon(fieldZone))return;
   if(heroLock) return;
@@ -35616,6 +35836,7 @@ function bindFieldControls(){
   document.addEventListener('keydown',e=>{
     const key=e.key.length===1?e.key.toLowerCase():e.key;
     if(!keyDir[key]||!$('screen-field').classList.contains('active')) return;
+    if($('kmWalk')?.open||$('muraTown')?.open)return;
     e.preventDefault(); lastKey=key;
     if(!heldKeys.has(key)){ heldKeys.add(key); if(!keyTimer) keyTick(); }
   });
@@ -37461,7 +37682,7 @@ function warpInterior(zone){
   if(zone===MURA_ZONE&&!muraUnlocked())return;
   fieldZone=zone; const s=zoneStartOf(zone); fieldHx=s.x; fieldHy=s.y;
   showScreen('screen-field'); renderField();
-  if(zone===MURA_ZONE){ if(!muraAccepted)muraVisit(); return; }
+  if(zone===MURA_ZONE){ muraVisit(); return; }
   // 手直し_駅構内(7/25)：初めて駅に入ったときだけ、マナに連れられてホームへ行く一連のシーンを自動再生
   // （作者の指示「初めて乗るときはフィールドを歩くのも自動で」。2回目以降は改札Kを踏んだときだけ）
   if(zone===STATION_ZONE && !stationSceneSeen && !trainSceneActive && shinkansenOpen()){   // ★2026-11-04 関東クリア前は自動で乗らない
@@ -37524,7 +37745,10 @@ function closeInteriorCard(){ $('interiorCardOverlay').classList.remove('show');
 // 依頼を保留しても、村の人に話しかければ再開できる。
 function muraVisit(view){
   if(fieldZone!==MURA_ZONE||!muraUnlocked())return;
-  if(window.MuraTown&&window.MuraWords) MuraTown.open(view);
+  if(window.MuraTown&&window.MuraWords){
+    dpadEnd();window.clearFieldHeldKeys?.();
+    Q.fieldVillage(view);
+  }
   else showFieldBanner('じゅんび中だよ。もう一度 はなしかけてね。');
 }
 

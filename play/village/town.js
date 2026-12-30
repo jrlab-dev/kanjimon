@@ -92,16 +92,16 @@
       panel.querySelector('[role=status]').textContent='おしい！「'+r.w+'」を よく 見てね。';
       sfxWrong();return;
     }
-    const beforeFlag=tabletProgress();const done=++errand.round===3;
-    if(done&&!signed(area)){
-      const badges=districts.map((_,i)=>i).filter(i=>signed(i)||i===area);
-      if(!store(people,plots,power(),shown(),{badges})){errand=null;return;}
-    }
+    const beforeFlag=tabletProgress(),done=errand.round===2;
+    const finding=wordAward(r.w);
+    const badge=done&&!signed(area)?{badges:districts.map((_,i)=>i).filter(i=>signed(i)||i===area)}:{};
+    if((finding.walkWords||badge.badges)&&!store(people,plots,power(),shown(),{...finding,...badge})){errand=null;return}
+    errand.round++;
     draw();sfxCorrect();
     map.insertAdjacentHTML('beforeend','<div class="mv-courier">'+face(c)+'</div>');
     const closing=done?'<p>'+districts[area]+'の はたを たてたよ！</p>':'';
     page('<div class="mv-quest"><div class="mv-stars">'+'★'.repeat(errand.round)+'☆'.repeat(3-errand.round)+'</div><strong>'+r.w+'</strong>（'+r.y+'）'+
-      '<div class="mv-note">'+face(c)+'<b>'+r.job+' おしごとだよ！</b></div>'+closing+
+      '<div class="mv-note">'+face(c)+'<b>'+r.job+' おしごとだよ！</b></div>'+closing+awardText(finding)+
       '<div class="mv-games">'+btn('area:'+area,'もどる')+(done?btn('delivery','また あそぶ','on'):btn('nextParcel','つぎへ','on'))+'</div></div>');
     if(done){errand=null;rewardNow(beforeFlag)}
   }
@@ -137,7 +137,7 @@
     if(area===3&&kind==='trade'&&any('店本'))msg=!has('店')?'本やの はじまり！「店」で お店が ふえるよ！':all('売買')?'おかいあげ！ ありがとう！':has('買')?'お客さんだ！「売」で 品物を わたそう！':'いらっしゃい！「買」で お客さんが くるよ。';
     if(!msg)return;
     showArea(area,msg);
-    map.classList.add('mv-'+kind);
+    map.classList.add('mv-'+kind);desk?.play(kind);
     sfxCorrect();
   }
   // 小さな村の絵。図形を使い回し、動きはCSSのtransformで行う。
@@ -320,10 +320,14 @@
     for(const g of movable)if(residents(g).length&&!used.has(g))plots[plots.indexOf(null)]=g;
     season=seasons.includes(village.season)&&has(village.season)?village.season:'';
   }
-  function open(view){
-    if(fieldZone!==MURA_ZONE||!muraUnlocked())return;
+  // Keep a single renderer alive while reading, shopping and running errands.
+  let desk=null;
+  function open(view,bridge=null){
+    if(!bridge&&(fieldZone!==MURA_ZONE||!muraUnlocked()))return;
     if(!dlg)initialize();
     if(dlg.open)return;
+    desk=bridge;dlg.classList.toggle('mvDesk',!!desk);
+    dlg.querySelector('header button').textContent=desk?'村を みる':'もどる';
     readVillage();
     area=0;garden=0;
     dlg.querySelector('.mv-areas').replaceChildren();
@@ -333,10 +337,13 @@
     dlg.showModal();
     if(!muraAccepted){map.removeAttribute('data-area');map.removeAttribute('data-season');request();return;}
     if(view==='shop'){shop();return;}
+    if(typeof view==='number'&&districts[view]){showArea(view);return}
     overview();draw();
   }
-  function close(){
+  function close(to='free'){
+    const bridge=desk;desk=null;
     dlg.close();
+    bridge?.resume(to);
     dlg.querySelector('.mv-map').replaceChildren();
   }
   function store(next,layout,energy=power(),visible=shown(),award={}){
@@ -383,7 +390,8 @@
     const last=step===messages.length-1;
     total.textContent='おじいさんの おねがい';
     map.className='mv-map mv-silent';
-    map.innerHTML=scene()+ruins(true)+'<div class="mv-caption">しずまりかえった 村</div>';
+    if(desk){desk.draw(map,{area:0});dlg.querySelector('header button').textContent='あとで'}
+    else map.innerHTML=scene()+ruins(true)+'<div class="mv-caption">しずまりかえった 村</div>';
     dlg.querySelector('.mv-controls').innerHTML='';
     page(`<div class="mv-story">
       <img src="images/bust/mob_ojii_b_komatta.webp" alt="村のおじいさん">
@@ -394,13 +402,17 @@
   }
   function accept(){
     if(muraAccepted)return;
+    const prev=village;
+    village={...prev,welcome3D:true};
     muraAccepted=true;
     if(!save()){
+      village=prev;
       muraAccepted=false;
       page('<p role="alert">きろくが できなかったよ。</p>'+btn('accept','もう一度 ためす'));
       return;
     }
     updateTownFieldInfo();
+    if(desk){close('start');return}
     draw();
     map.classList.add('mv-story-map');
     const first=suggest();
@@ -539,6 +551,20 @@
   }
   function draw(){
     total.textContent='村人 '+people.size.toLocaleString('ja-JP')+' / 1,026';
+    if(desk){
+      dlg.querySelector('.mv-areas').innerHTML=districts.map((name,i)=>btn('area:'+i,(signed(i)?'⚑ ':'')+name,i===area?'on':'','aria-pressed="'+(i===area)+'"')).join('');
+      map.className='mv-map';
+      desk.draw(map,{area,season,weather,dark,garden,active,flags:[...flags()],shown:[...shown()],plots:plots.slice()});
+      if(moving){
+        const strip=document.createElement('div');strip.className='mvLots';
+        strip.innerHTML=plots.map((g,i)=>region(i)===area?btn('move:'+i,g?places[g][1]:'あき地 '+(i+1)):'').join('');
+        map.append(strip)
+      }
+      const tools=dlg.querySelector('.mv-controls');
+      tools.innerHTML=moving?btn('cancel','やめる'):btn('home','しごと')+btn('browse','字をさがす')+btn('decorate','かざり')+btn('shop','ごはん '+power()+'/10')+
+        (has('夜')?btn('night',dark?'昼に':'夜に'):'')+(any('雨雪')?btn('sky',weather||'晴'):'');
+      return
+    }
     const restored=plots.filter(Boolean).length+Number(has('駅'));
     const layout=plots.map((g,i)=>{
       if(region(i)!==area)return '';
@@ -725,13 +751,15 @@
     const beforeJoin=tabletProgress();const repeat=has(c), layout=plots.slice(), first=!residents(r.g).length;
     const ran=train(),rolling=cart();
     const gift=Object.values(gifts).find(g=>!repeat&&g.letters.includes(c)&&[...g.letters].every(x=>x===c||has(x)));
+    const finding=wordAward(r.w);
+    if(repeat&&finding.walkWords&&!store(people,plots,power(),shown(),finding))return;
     if(!repeat){
       if(!owned(c)||!muraAccepted)return;
       if(first&&r.g!=='rail')layout[spot>=0&&!layout[spot]?spot:layout.indexOf(null)]=r.g;
       if(!power()){pending=c;shop();return;}
       const oldSeason=season;
       if(seasons.includes(c))season=c;
-      if(!store(new Set([...people,c]),layout,power()-1)){season=oldSeason;draw();return;}
+      if(!store(new Set([...people,c]),layout,power()-1,shown(),finding)){season=oldSeason;draw();return;}
     }
     reveal(c);spot=-1;
     if(c==='夜')dark=true;
@@ -761,6 +789,7 @@
     const forward=next?btn('pick:'+next.c,next.label+' ›','on'):btn('home','村を 見る','on');
     page(`<div role="status" class="mv-result"><p class="mv-word">せいかい！</p><b>${r.w}（${r.y}）</b><p>${r.mean}</p>
       <div class="mv-note">${face(c)}<div>${r.job}<br>${msg}</div></div></div>
+      ${awardText(finding)}
       ${milestone?'<div class="mv-thanks"><img src="images/bust/mob_ojii_b_ureshii.webp" alt="おじいさん">'+milestone+'</div>':''}
       ${gift&&msg!==gift.msg?'<p>'+gift.msg+'</p>':''}
       <div class="mv-row mv-next">${returnList?btn('back','一覧へ'):btn('home','地図へ')}${forward}</div>
@@ -780,6 +809,7 @@
     if(!['night','sky','help','answer'].includes(action))snack='';
     if(!['night','sky','buy'].includes(action))order='';
     switch(action){
+      case 'chest':if(desk)close('chest');break;
       case 'plates':Kizuna.stones(area);break;
       case 'delivery':delivery();break;
       case 'nextParcel':if(errand)nextParcel();break;
@@ -893,13 +923,65 @@
     };
     return changes[c]||'「'+c+'」が むらの なかまに なったよ！';
   }
+  // Each four-piece set opens at a point on either journey. Earlier finds stay banked.
+  const gates=[9,17,25,35,45,65,75,84,96];
+  function wordAward(w){
+    if(!w||w.length!==2||w[0]===w[1]||!JUKUGO[JUKUGO_BY_KEY[w]]||quick.album().includes(w))return {};
+    return {walkWords:[...quick.album(),w]}
+  }
+  function awardText(finding){
+    if(!finding.walkWords)return '';
+    const a=quick.collection();
+    return desk&&a.boxes?btn('chest','★ '+finding.walkWords.slice(-1)[0]+' はっけん！　たからばこを あける','mv-deliver'):
+      '<p class="mv-progress">★ ことばを 記録したよ！ '+(a.saved?'つぎの 箱に とっておくよ':'')+'</p>'
+  }
   const quick={
+    desk:open,accepted:()=>muraAccepted,
+    // 新しく依頼を受けたときと初参加のときは更新の案内を省く。両入口で一つの記録。
+    welcomeDue:()=>!village.welcome3D&&!!(muraAccepted||village.joined),
+    rememberWelcome(){
+      const prev=village;
+      village={...prev,welcome3D:true};
+      if(!save())village=prev;
+    },
+    // Read from the same 1,026 jobs as the village. Do not shuffle tasks or clues in battle.
+    role(c){
+      if(!window.MuraWords)return null;
+      initWords();
+      const r=byChar.get(c),joined=this.chars();
+      if(!r||joined.includes(c))return null;
+      const special=[['駅電車','電車を 走らせる'],['花火','花火を あげる'],['水車','水車を 回す'],['車力','トロッコを 動かす']]
+        .find(([letters])=>letters.includes(c)&&[...letters].every(k=>k===c||joined.includes(k)));
+      const unfilled=![...r.team].some(k=>k!==c&&(owned(k)||joined.includes(k)));
+      return {job:special?.[1]||r.job,priority:special?2:unfilled?1:0}
+    },
+    stoneGoal(){
+      const t=window.KizunaArt?.Tablets;
+      if(!t||!window.MuraWords)return null;
+      initWords();
+      const f=flags(),n=new Set([...this.chars()].filter(c=>byChar.has(c))).size;
+      const won=t.rewards(f,n),count=won.length,total=t.plan.length;
+      if(count===total)return {count,total,done:true};
+      // The all-district stone is earned automatically with the fourth flag.
+      const targets=t.plan.filter(r=>r.area<districts.length&&!won.includes(r));
+      targets.sort((a,b)=>Math.max(0,a.min-n)-Math.max(0,b.min-n)||Number(f.has(b.area))-Number(f.has(a.area))||a.min-b.min);
+      const r=targets[0];if(!r)return null;
+      return {count,total,left:Math.max(0,r.min-n),flag:f.has(r.area)?'':t.labels[r.area],area:r.area}
+    },
+    arrival(zone){
+      const a=this.collection();
+      if(!gates.includes(zone+1)||zone<9||a.stage!==zone+1||a.ids.length>=a.cap)return '';
+      return a.boxes?'たからばこ ×'+a.boxes+' を あけよう！':'あたらしい '+Math.min(4,a.cap-a.ids.length)+'しゅるいを あつめよう！'
+    },
+    scenery(){return {season,shown:[...shown()],flags:[...flags()],plots:plots.slice()}},
+
     chars(){
       return typeof village.joined==='string'?village.joined:'';
     },
-    next(){
+    next(preferred=''){
       if(!quickReady())return null;
-      const task=has('花')&&owned('火')&&!has('火')&&people.size>=10?{c:'火',label:'「火」で よぞらを かざろう'}:suggest();
+      const chosen=preferred&&byChar.has(preferred)&&owned(preferred)&&!has(preferred)&&people.size>0;
+      const task=chosen?{c:preferred,label:'「'+preferred+'」で '+this.role(preferred).job}:has('花')&&owned('火')&&!has('火')&&people.size>=10?{c:'火',label:'「火」で よぞらを かざろう'}:suggest();
       if(!task)return null;
       const snack=!power();
       const char=snack?[...people][Math.floor(Math.random()*people.size)]:task.c;
@@ -944,15 +1026,34 @@
       if(!quickReady()||!this.puzzles().some(r=>r.w===w))return false;
       return this.album().includes(w)||store(people,plots,power(),shown(),{walkWords:[...this.album(),w]})
     },
+    photos(){return village.parkPhotos},
+    savePhotos(list){
+      if(!quickReady()||!Array.isArray(list)||list.length>12)return false;
+      const prev=village;
+      village={...prev,parkPhotos:list};
+      if(save())return true;
+      village=prev;
+      return false
+    },
     collection(){
       const list=Array.isArray(village.parkItems)?village.parkItems:[];
       const ids=[...new Set(list.filter(i=>Number.isInteger(i)&&i>=0&&i<36))];
       const plots=[];
       for(const p of Array.isArray(village.parkPlots)?village.parkPlots:[]){
-        if(Array.isArray(p)&&p.length===3&&ids.includes(p[0])&&p.slice(1).every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)&&!plots.some(q=>q[0]===p[0])&&plots.length<12)plots.push(p)
+        if(Array.isArray(p)&&[3,4].includes(p.length)&&ids.includes(p[0])&&p.slice(1,3).every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)&&!plots.some(q=>q[0]===p[0])){
+          // Old saves contain triples. Area zero is the original village.
+          const zone=p.length===3?0:p[3];
+          if(Number.isInteger(zone)&&zone>=0&&zone<=Math.floor(ids.length/12)&&plots.filter(q=>q[3]===zone).length<12)
+            plots.push([p[0],p[1],p[2],zone])
+        }
       }
       const actions=[...new Set((Array.isArray(village.parkActions)?village.parkActions:[]).filter(k=>ids.some(i=>i%12===k)))];
-      return {ids,plots,actions,boxes:Math.max(0,Math.min(36,new Set(this.album()).size)-ids.length),residents:byChar.size}
+      const stage=Math.max(unlocked,typeof Q!=='undefined'?Q.limit():0);
+      const cap=Math.max(ids.length,4*gates.filter(n=>stage>=n).length);
+      const found=Math.min(36,new Set(this.album()).size);
+      const boxes=Math.max(0,Math.min(cap,found)-ids.length);
+      return {ids,plots,actions,boxes,cap,stage,found,saved:Math.max(0,found-cap),
+        gates:gates.slice(),nextGate:gates[Math.floor(ids.length/4)]||0,residents:byChar.size}
     },
     openGift(){
       if(!quickReady())return null;
@@ -964,13 +1065,20 @@
       if(!Number.isInteger(id)||ids.includes(id))return null;
       return store(people,plots,power(),shown(),{parkItems:[...ids,id]})?id:null
     },
-    placeGift(id,x,z){
+    placeGift(id,x,z,zone=0,swap=null){
       if(!quickReady())return false;
       const state=this.collection(),next=state.plots.filter(p=>p[0]!==id);
       if(!state.ids.includes(id))return false;
       if(x!==null){
-        if(next.length>=12||![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)||next.some(p=>Math.hypot(x-p[1],z-p[2])<3.55))return false;
-        next.push([id,x,z]);
+        if(!Number.isInteger(zone)||zone<0||zone>Math.floor(state.ids.length/12))return false;
+        if(swap!==null){
+          const at=next.findIndex(p=>p[0]===swap&&p[3]===zone&&p[1]===x&&p[2]===z);
+          if(at<0)return false;
+          next.splice(at,1)
+        }
+        const local=next.filter(p=>p[3]===zone);
+        if(local.length>=12||![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=15.3)||local.some(p=>Math.hypot(x-p[1],z-p[2])<3.55))return false;
+        next.push([id,x,z,zone]);
         if(!state.actions.includes(id%12))state.actions.push(id%12)
       }
       return store(people,plots,power(),shown(),{parkPlots:next,parkActions:state.actions})
@@ -980,7 +1088,7 @@
       if(!quickReady()||!has(c)||![x,z].every(v=>Number.isFinite(v)&&Math.abs(v)<=17))return false;
       return store(people,plots,power(),shown(),{walkHomes:{...this.homes(),[c]:[x,z]}});
     },
-    join(c,snack=false){
+    join(c,snack=false,solved=''){
       if(!quickReady()||!byChar.has(c))return false;
       if(snack)return has(c)&&!power()&&store(people,plots,appleGain);
       if(!owned(c)||has(c)||!power())return false;
@@ -989,7 +1097,9 @@
       const accepted=muraAccepted,oldSeason=season;
       muraAccepted=true;
       if(seasons.includes(c))season=c;
-      if(store(new Set([...people,c]),layout,power()-1))return true;
+      const award=solved===byChar.get(c).w?wordAward(solved):{};
+      if(!accepted)award.welcome3D=true;
+      if(store(new Set([...people,c]),layout,power()-1,shown(),award))return true;
       muraAccepted=accepted;
       season=oldSeason;
       return false;
