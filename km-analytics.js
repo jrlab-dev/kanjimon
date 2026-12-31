@@ -442,7 +442,7 @@
     try {
       if (document.getElementById('game') || window.afterBattleWin) return;
       var t0 = Date.now(), maxPct = 0, left = false, moviePlayed = false;
-      var clicks = 0, movieSteps = {};
+      var clicks = 0, movieSteps = {}, answered = false;
       function sec() {
         // navigation開始から数える（DOMContentLoadedまでの待ち時間も含む）。
         return Math.max(0, Math.floor((window.performance ? performance.now() : Date.now() - t0) / 1000));
@@ -457,6 +457,7 @@
         if (a.tagName.toLowerCase() === 'summary') return 'faq';
         // 字ページの1問バトル（12/15〜）：開いた回数と、終わったあとゲームへ進んだ回数を分けて見る。
         if (a.matches('#trial .try-toggle')) return 'trial_open';
+        if (a.matches('#trial .try-answers button')) return 'trial_answer'; // 12/31〜：問題は最初から見えている。最初の1回の答えだけ
         if (a.closest('.save-settings')) return 'save';
         if (a.closest('.language-switch') || a.hasAttribute('hreflang')) return 'lang';
         var u = new URL(a.getAttribute('href'), location.href);
@@ -487,8 +488,9 @@
       document.addEventListener('click', function (e) {
         try {
           if (!e.isTrusted || clicks >= 12 || !e.target || !e.target.closest) return;
-          var a = e.target.closest('a[href], summary, #trial .try-toggle');
+          var a = e.target.closest('a[href], summary, #trial .try-toggle, #trial .try-answers button');
           if (!a) return;
+          if (a.matches('#trial .try-answers button')) { if (answered) return; answered = true; }
           if (a.matches('#trial .try-toggle') && a.getAttribute('aria-expanded') === 'true') return;
           var where = clickWhere(a);
           clicks++;

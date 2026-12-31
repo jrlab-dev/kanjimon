@@ -60,13 +60,9 @@ ul.blist b{font-size:1.4rem;margin-right:6px}ul.blist small{color:#5b6f69;white-
 #trial button{font:inherit;font-weight:800;cursor:pointer;color:var(--ink);line-height:1.4}
 #trial :focus-visible{outline:3px solid #2846aa;outline-offset:3px}
 #trial [tabindex="-1"]:focus{outline:none}
-#trial .try-toggle{border:1px solid #a5d3bf;border-radius:12px;background:#eaf8ef;min-height:48px;color:#14513c;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
-.try-toggle:before{content:"✦";font-size:1.25em}
-.try-toggle:after{content:"＋";font-size:1.15em}
-.try-toggle[aria-expanded=true]:after{content:"−"}
-.try-panel{max-width:500px;margin:10px auto 0;text-align:center;border-radius:16px;overflow:hidden;background:#113e39;color:white;padding:0 12px 14px}
-.try-scene{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px 0;aspect-ratio:2;background:#c6e9ed url(/play/images/battle-tate/stage1.webp) center 49%/cover}
-.try-scene:before{content:"";position:absolute;left:7%;bottom:-35%;width:34%;height:112%;background:url(/play/images/battle-tate/hero-back-boy.webp) bottom center/contain no-repeat}
+.try-panel{text-align:center;border-radius:16px;overflow:hidden;background:#113e39;color:white;padding:0 12px 14px}
+.try-scene{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px 0;aspect-ratio:2.4;background:#c6e9ed url(trial-scene.webp) center/cover}
+.try-scene:before{content:"";position:absolute;left:7%;bottom:-35%;width:34%;height:112%;background:url(trial-hero.webp) bottom center/contain no-repeat}
 .try-scene .ps-mon{position:absolute;right:13%;top:19%;width:26%;height:56%;box-shadow:none;background:transparent!important;filter:drop-shadow(0 4px 0 #0003)}
 .try-scene .face-host{font-size:clamp(48px,15vw,82px)}
 .try-scene .fc{-webkit-text-stroke:.025em #143d37;paint-order:stroke fill;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white)}
@@ -96,3 +92,6 @@ ul.blist b{font-size:1.4rem;margin-right:6px}ul.blist small{color:#5b6f69;white-
 #trial.won .mouth{width:.23em;height:.135em}
 #trial .try-scene .ps-mon{container-type:inline-size}
 @supports(font-size:1cqw){#trial .try-scene .face-host{font-size:67cqw}}
+.try-status,.try-finish small{text-wrap:balance;overflow-wrap:anywhere}
+@media(min-width:601px){.try-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:16px;align-content:center;padding:0 16px 0 0}.try-scene{grid-row:1/5;margin:0;aspect-ratio:auto;min-height:214px}.try-prompt{align-self:end}.try-answers{align-self:start}.try-status{margin:4px 0 8px}.try-finish{align-self:center;padding:8px 0 12px}}
+@media(max-width:520px){.hero{grid-template-columns:auto 1fr;justify-items:start;text-align:left;gap:14px;padding:14px}.hero .mon{width:104px;height:104px;border-radius:18px}.hero .mon .face-host{font-size:72px}.hero p{margin:.4em 0}.tags{justify-content:flex-start}}

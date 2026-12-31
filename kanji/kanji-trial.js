@@ -3,8 +3,6 @@
   'use strict';
   const box = document.getElementById('trial');
   if (!box) return;
-  const toggle = box.querySelector('.try-toggle');
-  const panel = box.querySelector('.try-panel');
   const prompt = box.querySelector('.try-prompt');
   const status = box.querySelector('.try-status');
   const actions = box.querySelector('.try-answers');
@@ -28,15 +26,6 @@
       actions.appendChild(button);
     }
   }
-  function show(open) {
-    panel.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    if (open) {
-      prompt.focus({preventScroll:true});
-      box.scrollIntoView({block:'nearest'});
-    }
-  }
-  toggle.addEventListener('click', () => show(panel.hidden));
   for (const button of answers) {
     button.addEventListener('click', () => {
       if (solved) return;
@@ -58,8 +47,6 @@
       finish.scrollIntoView({block:'nearest'});
     });
   }
-  box.querySelector('.try-again').addEventListener('click', () => { reset(); show(true); });
+  box.querySelector('.try-again').addEventListener('click', () => { reset(); prompt.focus({preventScroll:true}); box.scrollIntoView({block:'nearest'}); });
   reset();
-  box.hidden = false;
-  if (location.hash === '#trial') show(true);
 })();

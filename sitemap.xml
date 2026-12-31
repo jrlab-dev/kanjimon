@@ -4550,7 +4550,7 @@
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/bushu/113.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/bushu/115.html</loc>
@@ -4654,7 +4654,7 @@
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/bushu/145.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/bushu/146.html</loc>
@@ -4847,5 +4847,9 @@
   <url>
     <loc>https://kanjimon.jr-genius.jp/kanji/quiz/grade4.html</loc>
     <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://kanjimon.jr-genius.jp/teachers/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
